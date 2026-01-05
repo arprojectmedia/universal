@@ -1,0 +1,14 @@
+{
+  "version": "8.1.0",
+  "build": "20251121",
+  "release_date": "2025-11-21",
+  "phase": "P8.1",
+  "description": "Auto-Update System Integration",
+  "changelog": [
+    "Ajout système de mise à jour automatique",
+    "Vérification version au démarrage",
+    "Téléchargement et installation sécurisés",
+    "Protection mode développeur",
+    "Compatibilité Windows/macOS"
+  ]
+}

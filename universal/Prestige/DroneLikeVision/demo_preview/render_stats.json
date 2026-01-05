@@ -1,0 +1,13 @@
+{
+  "backend": "GPU",
+  "gpu_name": "Intel(R) Arc(TM) Graphics",
+  "quality_preset": "Preview",
+  "resolution": "1280x720",
+  "fps_target": 30,
+  "fps_actual": 9.17,
+  "render_scale": 0.8,
+  "motion_blur_samples": 4,
+  "total_frames": 90,
+  "render_time_sec": 9.81,
+  "frames_per_sec": 9.17
+}

@@ -1,0 +1,17 @@
+# Placeholder LUT (Cinematic Color Grading)
+# Ce fichier sera remplacé par un vrai .cube LUT
+# Pour l'instant: placeholder texte
+
+TITLE "Cinematic LUT - Placeholder"
+
+LUT_3D_SIZE 2
+
+# Placeholder identity LUT (pas de transformation)
+0.0 0.0 0.0
+1.0 0.0 0.0
+0.0 1.0 0.0
+1.0 1.0 0.0
+0.0 0.0 1.0
+1.0 0.0 1.0
+0.0 1.0 1.0
+1.0 1.0 1.0

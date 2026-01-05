@@ -1,0 +1,54 @@
+{
+  "export": {
+    "project": "DroneLike Vision",
+    "location": "Paris",
+    "provider": "cesium",
+    "datetime_export": "2025-11-07T10:33:45.443966",
+    "backend": "GPU",
+    "codec": "hevc",
+    "resolution": "1920x1080",
+    "fps": 30,
+    "bitrate_mbps": 3.0,
+    "duration_sec": 1.0,
+    "total_frames": 30,
+    "audio_track": true,
+    "color_primaries": "bt2020",
+    "transfer_characteristics": "bt709",
+    "matrix_coefficients": "bt709",
+    "watermark": true
+  },
+  "result": {
+    "out": "test_export\\test_hevc.mp4",
+    "codec": "hevc_main10",
+    "size_mb": 0.058096885681152344,
+    "fps": 30,
+    "duration": 1.0,
+    "md5": "15f2bbfb950d2c84e923336e6ff08bbf",
+    "bitrate_mbps": 3.0,
+    "resolution": "1920x1080",
+    "audio": true,
+    "metadata": {
+      "project": "DroneLike Vision",
+      "location": "Paris",
+      "provider": "cesium",
+      "datetime_export": "2025-11-07T10:33:45.443966",
+      "backend": "GPU",
+      "codec": "hevc",
+      "resolution": "1920x1080",
+      "fps": 30,
+      "bitrate_mbps": 3.0,
+      "duration_sec": 1.0,
+      "total_frames": 30,
+      "audio_track": true,
+      "color_primaries": "bt2020",
+      "transfer_characteristics": "bt709",
+      "matrix_coefficients": "bt709",
+      "watermark": true
+    }
+  },
+  "verification": {
+    "md5": "15f2bbfb950d2c84e923336e6ff08bbf",
+    "size_mb": 0.058096885681152344,
+    "duration_sec": 1.0
+  }
+}

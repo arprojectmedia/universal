@@ -1,0 +1,53 @@
+{
+  "name": "Lac Léman Genève",
+  "description": "Vue satellite vers Lac Léman, depuis Genève jusqu'aux montagnes",
+  "planet": {
+    "radius": 6371.0,
+    "texture_resolution": 4096,
+    "atmosphere_height": 100.0,
+    "rotation_speed": 0.0,
+    "enable_clouds": true,
+    "enable_atmosphere": true,
+    "enable_city_lights": false
+  },
+  "camera": {
+    "latitude": 46.2044,
+    "longitude": 6.1432,
+    "altitude_km": 450.0,
+    "tilt": 0.0
+  },
+  "zoom_trajectory": {
+    "start_altitude_km": 450.0,
+    "end_altitude_km": 0.05,
+    "duration_seconds": 15.0,
+    "fps": 30,
+    "trajectory_type": "exponential"
+  },
+  "render": {
+    "resolution": {
+      "width": 3840,
+      "height": 2160
+    },
+    "fps": 30,
+    "add_hud": true,
+    "add_atmosphere_glow": true
+  },
+  "export": {
+    "format": "mp4",
+    "codec": "libx264",
+    "bitrate": "20M",
+    "output_filename": "prestige_lac_leman.mp4"
+  },
+  "metadata": {
+    "location_name": "Lac Léman",
+    "city": "Genève",
+    "country": "Suisse/France",
+    "poi": [
+      {"name": "Jet d'eau", "lat": 46.2076, "lon": 6.1551},
+      {"name": "Mont Blanc", "lat": 45.8326, "lon": 6.8652},
+      {"name": "Évian-les-Bains", "lat": 46.4008, "lon": 6.5886},
+      {"name": "Montreux", "lat": 46.4312, "lon": 6.9107}
+    ],
+    "notes": "Inclut vue panoramique Alpes suisses en arrière-plan"
+  }
+}

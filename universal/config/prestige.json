@@ -1,0 +1,25 @@
+{
+  "language_default": "fr",
+  "render": {
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "fps": 30,
+    "bitrate": "12M",
+    "codec": "libx264"
+  },
+  "watermark": true,
+  "audio": {
+    "intro_sfx": true,
+    "voiceover": true
+  },
+  "camera": {
+    "default_profile": "orbit_45",
+    "speed": "medium",
+    "default_altitude": 80
+  },
+  "export": {
+    "platforms": ["instagram", "youtube", "tiktok"]
+  }
+}

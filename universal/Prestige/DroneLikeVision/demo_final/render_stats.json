@@ -1,0 +1,13 @@
+{
+  "backend": "GPU",
+  "gpu_name": "Intel(R) Arc(TM) Graphics",
+  "quality_preset": "Final 4K",
+  "resolution": "3840x2160",
+  "fps_target": 60,
+  "fps_actual": 0.62,
+  "render_scale": 1.0,
+  "motion_blur_samples": 16,
+  "total_frames": 180,
+  "render_time_sec": 289.5,
+  "frames_per_sec": 0.62
+}

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlanetEngine PREMIUM - 3D Globe</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            overflow: hidden;
+            color: #ffffff;
+        }
+        
+        #globe-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 1000;
+        }
+        
+        #loading.hidden {
+            display: none;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #00d4ff;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        #premium-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 212, 255, 0.2);
+            border: 2px solid #00d4ff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            letter-spacing: 2px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        
+        #hud {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #00d4ff;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            z-index: 100;
+            min-width: 250px;
+            backdrop-filter: blur(10px);
+        }
+        
+        #hud.hidden {
+            display: none;
+        }
+        
+        .hud-line {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+        }
+        
+        .hud-label {
+            color: #00d4ff;
+            font-weight: bold;
+        }
+        
+        .hud-value {
+            color: #ffffff;
+        }
+        
+        #attribution {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #aaa;
+            z-index: 100;
+            max-width: 400px;
+            text-align: right;
+        }
+        
+        #attribution a {
+            color: #00d4ff;
+            text-decoration: none;
+        }
+        
+        #attribution a:hover {
+            text-decoration: underline;
+        }
+        
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+        
+        .control-btn {
+            background: rgba(0, 212, 255, 0.2);
+            border: 1px solid #00d4ff;
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        
+        .control-btn:hover {
+            background: rgba(0, 212, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .control-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="spinner"></div>
+        <div>Loading Planet Engine PREMIUM...</div>
+        <div id="loading-status" style="margin-top: 10px; color: #00d4ff;"></div>
+    </div>
+    
+    <!-- Premium Badge -->
+    <div id="premium-badge">
+        ✨ PREMIUM MODE
+    </div>
+    
+    <!-- HUD (Heads-Up Display) -->
+    <div id="hud">
+        <div class="hud-line">
+            <span class="hud-label">LAT:</span>
+            <span class="hud-value" id="hud-lat">0.0000°</span>
+        </div>
+        <div class="hud-line">
+            <span class="hud-label">LON:</span>
+            <span class="hud-value" id="hud-lon">0.0000°</span>
+        </div>
+        <div class="hud-line">
+            <span class="hud-label">ALT:</span>
+            <span class="hud-value" id="hud-alt">0 m</span>
+        </div>
+        <div class="hud-line">
+            <span class="hud-label">HEADING:</span>
+            <span class="hud-value" id="hud-heading">0°</span>
+        </div>
+        <div class="hud-line">
+            <span class="hud-label">PITCH:</span>
+            <span class="hud-value" id="hud-pitch">-90°</span>
+        </div>
+        <div class="hud-line">
+            <span class="hud-label">FPS:</span>
+            <span class="hud-value" id="hud-fps">60</span>
+        </div>
+    </div>
+    
+    <!-- Globe Container -->
+    <div id="globe-container"></div>
+    
+    <!-- Attribution (Legal Requirements) -->
+    <div id="attribution">
+        Loading attribution...
+    </div>
+    
+    <!-- Controls -->
+    <div id="controls">
+        <button class="control-btn" onclick="toggleHUD()">Toggle HUD</button>
+        <button class="control-btn" onclick="resetCamera()">Reset Camera</button>
+        <button class="control-btn" onclick="captureFrame()">Capture Frame</button>
+    </div>
+    
+    <!-- Load WebGlobeController.js -->
+    <script src="/WebGlobeController.js"></script>
+    
+    <script>
+        // Global state
+        let controller = null;
+        let hudVisible = true;
+        
+        // Initialize on load
+        window.addEventListener('load', async () => {
+            try {
+                updateLoadingStatus('Fetching config...');
+                
+                // Fetch provider config from API
+                const response = await fetch('/health');
+                const config = await response.json();
+                
+                updateLoadingStatus(`Provider: ${config.provider}`);
+                
+                // Update attribution
+                document.getElementById('attribution').innerHTML = config.attribution;
+                
+                // Initialize controller
+                updateLoadingStatus('Initializing globe...');
+                controller = new WebGlobeController(config);
+                await controller.init();
+                
+                // Hide loading
+                document.getElementById('loading').classList.add('hidden');
+                
+                // Start update loop
+                startUpdateLoop();
+                
+                console.log('[WebGlobe] ✓ Initialized with provider:', config.provider);
+            } catch (error) {
+                console.error('[WebGlobe] Initialization error:', error);
+                updateLoadingStatus('Error: ' + error.message);
+            }
+        });
+        
+        function updateLoadingStatus(message) {
+            document.getElementById('loading-status').textContent = message;
+        }
+        
+        function startUpdateLoop() {
+            setInterval(() => {
+                if (controller) {
+                    const camera = controller.getCamera();
+                    updateHUD(camera);
+                }
+            }, 100);  // 10 Hz update
+        }
+        
+        function updateHUD(camera) {
+            document.getElementById('hud-lat').textContent = camera.lat.toFixed(4) + '°';
+            document.getElementById('hud-lon').textContent = camera.lon.toFixed(4) + '°';
+            document.getElementById('hud-alt').textContent = Math.round(camera.alt) + ' m';
+            document.getElementById('hud-heading').textContent = Math.round(camera.heading) + '°';
+            document.getElementById('hud-pitch').textContent = Math.round(camera.pitch) + '°';
+            document.getElementById('hud-fps').textContent = controller ? controller.getFPS() : 60;
+        }
+        
+        function toggleHUD() {
+            hudVisible = !hudVisible;
+            document.getElementById('hud').classList.toggle('hidden', !hudVisible);
+        }
+        
+        function resetCamera() {
+            if (controller) {
+                controller.setCamera({
+                    lat: 46.2044,
+                    lon: 6.1432,
+                    alt: 500000,
+                    heading: 0,
+                    pitch: -90,
+                    fov: 70
+                });
+            }
+        }
+        
+        function captureFrame() {
+            if (controller) {
+                controller.captureFrame();
+                console.log('[WebGlobe] Frame captured');
+            }
+        }
+        
+        // Expose global functions for Python API
+        window.setCamera = (camera) => {
+            if (controller) {
+                controller.setCamera(camera);
+            }
+        };
+        
+        window.addPath = (keyframes) => {
+            if (controller) {
+                controller.addPath(keyframes);
+            }
+        };
+        
+        window.drawFrame = async (t) => {
+            if (controller) {
+                return await controller.drawFrame(t);
+            }
+            return null;
+        };
+    </script>
+</body>
+</html>

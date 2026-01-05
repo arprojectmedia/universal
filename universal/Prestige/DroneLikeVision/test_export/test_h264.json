@@ -1,0 +1,54 @@
+{
+  "export": {
+    "project": "DroneLike Vision",
+    "location": "Geneva",
+    "provider": "maplibre",
+    "datetime_export": "2025-11-07T10:33:44.126695",
+    "backend": "GPU",
+    "codec": "h264",
+    "resolution": "1920x1080",
+    "fps": 30,
+    "bitrate_mbps": 5.0,
+    "duration_sec": 1.0,
+    "total_frames": 30,
+    "audio_track": true,
+    "color_primaries": "bt709",
+    "transfer_characteristics": "bt709",
+    "matrix_coefficients": "bt709",
+    "watermark": false
+  },
+  "result": {
+    "out": "test_export\\test_h264.mp4",
+    "codec": "h264_high",
+    "size_mb": 0.026441574096679688,
+    "fps": 30,
+    "duration": 1.0,
+    "md5": "3be39fec791dc8fb48899368c8727548",
+    "bitrate_mbps": 5.0,
+    "resolution": "1920x1080",
+    "audio": true,
+    "metadata": {
+      "project": "DroneLike Vision",
+      "location": "Geneva",
+      "provider": "maplibre",
+      "datetime_export": "2025-11-07T10:33:44.126695",
+      "backend": "GPU",
+      "codec": "h264",
+      "resolution": "1920x1080",
+      "fps": 30,
+      "bitrate_mbps": 5.0,
+      "duration_sec": 1.0,
+      "total_frames": 30,
+      "audio_track": true,
+      "color_primaries": "bt709",
+      "transfer_characteristics": "bt709",
+      "matrix_coefficients": "bt709",
+      "watermark": false
+    }
+  },
+  "verification": {
+    "md5": "3be39fec791dc8fb48899368c8727548",
+    "size_mb": 0.026441574096679688,
+    "duration_sec": 1.0
+  }
+}

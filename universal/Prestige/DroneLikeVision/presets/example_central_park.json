@@ -1,0 +1,51 @@
+{
+  "name": "Central Park New York",
+  "description": "Vue satellite vers Central Park, Manhattan",
+  "planet": {
+    "radius": 6371.0,
+    "texture_resolution": 4096,
+    "atmosphere_height": 100.0,
+    "rotation_speed": 0.0,
+    "enable_clouds": true,
+    "enable_atmosphere": true,
+    "enable_city_lights": true
+  },
+  "camera": {
+    "latitude": 40.7829,
+    "longitude": -73.9654,
+    "altitude_km": 500.0,
+    "tilt": 0.0
+  },
+  "zoom_trajectory": {
+    "start_altitude_km": 500.0,
+    "end_altitude_km": 0.08,
+    "duration_seconds": 12.0,
+    "fps": 30,
+    "trajectory_type": "exponential"
+  },
+  "render": {
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "fps": 30,
+    "add_hud": true,
+    "add_atmosphere_glow": true
+  },
+  "export": {
+    "format": "mp4",
+    "codec": "libx264",
+    "bitrate": "12M",
+    "output_filename": "prestige_central_park.mp4"
+  },
+  "metadata": {
+    "location_name": "Central Park",
+    "city": "New York",
+    "country": "USA",
+    "poi": [
+      {"name": "The Lake", "lat": 40.7740, "lon": -73.9714},
+      {"name": "Bethesda Fountain", "lat": 40.7739, "lon": -73.9710},
+      {"name": "Great Lawn", "lat": 40.7812, "lon": -73.9665}
+    ]
+  }
+}

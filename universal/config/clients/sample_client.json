@@ -1,0 +1,12 @@
+{
+  "client_name": "Sample Client",
+  "language": "fr",
+  "city": "Paris",
+  "country": "France",
+  "preferences": {
+    "camera_profile": "orbit_45",
+    "duration_seconds": 8,
+    "export_4k": false,
+    "platforms": ["instagram", "youtube"]
+  }
+}

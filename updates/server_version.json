@@ -1,0 +1,26 @@
+{
+  "latest_version": "8.1.0",
+  "build": "20251121",
+  "release_date": "2025-11-21",
+  "phase": "P8.1",
+  "download_url": "https://updates.ar-project.com/universal/8.1.0/universal_8.1.0.zip",
+  "download_url_windows": "https://updates.ar-project.com/universal/8.1.0/universal_8.1.0_windows.exe",
+  "download_url_macos": "https://updates.ar-project.com/universal/8.1.0/universal_8.1.0_macos.pkg",
+  "checksum_sha256": "abc123def456789012345678901234567890123456789012345678901234567890",
+  "signature": "SIGNATURE_PLACEHOLDER_FOR_AI_FORTRESS",
+  "minimum_version": "7.0.0",
+  "breaking_changes": false,
+  "changelog": [
+    "Ajout système de mise à jour automatique",
+    "Vérification version au démarrage",
+    "Téléchargement et installation sécurisés",
+    "Protection mode développeur",
+    "Compatibilité Windows/macOS"
+  ],
+  "release_notes": "Phase P8.1 : Intégration complète du système Auto-Update. Universal vérifie automatiquement les nouvelles versions au démarrage et propose l'installation sans interruption du workflow.",
+  "size_mb": 125,
+  "required_modules": [
+    "requests>=2.31.0",
+    "cryptography>=41.0.0"
+  ]
+}
