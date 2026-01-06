@@ -1,0 +1,24 @@
+{
+  "version": "8.1.0",
+  "description": "Mise à jour auto-update P8.1 : moteur complet de mise à jour, sécurité SHA-256, mode développeur, compatibilité Windows/macOS/Linux.",
+  "files": [
+    {
+      "path": "core/update/auto_update.py",
+      "action": "update"
+    },
+    {
+      "path": "core/update/__init__.py",
+      "action": "update"
+    },
+    {
+      "path": "version.json",
+      "action": "update"
+    },
+    {
+      "path": "demo_auto_update_workflow.py",
+      "action": "update"
+    }
+  ],
+  "estimated_size_mb": 20,
+  "signature_file": "signatures/update_8_1_0.sha256"
+}

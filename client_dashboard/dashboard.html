@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Pro - Dashboard Client</title>
+    <link rel="stylesheet" href="/client/dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header>
+            <div class="header-left">
+                <div class="logo-container">
+                    <img src="../images/arproject-logo.png" alt="AR-Project Logo" class="logo" onerror="this.style.display='none'">
+                    <div class="brand-info">
+                        <h1 data-i18n="app.title">UNIVERSAL PRO</h1>
+                        <p data-i18n="app.tagline">La machine au pouvoir de l'humain</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="language-selector">
+                    <select id="languageSelect" class="language-dropdown">
+                        <option value="fr">🇫🇷 Français</option>
+                        <option value="en">🇬🇧 English</option>
+                        <option value="ru">🇷🇺 Русский</option>
+                        <option value="zh">🇨🇳 中文</option>
+                    </select>
+                </div>
+                <div class="version-badge" id="versionBadge"><span data-i18n="header.version">Version</span> 8.1.0</div>
+                <div class="license-status">
+                    <strong id="licenseStatusText"><span data-i18n="header.license">Licence</span> : ACTIVE</strong>
+                    <small id="licenseExpiryText"><span data-i18n="header.validUntil">Valable jusqu'au</span> ...</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- SIDEBAR -->
+        <aside>
+            <nav>
+                <ul>
+                    <li><a href="/client" class="active">🏠 <span data-i18n="menu.dashboard">Accueil</span></a></li>
+                    <li><a href="/client/new-project">➕ <span data-i18n="menu.new_project">Nouveau projet</span></a></li>
+                    <li><a href="/client/projects">📁 <span data-i18n="menu.my_projects">Mes projets</span></a></li>
+                    <li><a href="/client/history">📜 <span data-i18n="menu.history">Historique</span></a></li>
+                    <li><a href="/client/exports">📤 <span data-i18n="menu.exports">Exports</span></a></li>
+                    <li><a href="/client/training">🎓 <span data-i18n="menu.training">Formation & Tutoriels</span></a></li>
+                    <li><a href="/client/support">❓ <span data-i18n="menu.support">Aide & Support</span></a></li>
+                    <li><a href="/client/integrations">⚙️ <span data-i18n="menu.integrations">Intégrations & API</span></a></li>
+                    <li><a href="/client/activation">🔑 <span data-i18n="menu.activation">Activer une licence</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main>
+            <div class="dashboard-grid">
+                <!-- CARTE 1 : STATUT LICENCE -->
+                <div class="card license-card">
+                    <div class="card-header">
+                        <h2 data-i18n="client.license.status">Statut de votre licence</h2>
+                        <span class="card-icon">🔑</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="status-row">
+                            <span data-i18n="client.license.status">État</span> :
+                            <span class="status-badge active" id="licenseStatus">CHARGEMENT...</span>
+                        </div>
+                        
+                        <div class="license-info">
+                            <div class="license-info-row">
+                                <label><span data-i18n="client.license.devices">Appareils utilisés</span> :</label>
+                                <span id="devicesInfo">... / ...</span>
+                            </div>
+                            <div class="license-info-row">
+                                <label><span data-i18n="client.license.renewal">Renouvellement</span> :</label>
+                                <span id="renewalDate">...</span>
+                            </div>
+                            <div class="license-info-row">
+                                <label><span data-i18n="client.license.client_name">Client</span> :</label>
+                                <span id="clientName">...</span>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-secondary" onclick="window.location.href='/client/devices'" data-i18n="client.license.manageDevices">Gérer mes appareils</button>
+                    </div>
+                </div>
+
+                <!-- CARTE 2 : MODES UNIVERSAL -->
+                <div class="card modes-card">
+                    <div class="card-header">
+                        <h2 data-i18n="client.modes.title">Mode Universal</h2>
+                        <span class="card-icon">⚡</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="modes-container">
+                            <div class="mode-selector" data-mode="Superior" id="btnOpenSuperiorModal">
+                                <h3 data-i18n="client.modes.superior">Supérieur</h3>
+                                <p data-i18n="client.modes.superior_desc">Qualité élevée, temps de traitement optimisé</p>
+                            </div>
+                            <div class="mode-selector" data-mode="Prestige" onclick="selectMode('Prestige', this)">
+                                <h3 data-i18n="client.modes.prestige">Prestige</h3>
+                                <p data-i18n="client.modes.prestige_desc">Qualité maximale, traitements avancés</p>
+                            </div>
+                        </div>
+
+                        <!-- Modale/Panneau Mode Supérieur -->
+                        <div id="superiorFlowModal" class="modal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.45);z-index:9999;align-items:center;justify-content:center;">
+                            <div class="modal-content" style="background:#fff;padding:2rem;border-radius:12px;max-width:400px;margin:auto;box-shadow:0 2px 16px rgba(0,0,0,0.18);">
+                                <h2 style="margin-top:0;">Démarrer Mode Supérieur</h2>
+                                <form id="superiorFlowForm">
+                                    <label for="superiorLang">Langue :</label>
+                                    <select id="superiorLang" required style="width:100%;margin-bottom:1rem;">
+                                        <option value="fr">Français</option>
+                                        <option value="en">English</option>
+                                        <option value="ru">Русский</option>
+                                        <option value="zh">中文</option>
+                                        <option value="suisse">Suisse</option>
+                                        <option value="canada">Canada</option>
+                                        <option value="belge">Belge</option>
+                                        <option value="italien">Italien</option>
+                                        <option value="espagnol">Espagnol</option>
+                                        <option value="allemand">Allemand</option>
+                                        <option value="us">US</option>
+                                        <option value="chinois">Chinois</option>
+                                    </select>
+                                    <label for="superiorClientName">Nom du client :</label>
+                                    <input type="text" id="superiorClientName" required style="width:100%;margin-bottom:1rem;" placeholder="Nom du client">
+                                    <button type="submit" id="btnStartSuperior" class="btn btn-primary" style="width:100%;">Démarrer Mode Supérieur</button>
+                                    <button type="button" id="btnCloseSuperiorModal" class="btn btn-secondary" style="width:100%;margin-top:0.5rem;">Annuler</button>
+                                </form>
+                                <div id="superiorFlowResult" style="display:none;margin-top:1rem;">
+                                    <div id="superiorFlowMessage"></div>
+                                    <div id="superiorFlowPaths"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mode-info">
+                            💡 <strong data-i18n="client.modes.tip">Astuce</strong> : <span data-i18n="client.modes.tip_text">Vous pouvez changer de mode à tout moment. 
+                            Certains modes peuvent être réservés à des licences spécifiques.</span>
+                        </div>
+
+                        <div class="current-mode" id="currentMode">
+                            <span data-i18n="client.modes.current_mode">Mode actuel</span> : Chargement...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARTE 3 : MODULES PREMIUM (PRIORITÉ 7 RESTAURÉE) -->
+                <div class="card modules-card">
+                    <div class="card-header">
+                        <h2 data-i18n="client.modules.title">📦 Modules Premium</h2>
+                        <span id="modulesCount" style="color: var(--text-muted); font-size: 0.875rem;">0 actifs</span>
+                    </div>
+                    <div class="card-body">
+                        <table class="modules-table" id="modulesTable">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="client.modules.name">Module</th>
+                                    <th data-i18n="client.modules.status">Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modulesTableBody">
+                                <tr>
+                                    <td colspan="2" style="text-align: center; color: var(--text-muted);">
+                                        <span data-i18n="client.modules.loading">Chargement...</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CARTE 4 : ACTIVITÉ & MISES À JOUR -->
+                <div class="card activity-card">
+                    <div class="card-header">
+                        <h2 data-i18n="client.activity.title">Activité & Mises à jour</h2>
+                        <span class="card-icon">📊</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-grid">
+                            <!-- Colonne gauche : Activité récente -->
+                            <div class="activity-section">
+                                <h3 data-i18n="client.activity.recent_activity">Activité récente</h3>
+                                <div class="stat-item">
+                                    <label><span data-i18n="client.activity.projects_processed">Projets traités</span> :</label>
+                                    <span id="projectsCount">...</span>
+                                </div>
+                                <div class="stat-item">
+                                    <label><span data-i18n="client.activity.total_exports">Total exportations</span> :</label>
+                                    <span id="exportsCount">...</span>
+                                </div>
+                                <div class="stat-item">
+                                    <label><span data-i18n="client.activity.avg_time">Temps moyen / projet</span> :</label>
+                                    <span id="avgTime">...</span>
+                                </div>
+                                <div class="stat-item">
+                                    <label><span data-i18n="client.activity.last_export">Dernier export</span> :</label>
+                                    <span id="lastExport">...</span>
+                                </div>
+                            </div>
+
+                            <!-- Colonne droite : Mises à jour -->
+                            <div class="activity-section">
+                                <h3 data-i18n="client.activity.updates">Mises à jour</h3>
+                                <div class="stat-item">
+                                    <label><span data-i18n="client.activity.installed_version">Version installée</span> :</label>
+                                    <span id="currentVersion">...</span>
+                                </div>
+                                <div class="update-status" id="updateStatus">
+                                    <span class="update-status-icon">✓</span>
+                                    <span><strong data-i18n="client.activity.status">Statut</strong> : <span data-i18n="client.activity.checking">Vérification...</span></span>
+                                </div>
+                                <button class="btn btn-primary" onclick="checkUpdates()" data-i18n="client.activity.check_updates">
+                                    Vérifier les mises à jour
+                                </button>
+                                <div id="updateMessage" style="margin-top: 1rem; display: none;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- FOOTER / BANDEAU AIDE -->
+        <footer>
+            <div class="help-banner">
+                <div class="help-banner-left">
+                    <div class="help-icon">?</div>
+                    <h3 data-i18n="footer.needHelp">Besoin d'aide ?</h3>
+                </div>
+                <div class="help-links">
+                    <a href="/client/quick-start">
+                        📖 <span data-i18n="footer.quickStart">Guide de démarrage rapide</span>
+                    </a>
+                    <a href="/client/faq">
+                        💬 <span data-i18n="footer.faq">FAQ Universal</span>
+                    </a>
+                    <a href="mailto:support@ar-project.fr">
+                        📧 <span data-i18n="footer.contactSupport">Contacter le support</span>
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/client/i18n.js"></script>
+    <script src="/client/dashboard.js"></script>
+</body>
+</html>

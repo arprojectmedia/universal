@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Pro - Projet</title>
+    <link rel="stylesheet" href="/client/dashboard.css">
+    <style>
+        .project-details { max-width: 900px; margin: 2rem auto; }
+        .file-upload-zone {
+            border: 2px dashed #333; border-radius: 8px; padding: 2rem;
+            text-align: center; background: #1a1a1a; margin: 1.5rem 0;
+            cursor: pointer; transition: border-color 0.3s;
+        }
+        .file-upload-zone:hover { border-color: var(--primary); }
+        .file-upload-zone.drag-over { border-color: var(--primary); background: #222; }
+        .processing-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.5rem 0; }
+        .processing-buttons button { padding: 1rem; }
+        #fileInput { display: none; }
+        .progress-bar { width: 100%; height: 30px; background: #1a1a1a; border-radius: 4px; overflow: hidden; margin: 1rem 0; display: none; }
+        .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s; }
+        .result-section { margin-top: 2rem; padding: 1rem; background: #1a1a1a; border-radius: 8px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Menu de sélection du mode -->
+        <div class="mode-select card" style="max-width: 400px; margin: 2rem auto 1rem auto; padding: 1rem; background: #222; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+            <label for="selectedMode" style="font-weight: bold; margin-right: 1rem;">Mode :</label>
+            <button id="btnModeSuperior" class="btn btn-primary" style="margin-right: 1rem;">Mode Supérieur</button>
+            <button id="btnModePrestige" class="btn btn-premium">Mode Prestige</button>
+        </div>
+        <header>
+            <div class="header-left">
+                <div class="logo-container">
+                    <img src="../images/arproject-logo.png" alt="AR-Project Logo" class="logo" onerror="this.style.display='none'">
+                    <div class="brand-info">
+                        <h1>UNIVERSAL PRO</h1>
+                        <p id="projectTitle" data-i18n="project_detail.title">Projet</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <a href="/client/projects" class="btn btn-secondary" data-i18n="project_detail.back">← Retour aux projets</a>
+            </div>
+        </header>
+
+        <main>
+            <div class="project-details card">
+                <h2 id="projectName">Chargement...</h2>
+                <p id="projectDescription" style="color: #888;"></p>
+                <div class="project-meta" style="margin: 1rem 0;">
+                    <p><strong data-i18n="project_detail.status">Status:</strong> <span id="projectStatus"></span></p>
+                    <p><strong data-i18n="project_detail.exports">Exports:</strong> <span id="projectExports">0</span></p>
+                    <p><strong data-i18n="project_detail.created">Créé:</strong> <span id="projectCreated"></span></p>
+                </div>
+
+                <hr style="border: 1px solid #333; margin: 2rem 0;">
+
+                    <!-- PANNEAU OPTIONS MODE (UI → contrôleur) -->
+                    <div id="modeOptionsPanel" class="card" style="background:#232323; padding:1.5rem; border-radius:8px; margin-bottom:2rem;">
+                        <h3 id="modePanelTitle" style="margin-bottom:1rem;">Options du Mode</h3>
+                        <form id="modeOptionsForm" autocomplete="off">
+                            <div id="modeOptionsFields"></div>
+                            <button type="submit" class="btn btn-primary" id="btnStartMode">Lancer le Mode</button>
+                        </form>
+                        <div id="modeFlowResult" style="margin-top:1.5rem; display:none;">
+                            <h4 id="modeFlowConfirmation">Confirmation</h4>
+                            <div id="modeFlowMessage"></div>
+                            <div id="modeFlowPaths" style="margin-top:1rem;"></div>
+                        </div>
+                    </div>
+
+                <h3 data-i18n="project_detail.process_file">📤 Traiter un fichier</h3>
+                
+                <div class="file-upload-zone" id="dropZone">
+                    <p style="font-size: 3rem; margin: 0;">📁</p>
+                    <p style="margin: 1rem 0;"><strong data-i18n="project_detail.drop_here">Glissez un fichier ici</strong></p>
+                    <p style="color: #888; font-size: 0.875rem;" data-i18n="project_detail.or_click">ou cliquez pour sélectionner</p>
+                    <input type="file" id="fileInput" accept="image/*,video/*">
+                </div>
+
+                <div id="selectedFile" style="text-align: center; color: #888; display: none;">
+                    <span data-i18n="project_detail.selected_file">Fichier sélectionné:</span> <strong id="fileName"></strong>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <label for="candleMode" style="margin-right: 0.5rem;"><strong>Mode Candlelight</strong></label>
+                    <select id="candleMode" name="candleMode" style="padding: 0.3rem 0.7rem; border-radius: 4px;">
+                        <option value="auto">Auto (recommandé)</option>
+                        <option value="soft">Soft</option>
+                        <option value="medium">Medium</option>
+                        <option value="concert">Concert</option>
+                        <option value="hdr">HDR</option>
+                        <option value="luxe">Luxe</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label for="superiorPreset" style="margin-right: 0.5rem;"><strong>Preset Supérieur</strong></label>
+                    <select id="superiorPreset" name="superiorPreset" style="padding: 0.3rem 0.7rem; border-radius: 4px;">
+                        <option value="clean">Clean</option>
+                        <option value="studio">Studio</option>
+                        <option value="cinematic">Cinematic</option>
+                    </select>
+                </div>
+                <div class="processing-buttons">
+                    <button class="btn btn-primary" onclick="processFile('image')" id="btnImage" disabled data-i18n="project_detail.process_image">
+                        🖼️ Traiter Image
+                    </button>
+                    <button class="btn btn-primary" onclick="processFile('video')" id="btnVideo" disabled data-i18n="project_detail.process_video">
+                        🎬 Traiter Vidéo
+                    </button>
+                    <button class="btn btn-primary" onclick="processFile('superior')" id="btnSuperior" disabled data-i18n="project_detail.process_superior">
+                        🏆 Supérieur
+                    </button>
+                    <button class="btn btn-primary" onclick="processFile('candlelight')" id="btnCandlelight" disabled data-i18n="project_detail.process_candlelight">
+                        🕯️ Candlelight
+                    </button>
+                    <button class="btn btn-primary" onclick="processFile('drone')" id="btnDrone" disabled data-i18n="project_detail.process_drone">
+                        🚁 Drone Vision AI
+                    </button>
+                </div>
+
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <div class="result-section" id="resultSection">
+                    <h3 data-i18n="project_detail.done">✅ Traitement terminé</h3>
+                    <p id="resultMessage"></p>
+                    <button class="btn btn-secondary" onclick="location.reload()" data-i18n="project_detail.process_another">Traiter un autre fichier</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/client/i18n.js"></script>
+    <script>
+        const projectId = window.location.pathname.split('/').pop();
+        let selectedFile = null;
+        let selectedMode = 'superior';
+        let superiorPresets = ["studio", "clean", "premium"];
+        // Candlelight/Prestige/Drone presets (à compléter si fichiers présents)
+        let candlelightPresets = [];
+        let prestigePresets = [];
+        let dronePresets = [];
+
+        // Charger les presets Supérieur
+        function loadSuperiorPresets() {
+            // Hardcoded from superior_presets.json
+            return [
+                { id: "studio", name: "Studio" },
+                { id: "clean", name: "Clean" },
+                { id: "premium", name: "Premium" }
+            ];
+        }
+
+        // Charger les infos du projet
+        async function loadProject() {
+            try {
+                const response = await fetch('/api/client/projects');
+                const data = await response.json();
+                const project = data.projects.find(p => p.id === projectId);
+                if (project) {
+                    document.getElementById('projectName').textContent = project.name;
+                    document.getElementById('projectTitle').textContent = project.name;
+                    document.getElementById('projectDescription').textContent = project.description || '<span data-i18n="project_detail.no_description">Pas de description</span>';
+                    document.getElementById('projectStatus').textContent = project.status === 'done' ? '✅ <span data-i18n="project_detail.status_done">Terminé</span>' : '⏳ <span data-i18n="project_detail.status_pending">En cours</span>';
+                    document.getElementById('projectExports').textContent = project.exports || 0;
+                    document.getElementById('projectCreated').textContent = new Date(project.created_at).toLocaleDateString();
+                }
+                // Initialiser le menu de presets selon le mode
+                updatePresetMenus();
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // Drag & Drop
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        // Menu de sélection du mode
+        const modeSelect = document.getElementById('selectedMode');
+        modeSelect.addEventListener('change', (e) => {
+            selectedMode = e.target.value;
+            updatePresetMenus();
+            resetButtonStates();
+        });
+
+        function updatePresetMenus() {
+            // Filtrer et afficher les presets selon le mode
+            const superiorPresetSelect = document.getElementById('superiorPreset');
+            superiorPresetSelect.innerHTML = '';
+            if (selectedMode === 'superior') {
+                // Afficher uniquement les presets Supérieur
+                loadSuperiorPresets().forEach(preset => {
+                    const opt = document.createElement('option');
+                    opt.value = preset.id;
+                    opt.textContent = preset.name;
+                    superiorPresetSelect.appendChild(opt);
+                });
+            } else if (selectedMode === 'prestige') {
+                // Afficher tous les presets Prestige/Candlelight/Drone si existants
+                // Ici, on affiche Supérieur + Candlelight (à compléter si autres fichiers)
+                loadSuperiorPresets().forEach(preset => {
+                    const opt = document.createElement('option');
+                    opt.value = preset.id;
+                    opt.textContent = '[Supérieur] ' + preset.name;
+                    superiorPresetSelect.appendChild(opt);
+                });
+                // Candlelight presets (hardcoded, à compléter si JSON disponible)
+                ["auto", "soft", "medium", "concert", "hdr", "luxe"].forEach(mode => {
+                    const opt = document.createElement('option');
+                    opt.value = mode;
+                    opt.textContent = '[Candlelight] ' + mode.charAt(0).toUpperCase() + mode.slice(1);
+                    superiorPresetSelect.appendChild(opt);
+                });
+                // Drone presets (à compléter si existants)
+            }
+        }
+
+        function resetButtonStates() {
+            // Désactiver tous les boutons
+            document.getElementById('btnImage').disabled = true;
+            document.getElementById('btnVideo').disabled = true;
+            document.getElementById('btnSuperior').disabled = true;
+            document.getElementById('btnCandlelight').disabled = true;
+            document.getElementById('btnDrone').disabled = true;
+            document.getElementById('selectedFile').style.display = 'none';
+        }
+
+        function handleFileSelect(file) {
+            selectedFile = file;
+            document.getElementById('selectedFile').style.display = 'block';
+            document.getElementById('fileName').textContent = file.name;
+            // Activation stricte selon le mode et le preset
+            resetButtonStates();
+            if (selectedMode === 'superior') {
+                document.getElementById('btnImage').disabled = false;
+                document.getElementById('btnVideo').disabled = false;
+                // Activer Supérieur uniquement si preset compatible
+                const superiorPresetSelect = document.getElementById('superiorPreset');
+                if (superiorPresetSelect && superiorPresets.includes(superiorPresetSelect.value)) {
+                    document.getElementById('btnSuperior').disabled = false;
+                }
+            } else if (selectedMode === 'prestige') {
+                document.getElementById('btnImage').disabled = false;
+                document.getElementById('btnVideo').disabled = false;
+                document.getElementById('btnSuperior').disabled = false;
+                document.getElementById('btnCandlelight').disabled = false;
+                document.getElementById('btnDrone').disabled = false;
+            }
+        }
+
+        function validateAction(type) {
+            // Protection stricte contre incohérences
+            if (selectedMode === 'superior') {
+                if (type === 'candlelight' || type === 'drone') {
+                    alert('Cette option est disponible uniquement en Mode Prestige.');
+                    return false;
+                }
+                // Interdire preset non Supérieur
+                const superiorPresetSelect = document.getElementById('superiorPreset');
+                if (type === 'superior' && (!superiorPresetSelect || !superiorPresets.includes(superiorPresetSelect.value))) {
+                    alert('Ce preset n’est pas disponible en Mode Supérieur.');
+                    return false;
+                }
+            } else if (selectedMode === 'prestige') {
+                // Interdire preset non compatible (à compléter si autres presets)
+                // Ici, on autorise tout ce qui est affiché
+            }
+            return true;
+        }
+
+        async function processFile(type) {
+            if (!selectedFile) {
+                alert('Veuillez sélectionner un fichier');
+                return;
+            }
+            if (!validateAction(type)) {
+                return;
+            }
+            const endpoints = {
+                'image': '/api/engine/process-image',
+                'video': '/api/engine/process-video',
+                'superior': '/api/engine/superior',
+                'candlelight': '/api/engine/candlelight',
+                'drone': '/api/engine/drone'
+            };
+            const endpoint = endpoints[type];
+            if (!endpoint) return;
+            document.querySelectorAll('.processing-buttons button').forEach(btn => btn.disabled = true);
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+            progressBar.style.display = 'block';
+            progressFill.style.width = '0%';
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+                formData.append('project_id', projectId);
+                if (type === 'superior') {
+                    const presetSelect = document.getElementById('superiorPreset');
+                    let preset = 'clean';
+                    if (presetSelect) {
+                        preset = presetSelect.value || 'clean';
+                    }
+                    formData.append('preset', preset);
+                } else if (type === 'candlelight') {
+                    let candleMode = 'auto';
+                    const modeSelect = document.getElementById('candleMode');
+                    if (modeSelect) {
+                        candleMode = modeSelect.value || 'auto';
+                    }
+                    formData.append('mode', candleMode);
+                }
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += 5;
+                    if (progress <= 90) {
+                        progressFill.style.width = progress + '%';
+                    }
+                }, 100);
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    body: formData
+                });
+                clearInterval(progressInterval);
+                progressFill.style.width = '100%';
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('resultSection').style.display = 'block';
+                    document.getElementById('resultMessage').textContent = data.message + ' - Fichier: ' + data.output_path;
+                    progressBar.style.display = 'none';
+                } else {
+                    alert('❌ Erreur: ' + (data.message || 'Erreur inconnue'));
+                    progressBar.style.display = 'none';
+                    document.querySelectorAll('.processing-buttons button').forEach(btn => btn.disabled = false);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Erreur de traitement');
+                progressBar.style.display = 'none';
+                document.querySelectorAll('.processing-buttons button').forEach(btn => btn.disabled = false);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadProject);
+
+        // --- UI → Contrôleur central ---
+        const modeFields = {
+            'superior': [
+                { id: 'clientName', label: 'Nom du client', type: 'text', required: true }
+            ],
+            'prestige': [
+                { id: 'location', label: 'Lieu réel (adresse, monument, ville, GPS)', type: 'text', required: true },
+                { id: 'planType', label: 'Type de plan drone', type: 'text', required: true },
+                { id: 'altitude', label: 'Altitude (m)', type: 'number', required: false },
+                { id: 'speed', label: 'Vitesse (m/s)', type: 'number', required: false },
+                { id: 'duration', label: 'Durée (s)', type: 'number', required: false },
+                { id: 'waypoints', label: 'Waypoints (JSON)', type: 'text', required: false },
+                { id: 'cameraOrientation', label: 'Orientation caméra', type: 'text', required: false },
+                { id: 'quality', label: 'Qualité vidéo', type: 'text', required: false },
+                { id: 'luts', label: 'LUTs', type: 'text', required: false },
+                { id: 'hdr', label: 'HDR', type: 'checkbox', required: false },
+                { id: 'upscale', label: 'Upscaling IA', type: 'checkbox', required: false },
+                { id: 'soundtrack', label: 'Musique premium', type: 'checkbox', required: false }
+            ]
+        };
+        let selectedMode = 'superior';
+        let optionsState = {};
+
+        function renderModeOptions(mode) {
+            const fields = modeFields[mode] || [];
+            const container = document.getElementById('modeOptionsFields');
+            container.innerHTML = '';
+            fields.forEach(field => {
+                const div = document.createElement('div');
+                div.style.marginBottom = '1rem';
+                const label = document.createElement('label');
+                label.htmlFor = field.id;
+                label.style.fontWeight = 'bold';
+                label.textContent = field.label + (field.required ? ' *' : '');
+                let input;
+                if (field.type === 'checkbox') {
+                    input = document.createElement('input');
+                    input.type = 'checkbox';
+                    input.id = field.id;
+                    input.name = field.id;
+                } else {
+                    input = document.createElement('input');
+                    input.type = field.type;
+                    input.id = field.id;
+                    input.name = field.id;
+                    input.style.padding = '0.5rem 1rem';
+                    input.style.borderRadius = '4px';
+                }
+                div.appendChild(label);
+                div.appendChild(input);
+                container.appendChild(div);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('btnModeSuperior').addEventListener('click', () => {
+                selectedMode = 'superior';
+                document.getElementById('modePanelTitle').textContent = 'Options Mode Supérieur';
+                renderModeOptions('superior');
+            });
+            document.getElementById('btnModePrestige').addEventListener('click', () => {
+                selectedMode = 'prestige';
+                document.getElementById('modePanelTitle').textContent = 'Options Mode Prestige';
+                renderModeOptions('prestige');
+            });
+            renderModeOptions(selectedMode);
+        });
+
+        document.getElementById('modeOptionsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const fields = modeFields[selectedMode] || [];
+            optionsState = {};
+            let valid = true;
+            fields.forEach(field => {
+                let value;
+                if (field.type === 'checkbox') {
+                    value = document.getElementById(field.id).checked;
+                } else {
+                    value = document.getElementById(field.id).value.trim();
+                }
+                if (field.required && !value) valid = false;
+                optionsState[field.id] = value;
+            });
+            if (!valid) {
+                alert('Veuillez remplir tous les champs obligatoires.');
+                return;
+            }
+            document.getElementById('btnStartMode').disabled = true;
+            document.getElementById('modeFlowResult').style.display = 'none';
+            document.getElementById('modeFlowMessage').innerHTML = '';
+            document.getElementById('modeFlowPaths').innerHTML = '';
+            let endpoint = '';
+            if (selectedMode === 'superior') endpoint = '/api/ui/start-superieur-flow';
+            else if (selectedMode === 'prestige') endpoint = '/api/ui/start-prestige-flow';
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ project_id: projectId, ...optionsState })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    document.getElementById('modeFlowResult').style.display = 'block';
+                    document.getElementById('modeFlowMessage').innerHTML = `<span style='color:#4caf50;'>Pipeline <b>${selectedMode}</b> lancée avec succès.</span>`;
+                    let pathsHtml = '<ul style="margin-top:0.5rem;">';
+                    if (data.paths) {
+                        Object.entries(data.paths).forEach(([k, v]) => {
+                            pathsHtml += `<li><b>${k} :</b> <code>${v}</code></li>`;
+                        });
+                    }
+                    pathsHtml += '</ul>';
+                    document.getElementById('modeFlowPaths').innerHTML = pathsHtml;
+                } else {
+                    document.getElementById('modeFlowResult').style.display = 'block';
+                    document.getElementById('modeFlowMessage').innerHTML = `<span style='color:#e53935;'>Erreur : ${data.detail || 'Erreur inconnue'}</span>`;
+                    document.getElementById('modeFlowPaths').innerHTML = '';
+                }
+            } catch (err) {
+                document.getElementById('modeFlowResult').style.display = 'block';
+                document.getElementById('modeFlowMessage').innerHTML = `<span style='color:#e53935;'>Erreur réseau ou serveur : ${err.message}</span>`;
+                document.getElementById('modeFlowPaths').innerHTML = '';
+            }
+            document.getElementById('btnStartMode').disabled = false;
+        });
+    </script>
+</body>
+</html>

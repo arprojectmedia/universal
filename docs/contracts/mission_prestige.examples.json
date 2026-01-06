@@ -1,0 +1,93 @@
+[
+  {
+    "project_path": "C:/clients/paris_tour_eiffel_2025",
+    "mode": "prestige",
+    "language": "fr",
+    "location": {
+      "address": "Champ de Mars, 5 Avenue Anatole France, 75007 Paris, France",
+      "lat": 48.8584,
+      "lng": 2.2945
+    },
+    "flight": {
+      "style": "orbit",
+      "altitude_m": 120,
+      "speed_mps": 6,
+      "waypoints": [
+        {"lat": 48.8584, "lng": 2.2945, "alt_m": 120},
+        {"lat": 48.8585, "lng": 2.2950, "alt_m": 125}
+      ]
+    },
+    "composition": {
+      "mood": "cinematic",
+      "music": {"enabled": true, "style": "epic"},
+      "titles": {"enabled": true, "text": "Paris 2025"},
+      "overlays": {"logo_enabled": true, "watermark_enabled": false}
+    },
+    "output": {
+      "duration_sec": 90,
+      "fps": 30,
+      "resolution": "4k",
+      "aspect_ratio": "16:9",
+      "format": "mp4"
+    },
+    "debug": {"dry_run": false, "verbose": true}
+  },
+  {
+    "project_path": "C:/clients/nyc_central_park",
+    "mode": "prestige",
+    "language": "en",
+    "location": {
+      "place_name": "Central Park",
+      "city": "New York",
+      "country": "USA"
+    },
+    "flight": {
+      "style": "reveal",
+      "altitude_m": 80,
+      "speed_mps": 4
+    },
+    "composition": {
+      "mood": "dynamic",
+      "music": {"enabled": false},
+      "titles": {"enabled": false},
+      "overlays": {"logo_enabled": false, "watermark_enabled": true}
+    },
+    "output": {
+      "duration_sec": 60,
+      "fps": 24,
+      "resolution": "1080p",
+      "aspect_ratio": "1:1",
+      "format": "mov"
+    }
+  },
+  {
+    "project_path": "C:/clients/dubai_burj_khalifa",
+    "mode": "prestige",
+    "language": "en",
+    "location": {
+      "monument_name": "Burj Khalifa",
+      "lat": 25.1972,
+      "lng": 55.2744
+    },
+    "flight": {
+      "style": "topdown",
+      "altitude_m": 400,
+      "speed_mps": 8,
+      "no_fly_avoid": true
+    },
+    "composition": {
+      "mood": "luxury",
+      "music": {"enabled": true, "style": "luxury"},
+      "titles": {"enabled": true, "text": "Dubai 2025"},
+      "overlays": {"logo_enabled": true, "watermark_enabled": true}
+    },
+    "output": {
+      "duration_sec": 120,
+      "fps": 60,
+      "resolution": "8k",
+      "aspect_ratio": "16:9",
+      "format": "mp4"
+    },
+    "debug": {"dry_run": true}
+  }
+]

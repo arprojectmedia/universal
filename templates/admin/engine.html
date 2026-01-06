@@ -1,0 +1,120 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Universal Engine - Admin Universal Pro{% endblock %}
+{% block page_title %}Universal Engine - Statut{% endblock %}
+
+{% block content %}
+<!-- STATUT MOTEUR -->
+<section class="admin-section">
+    <h3 class="section-title">⚡ Statut du moteur Universal Engine</h3>
+    <div class="engine-card-large">
+        <div class="engine-main-status">
+            <div class="status-circle-large" id="engineStatusCircleLarge"></div>
+            <div class="engine-info-main">
+                <h4 id="engineStatusTextLarge">Vérification...</h4>
+                <p id="engineStatusDesc">Analyse du moteur en cours...</p>
+            </div>
+        </div>
+        <button class="btn-primary" onclick="refreshEngineStatus()">🔄 Actualiser le statut</button>
+    </div>
+</section>
+
+<!-- STATISTIQUES DÉTAILLÉES -->
+<section class="admin-section">
+    <h3 class="section-title">📊 Statistiques détaillées</h3>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🔢</div>
+            <div class="stat-content">
+                <div class="stat-value" id="engineVersion">-</div>
+                <div class="stat-label">Version du moteur</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📁</div>
+            <div class="stat-content">
+                <div class="stat-value" id="totalProcessedFiles">-</div>
+                <div class="stat-label">Fichiers traités</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📂</div>
+            <div class="stat-content">
+                <div class="stat-value" id="totalProjectsEngine">-</div>
+                <div class="stat-label">Projets</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📤</div>
+            <div class="stat-content">
+                <div class="stat-value" id="lastExportEngine">-</div>
+                <div class="stat-label">Dernier export</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MODES DISPONIBLES -->
+<section class="admin-section">
+    <h3 class="section-title">🎯 Modes Universal disponibles</h3>
+    <div class="modes-grid">
+        <div class="mode-card" data-mode="lite">
+            <div class="mode-icon">⚡</div>
+            <h4>Lite</h4>
+            <p>Mode rapide et efficace</p>
+            <span class="mode-status available">Disponible</span>
+        </div>
+        <div class="mode-card" data-mode="superior">
+            <div class="mode-icon">💎</div>
+            <h4>Superior</h4>
+            <p>Qualité élevée optimisée</p>
+            <span class="mode-status available">Disponible</span>
+        </div>
+        <div class="mode-card" data-mode="prestige">
+            <div class="mode-icon">👑</div>
+            <h4>Prestige</h4>
+            <p>Qualité maximale premium</p>
+            <span class="mode-status available">Disponible</span>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function loadEngineStatus() {
+    try {
+        const response = await fetch('/api/admin/engine/status');
+        if (!response.ok) throw new Error('Erreur chargement statut moteur');
+        
+        const data = await response.json();
+        updateEngineDisplay(data);
+    } catch (error) {
+        console.error('[ADMIN] Erreur:', error);
+        document.getElementById('engineStatusTextLarge').textContent = 'Erreur de connexion';
+        document.getElementById('engineStatusDesc').textContent = 'Impossible de charger le statut du moteur';
+    }
+}
+
+function updateEngineDisplay(data) {
+    const circle = document.getElementById('engineStatusCircleLarge');
+    const text = document.getElementById('engineStatusTextLarge');
+    const desc = document.getElementById('engineStatusDesc');
+    
+    circle.className = 'status-circle-large ok';
+    text.textContent = 'Moteur opérationnel';
+    desc.textContent = 'Tous les systèmes fonctionnent correctement';
+    
+    document.getElementById('engineVersion').textContent = data.engine_version || 'v1.0.0';
+    document.getElementById('totalProcessedFiles').textContent = data.total_processed_files || 0;
+    document.getElementById('totalProjectsEngine').textContent = data.total_projects || 0;
+    document.getElementById('lastExportEngine').textContent = data.last_export_at || 'Aucun';
+}
+
+function refreshEngineStatus() {
+    loadEngineStatus();
+}
+
+document.addEventListener('DOMContentLoaded', loadEngineStatus);
+</script>
+{% endblock %}

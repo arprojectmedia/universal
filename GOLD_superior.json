@@ -1,0 +1,9 @@
+{
+  "mode": "superior",
+  "language": "fr",
+  "client_name": "client_test_001",
+  "strict_mode": true,
+  "bootstrap": true,
+  "project_path": "C:/Users/alexa/PyCharmMiscProject/temp/test_project/30800055_18975_4.jpg",
+  "output_path": "C:/Users/alexa/PyCharmMiscProject/output_dir/resultat.jpg"
+}

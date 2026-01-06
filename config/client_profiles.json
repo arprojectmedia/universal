@@ -1,0 +1,182 @@
+{
+  "test_palace_ritz": {
+    "client_id": "test_palace_ritz",
+    "business_type": "palace",
+    "slogan": "L'Excellence à la Française",
+    "favorite_hooks": [
+      "Découvrez le luxe absolu",
+      "Un art de vivre unique",
+      "L'élégance incarnée"
+    ],
+    "favorite_hashtags": [
+      "#PalaceRitz",
+      "#LuxeParis",
+      "#HauteCouture"
+    ],
+    "hooks_mode": "mix",
+    "hashtags_mode": "mix",
+    "music_preferences": {
+      "preferred_styles": [
+        "cinematic_soft",
+        "piano_luxury"
+      ],
+      "forbidden_styles": [
+        "rap",
+        "trap",
+        "metal"
+      ],
+      "intensity": "soft"
+    }
+  },
+  "palace_ritz_demo": {
+    "client_id": "palace_ritz_demo",
+    "business_type": "palace",
+    "slogan": "L'Excellence à la Française",
+    "favorite_hooks": [
+      "Vivez l'expérience palace",
+      "L'élégance incarnée",
+      "Où le rêve devient réalité"
+    ],
+    "favorite_hashtags": [
+      "#PalaceRitz",
+      "#LuxeParis",
+      "#HauteCouture"
+    ],
+    "hooks_mode": "mix",
+    "hashtags_mode": "mix",
+    "music_preferences": {
+      "preferred_styles": [
+        "classical",
+        "orchestral",
+        "elegant"
+      ],
+      "forbidden_styles": [
+        "trap",
+        "drill",
+        "techno"
+      ],
+      "intensity": "medium"
+    }
+  },
+  "fitness_club_demo": {
+    "client_id": "fitness_club_demo",
+    "business_type": "salle_sport",
+    "slogan": "Dépassez Vos Limites",
+    "favorite_hooks": [
+      "Transformez votre corps",
+      "Rejoignez la communauté",
+      "Votre force, notre mission"
+    ],
+    "favorite_hashtags": [
+      "#FitnessClub",
+      "#MotivationQuotidienne",
+      "#Transformation"
+    ],
+    "hooks_mode": "mix",
+    "hashtags_mode": "auto",
+    "music_preferences": {
+      "preferred_styles": [
+        "energetic",
+        "workout",
+        "motivational"
+      ],
+      "forbidden_styles": [
+        "classical",
+        "ambient",
+        "meditation"
+      ],
+      "intensity": "high"
+    }
+  },
+  "ink_masters_demo": {
+    "client_id": "ink_masters_demo",
+    "business_type": "tattoo",
+    "slogan": "Art Corporel, Âme Éternelle",
+    "favorite_hooks": [
+      "Votre peau est notre toile",
+      "Tatouages personnalisés",
+      "Créativité sans limite"
+    ],
+    "favorite_hashtags": [
+      "#InkMasters",
+      "#TattooArt",
+      "#CustomTattoo"
+    ],
+    "hooks_mode": "manual_only",
+    "hashtags_mode": "mix",
+    "music_preferences": {
+      "preferred_styles": [
+        "rock",
+        "alternative",
+        "urban"
+      ],
+      "forbidden_styles": [
+        "country",
+        "classical"
+      ],
+      "intensity": "medium"
+    }
+  },
+  "test_integration_en": {
+    "client_id": "test_integration_en",
+    "business_type": "hotel",
+    "slogan": "Your Home Away From Home",
+    "preferred_language": "en",
+    "favorite_hooks": [
+      "Welcome to comfort"
+    ],
+    "hooks_mode": "mix"
+  },
+  "adeline": {
+    "client_id": "adeline",
+    "business_type": "restaurant",
+    "slogan": "La Cuisine du Cœur",
+    "favorite_hooks": [
+      "Découvrez nos spécialités maison",
+      "Une expérience culinaire unique",
+      "Le goût de l'authenticité"
+    ],
+    "favorite_hashtags": [
+      "#RestaurantAdeline",
+      "#CuisineFrancaise",
+      "#Gastronomie",
+      "#FaitMaison",
+      "#RestaurantThonon"
+    ],
+    "hooks_mode": "mix",
+    "hashtags_mode": "auto",
+    "social_networks": {
+      "instagram": {
+        "enabled": true,
+        "mode": "auto",
+        "username": "@adeline_restaurant"
+      },
+      "facebook": {
+        "enabled": true,
+        "mode": "manual",
+        "username": "AdelineRestaurant"
+      },
+      "tiktok": {
+        "enabled": false
+      },
+      "youtube": {
+        "enabled": false
+      }
+    },
+    "defaultPublicationMode": "manual",
+    "validationRequired": true,
+    "music_preferences": {
+      "preferred_styles": [
+        "elegant",
+        "french",
+        "acoustic"
+      ],
+      "forbidden_styles": [
+        "rap",
+        "metal",
+        "techno"
+      ],
+      "intensity": "medium"
+    }
+  }
+}

@@ -1,0 +1,808 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Modes Universal - Universal Pro Admin{% endblock %}
+
+{% block content %}
+<div class="admin-content">
+    <div class="page-header">
+        <div>
+            <h1>🔧 Modes Universal</h1>
+            <p>Sélection du mode d'exécution (Standard, Supérieur, Prestige)</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn-primary" onclick="location.reload()">🔄 Actualiser</button>
+        </div>
+    </div>
+
+    <!-- Mode Actuel -->
+    <div class="current-mode-card">
+        <h2>📍 Mode Actuellement Actif</h2>
+        <div id="currentModeDisplay" class="current-mode-display">
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+
+    <!-- Sélection Mode -->
+    <div class="mode-selection-card">
+        <h2>⚡ Sélectionner un Mode</h2>
+        <p class="mode-description">
+            Choisissez le mode d'exécution pour Universal Pro. Les modules activés dépendent du mode sélectionné.
+        </p>
+
+        <div class="modes-grid">
+            <!-- Mode Standard -->
+            <div class="mode-card admin-only-mode" data-mode="lite" onclick="selectMode('lite')">
+                <div class="mode-icon">⚡</div>
+                <h3>Mode Standard <span class="badge badge-admin">Admin Only</span></h3>
+                <div class="mode-badge">Par défaut</div>
+                <p class="mode-desc text-muted"><strong>⚠️ Fallback interne</strong> - Ce mode n'est pas exposé aux clients. Utilisé automatiquement pour licences Standard obsolètes.</p>
+                <div class="mode-modules">
+                    <h4>Modules inclus:</h4>
+                    <ul class="text-muted">
+                        <li>✓ Traitement vidéo standard</li>
+                        <li>✓ Export HD 1080p</li>
+                        <li>✓ Musique AI basique</li>
+                        <li>✓ Captions automatiques</li>
+                    </ul>
+                </div>
+                <div class="mode-select-btn btn btn-secondary">Sélectionner (Admin)</div>
+            </div>
+
+            <!-- Mode Supérieur -->
+            <div class="mode-card" data-mode="superior" onclick="selectMode('superior')">
+                <div class="mode-icon">🚀</div>
+                <h3>Mode Supérieur</h3>
+                <div class="mode-badge mode-badge-premium">Pro / Premium</div>
+                <p class="mode-desc">IA avancée, effets premium, qualité élevée</p>
+                <div class="mode-modules">
+                    <h4>Modules inclus:</h4>
+                    <ul>
+                        <li>✓ Smart Context AI</li>
+                        <li>✓ Hooks & Hashtags personnalisés</li>
+                        <li>✓ Musique AI Premium</li>
+                        <li>✓ HDR & Golden Hour</li>
+                        <li>✓ Motion Blur Cinematic</li>
+                        <li>✓ Export 4K</li>
+                    </ul>
+                </div>
+                <div class="mode-select-btn">Sélectionner</div>
+            </div>
+
+            <!-- Mode Prestige -->
+            <div class="mode-card" data-mode="prestige" onclick="selectMode('prestige')">
+                <div class="mode-icon">💎</div>
+                <h3>Mode Prestige</h3>
+                <div class="mode-badge mode-badge-prestige">Premium uniquement</div>
+                <p class="mode-desc">Cinématique 4K/8K, effets professionnels</p>
+                <div class="mode-modules">
+                    <h4>Modules inclus:</h4>
+                    <ul>
+                        <li>✓ <strong>Tous les modules Supérieur</strong></li>
+                        <li>✓ DroneLike Virtual Vision</li>
+                        <li>✓ Gyro Stabilization Pro</li>
+                        <li>✓ Cinema Rig (presets pro)</li>
+                        <li>✓ Depth of Field Pro</li>
+                        <li>✓ Film Grain XR</li>
+                        <li>✓ MapTiles & OSM 3D Buildings</li>
+                        <li>✓ Export 4K/8K ProRes</li>
+                    </ul>
+                </div>
+                <div class="mode-select-btn">Sélectionner</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modules Premium Status (PRIORITÉ 7) -->
+    <div class="modules-status-card">
+        <div class="modules-header">
+            <h2>📦 Modules Premium - État d'Activation</h2>
+            <button class="btn-primary btn-sm" onclick="refreshModulesStatus()">🔄 Actualiser</button>
+        </div>
+        
+        <div id="modulesStatusDisplay" class="modules-status-display">
+            <div class="loading-spinner"></div>
+        </div>
+        
+        <div id="modulesTable" class="modules-table" style="display: none;">
+            <!-- Généré dynamiquement par JavaScript -->
+        </div>
+    </div>
+
+    <!-- Info Technique -->
+    <div class="info-card">
+        <h2>ℹ️ Informations Techniques</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <strong>Backend:</strong> Utilise <code>update_license_mode()</code> existant
+            </div>
+            <div class="info-item">
+                <strong>Configuration:</strong> <code>data/modules_config.json</code> + <code>prestige_auto_enable.py</code>
+            </div>
+            <div class="info-item">
+                <strong>Modules conditionnels:</strong> Activés automatiquement selon le mode dans <code>script.py</code>
+            </div>
+            <div class="info-item">
+                <strong>Stockage:</strong> <code>data/licenses.json</code> → <code>current_mode</code>
+            </div>
+            <div class="info-item">
+                <strong>Modules Premium:</strong> <span id="modulesCount">23 modules</span> disponibles
+            </div>
+            <div class="info-item">
+                <strong>Mode Prestige:</strong> <span id="prestigeStatus">Activation automatique</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirmation -->
+<div id="confirmModal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">Confirmer le changement de mode</h3>
+        <div id="modalMessage" class="modal-message"></div>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeModal()">Annuler</button>
+            <button class="btn-primary" onclick="confirmModeChange()">Confirmer</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.current-mode-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.current-mode-card h2 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    color: var(--text-primary);
+}
+
+.current-mode-display {
+    padding: 24px;
+    background: var(--bg-dark);
+    border-radius: 8px;
+    text-align: center;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.current-mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 32px;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.current-mode-badge.lite {
+    background: linear-gradient(135deg, #10b981, #34d399);
+    color: white;
+}
+
+.current-mode-badge.superior {
+    background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+    color: white;
+}
+
+.current-mode-badge.prestige {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: #78350f;
+}
+
+.mode-selection-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.mode-selection-card h2 {
+    margin-bottom: 12px;
+    font-size: 18px;
+    color: var(--text-primary);
+}
+
+.mode-description {
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.modes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.mode-card {
+    background: var(--bg-dark);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+}
+
+.mode-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.mode-card.selected {
+    border-color: var(--primary-color);
+    background: rgba(59, 130, 246, 0.05);
+}
+
+.mode-card[data-mode="lite"]:hover {
+    border-color: #10b981;
+}
+
+.mode-card[data-mode="superior"]:hover {
+    border-color: #0ea5e9;
+}
+
+.mode-card[data-mode="prestige"]:hover {
+    border-color: #f59e0b;
+}
+
+.mode-icon {
+    font-size: 48px;
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.mode-card h3 {
+    font-size: 20px;
+    margin-bottom: 8px;
+    text-align: center;
+    color: var(--text-primary);
+}
+
+.mode-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin: 0 auto 12px;
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    text-align: center;
+    width: fit-content;
+    display: block;
+}
+
+.mode-badge-premium {
+    background: rgba(14, 165, 233, 0.1);
+    color: #0ea5e9;
+}
+
+.mode-badge-prestige {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+}
+
+.mode-desc {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 16px;
+    min-height: 40px;
+}
+
+.mode-modules {
+    margin: 16px 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.mode-modules h4 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.mode-modules ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.mode-modules li {
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding: 4px 0;
+    line-height: 1.4;
+}
+
+.mode-select-btn {
+    margin-top: 16px;
+    padding: 12px;
+    background: var(--primary-color);
+    color: white;
+    text-align: center;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: opacity 0.2s;
+}
+
+.mode-select-btn:hover {
+    opacity: 0.9;
+}
+
+.info-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.info-card h2 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    color: var(--text-primary);
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.info-item {
+    padding: 16px;
+    background: var(--bg-dark);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.info-item strong {
+    color: var(--text-primary);
+    display: block;
+    margin-bottom: 4px;
+}
+
+.info-item code {
+    background: rgba(59, 130, 246, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    color: var(--primary-color);
+    font-size: 12px;
+}
+
+/* Modules Status Card (PRIORITÉ 7) */
+.modules-status-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.modules-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modules-header h2 {
+    font-size: 18px;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.btn-sm {
+    padding: 8px 16px;
+    font-size: 13px;
+}
+
+.modules-status-display {
+    padding: 24px;
+    background: var(--bg-dark);
+    border-radius: 8px;
+    text-align: center;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.modules-table {
+    overflow-x: auto;
+}
+
+.modules-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.modules-table th,
+.modules-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modules-table th {
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.modules-table td {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.module-status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.module-status-active {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.module-status-inactive {
+    background: rgba(107, 114, 128, 0.1);
+    color: #6b7280;
+}
+
+.module-category-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.category-3D {
+    background: rgba(147, 51, 234, 0.1);
+    color: #9333ea;
+}
+
+.category-VIDEO {
+    background: rgba(236, 72, 153, 0.1);
+    color: #ec4899;
+}
+
+.category-CINEMATIC {
+    background: rgba(245, 158, 11, 0.1);
+    color: #f59e0b;
+}
+
+.category-AI {
+    background: rgba(14, 165, 233, 0.1);
+    color: #0ea5e9;
+}
+
+.category-VISUAL {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 32px;
+    max-width: 500px;
+    width: 90%;
+}
+
+.modal-content h3 {
+    margin-bottom: 16px;
+    color: var(--text-primary);
+}
+
+.modal-message {
+    margin-bottom: 24px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+@media (max-width: 1200px) {
+    .modes-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+let currentMode = null;
+let pendingMode = null;
+
+async function loadCurrentMode() {
+    try {
+        const response = await fetch('/api/admin/licenses');
+        const data = await response.json();
+
+        if (data.licenses && data.licenses.length > 0) {
+            const license = data.licenses[0];
+            currentMode = license.current_mode || 'prestige';
+        } else {
+            currentMode = 'prestige'; // Par défaut
+        }
+
+        displayCurrentMode();
+        highlightSelectedMode();
+    } catch (error) {
+        console.error('Erreur chargement mode:', error);
+        currentMode = 'prestige';
+        displayCurrentMode();
+    }
+}
+
+function displayCurrentMode() {
+    const display = document.getElementById('currentModeDisplay');
+    
+    let modeLabel = '';
+    let modeClass = '';
+    
+    switch(currentMode) {
+        case 'lite':
+            modeLabel = '⚡ Mode Standard (Admin Only)';
+            console.warn('[ADMIN] Mode Standard sélectionné - Ce mode n\'est PAS exposé aux clients');
+            modeClass = 'lite';
+            break;
+        case 'superior':
+            modeLabel = '🚀 Mode Supérieur';
+            modeClass = 'superior';
+            break;
+        case 'prestige':
+            modeLabel = '💎 Mode Prestige';
+            modeClass = 'prestige';
+            break;
+        default:
+            modeLabel = '💎 Mode Prestige';
+            modeClass = 'prestige';
+    }
+    
+    display.innerHTML = `<div class="current-mode-badge ${modeClass}">${modeLabel}</div>`;
+}
+
+function highlightSelectedMode() {
+    document.querySelectorAll('.mode-card').forEach(card => {
+        card.classList.remove('selected');
+    });
+    
+    const selectedCard = document.querySelector(`.mode-card[data-mode="${currentMode}"]`);
+    if (selectedCard) {
+        selectedCard.classList.add('selected');
+    }
+}
+
+function selectMode(mode) {
+    if (mode === currentMode) {
+        alert('ℹ️ Ce mode est déjà actif');
+        return;
+    }
+
+    pendingMode = mode;
+    
+    let modeName = '';
+    let modeDesc = '';
+    
+    switch(mode) {
+        case 'lite':
+            modeName = 'Standard';
+            modeDesc = 'Traitement rapide avec modules de base uniquement.';
+            break;
+        case 'superior':
+            modeName = 'Supérieur';
+            modeDesc = 'IA avancée, effets premium, export 4K. Nécessite licence Pro ou Premium.';
+            break;
+        case 'prestige':
+            modeName = 'Prestige';
+            modeDesc = 'Tous les modules premium activés, qualité cinématique 4K/8K. Nécessite licence Premium.';
+            break;
+    }
+    
+    document.getElementById('modalTitle').textContent = `Passer en Mode ${modeName}`;
+    document.getElementById('modalMessage').innerHTML = `
+        <p>${modeDesc}</p>
+        <p style="margin-top: 12px;"><strong>⚠️ Note:</strong> Le changement de mode prendra effet immédiatement pour les nouvelles générations.</p>
+    `;
+    
+    document.getElementById('confirmModal').classList.add('active');
+}
+
+async function confirmModeChange() {
+    if (!pendingMode) return;
+
+    try {
+        const response = await fetch('/api/admin/mode/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode: pendingMode })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            alert(`✅ Mode changé vers ${getModeLabel(pendingMode)}`);
+            currentMode = pendingMode;
+            displayCurrentMode();
+            highlightSelectedMode();
+            closeModal();
+        } else {
+            alert(`❌ Erreur: ${data.message || 'Impossible de changer le mode'}`);
+        }
+    } catch (error) {
+        alert('❌ Erreur: ' + error.message);
+    }
+
+    pendingMode = null;
+}
+
+function getModeLabel(mode) {
+    switch(mode) {
+        case 'lite': return 'Standard';
+        case 'superior': return 'Supérieur';
+        case 'prestige': return 'Prestige';
+        default: return mode;
+    }
+}
+
+function closeModal() {
+    document.getElementById('confirmModal').classList.remove('active');
+    pendingMode = null;
+}
+
+// Chargement initial
+loadCurrentMode();
+loadModulesStatus();
+
+// Fonctions modules status (PRIORITÉ 7)
+async function loadModulesStatus() {
+    try {
+        const response = await fetch('/api/admin/modes/modules-status');
+        const data = await response.json();
+
+        if (data.success) {
+            displayModulesStatus(data);
+            
+            // Mettre à jour compteur
+            document.getElementById('modulesCount').textContent = `${data.total_modules} modules`;
+            document.getElementById('prestigeStatus').textContent = data.prestige_mode_active 
+                ? '✅ Actif' 
+                : '⚠️ Inactif';
+        } else {
+            document.getElementById('modulesStatusDisplay').innerHTML = 
+                '<p style="color: var(--error-color);">❌ Erreur chargement modules</p>';
+        }
+    } catch (error) {
+        console.error('Erreur chargement modules:', error);
+        document.getElementById('modulesStatusDisplay').innerHTML = 
+            '<p style="color: var(--error-color);">❌ Module prestige_auto_enable non disponible</p>';
+    }
+}
+
+function displayModulesStatus(data) {
+    const display = document.getElementById('modulesStatusDisplay');
+    const table = document.getElementById('modulesTable');
+    
+    // Résumé
+    const activeCount = data.active_count;
+    const totalCount = data.total_modules;
+    const percentage = Math.round((activeCount / totalCount) * 100);
+    
+    display.innerHTML = `
+        <div style="width: 100%;">
+            <div style="display: flex; justify-content: space-around; margin-bottom: 16px;">
+                <div style="text-align: center;">
+                    <div style="font-size: 32px; font-weight: 700; color: var(--primary-color);">${activeCount}</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">Modules Actifs</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 32px; font-weight: 700; color: var(--text-secondary);">${totalCount}</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">Total Modules</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 32px; font-weight: 700; ${data.prestige_mode_active ? 'color: #10b981;' : 'color: var(--text-secondary);'}">${percentage}%</div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">Activation</div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Tableau détaillé
+    const groupedModules = {};
+    data.modules.forEach(module => {
+        if (!groupedModules[module.category]) {
+            groupedModules[module.category] = [];
+        }
+        groupedModules[module.category].push(module);
+    });
+    
+    let tableHTML = '<table><thead><tr>';
+    tableHTML += '<th>Module</th>';
+    tableHTML += '<th>Catégorie</th>';
+    tableHTML += '<th>Description</th>';
+    tableHTML += '<th>État</th>';
+    tableHTML += '</tr></thead><tbody>';
+    
+    // Tri par catégorie
+    const categoryOrder = ['3D', 'CINEMATIC', 'VIDEO', 'AI', 'VISUAL'];
+    categoryOrder.forEach(category => {
+        if (groupedModules[category]) {
+            groupedModules[category].forEach(module => {
+                const statusClass = module.active ? 'module-status-active' : 'module-status-inactive';
+                const statusText = module.active ? '✅ Actif' : '⚪ Inactif';
+                
+                tableHTML += '<tr>';
+                tableHTML += `<td style="font-weight: 600;">${module.name}</td>`;
+                tableHTML += `<td><span class="module-category-badge category-${module.category}">${module.category}</span></td>`;
+                tableHTML += `<td style="font-size: 13px;">${module.description}</td>`;
+                tableHTML += `<td><span class="module-status-badge ${statusClass}">${statusText}</span></td>`;
+                tableHTML += '</tr>';
+            });
+        }
+    });
+    
+    tableHTML += '</tbody></table>';
+    
+    table.innerHTML = tableHTML;
+    table.style.display = 'block';
+}
+
+function refreshModulesStatus() {
+    document.getElementById('modulesStatusDisplay').innerHTML = '<div class="loading-spinner"></div>';
+    document.getElementById('modulesTable').style.display = 'none';
+    loadModulesStatus();
+}
+</script>
+{% endblock %}

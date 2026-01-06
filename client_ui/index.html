@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Pro - Activation de licence</title>
+    <link rel="stylesheet" href="/client_ui/client.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <img src="../images/arproject-logo.png" alt="AR-Project Logo" class="logo">
+                <div class="brand-info">
+                    <h1>UNIVERSAL PRO</h1>
+                    <p>La machine au pouvoir de l'humain</p>
+                </div>
+            </div>
+            <!-- Sélecteur de langue (PRIORITÉ 8) -->
+            <div class="language-selector" style="position: absolute; top: 20px; right: 120px;">
+                <select id="languageSelect" onchange="changeLanguage()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid #374151; background: #1f2937; color: #fff; cursor: pointer; font-size: 14px;">
+                    <option value="fr">🇫🇷 FR</option>
+                    <option value="en">🇬🇧 EN</option>
+                    <option value="zh">🇨🇳 ZH</option>
+                    <option value="ru">🇷🇺 RU</option>
+                </select>
+            </div>
+            <div class="version-badge">Version 8.1.0</div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <div class="activation-container">
+                <!-- Navigation rapide -->
+                <div class="quick-nav" style="margin-bottom: 2rem;">
+                    <a href="/client/activation" class="nav-link active">🏠 Activation</a>
+                    <a href="/client" class="nav-link">📊 Dashboard</a>
+                    <a href="/client/integrations" class="nav-link">⚙️ Intégrations & API</a>
+                </div>
+
+                <!-- Carte d'activation -->
+                <div class="card activation-card">
+                    <div class="card-header">
+                        <h2>🔑 Activation de votre licence</h2>
+                    </div>
+                    <div class="card-body">
+                        <p class="intro-text">
+                            Entrez votre clé de licence Universal Pro pour activer votre compte et accéder à toutes les fonctionnalités.
+                        </p>
+
+                        <form id="activationForm">
+                            <div class="form-group">
+                                <label for="licenseKey">Clé de licence</label>
+                                <input 
+                                    type="text" 
+                                    id="licenseKey" 
+                                    name="licenseKey" 
+                                    placeholder="Ex: UNI-XXXXXXXX-XXXX-XXXX-XXXX"
+                                    required
+                                >
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                <span class="btn-text">Activer ma licence</span>
+                                <span class="btn-loader" style="display: none;">⏳</span>
+                            </button>
+                        </form>
+
+                        <!-- Zone de statut (cachée par défaut) -->
+                        <div id="statusContainer" class="status-container" style="display: none;">
+                            <div id="statusMessage" class="status-message"></div>
+                            <div id="licenseDetails" class="license-details" style="display: none;">
+                                <div class="detail-row">
+                                    <span class="detail-label">Client :</span>
+                                    <span id="clientName" class="detail-value"></span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Mode :</span>
+                                    <span id="licenseMode" class="detail-value"></span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Statut :</span>
+                                    <span id="licenseStatus" class="detail-value"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carte d'aide -->
+                <div class="card help-card">
+                    <div class="card-header">
+                        <h2>❓ Besoin d'aide ?</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="help-item">
+                            <strong>Où trouver ma clé de licence ?</strong>
+                            <p>Votre clé de licence vous a été envoyée par email lors de votre achat. Elle commence par "UNI-".</p>
+                        </div>
+                        <div class="help-item">
+                            <strong>Ma licence ne fonctionne pas</strong>
+                            <p>Vérifiez que vous avez bien copié la clé complète, sans espaces supplémentaires. Contactez le support si le problème persiste.</p>
+                        </div>
+                        <div class="help-item">
+                            <strong>Limite d'appareils atteinte</strong>
+                            <p>Chaque licence est limitée à un certain nombre d'appareils. Gérez vos appareils depuis votre espace client.</p>
+                        </div>
+                        <a href="#" class="help-link">📧 Contacter le support</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <p>&copy; 2025 AR-Project - L'intelligence créative</p>
+                <div class="footer-links">
+                    <a href="#">Conditions d'utilisation</a>
+                    <a href="#">Politique de confidentialité</a>
+                    <a href="#">Support</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/client_ui/client.js"></script>
+    
+    <!-- i18n System (PRIORITÉ 8) -->
+    <script>
+        let currentTranslations = {};
+        
+        // Charger les traductions
+        async function loadTranslations(lang = 'fr') {
+            try {
+                const response = await fetch(`/i18n/${lang}.json`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                currentTranslations = await response.json();
+                return currentTranslations;
+            } catch (error) {
+                console.error(`Erreur chargement i18n (${lang}):`, error);
+                if (lang !== 'fr') {
+                    return loadTranslations('fr');
+                }
+                return {};
+            }
+        }
+        
+        // Fonction de traduction
+        function t(key) {
+            const keys = key.split('.');
+            let value = currentTranslations;
+            for (const k of keys) {
+                if (value && typeof value === 'object' && k in value) {
+                    value = value[k];
+                } else {
+                    return key;
+                }
+            }
+            return value;
+        }
+        
+        // Changer de langue
+        async function changeLanguage() {
+            const lang = document.getElementById('languageSelect').value;
+            
+            try {
+                const response = await fetch('/api/admin/lang/set', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({language: lang})
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    await loadTranslations(lang);
+                    location.reload();
+                }
+            } catch (error) {
+                console.error('Erreur API changeLanguage:', error);
+            }
+        }
+        
+        // Charger langue au démarrage
+        async function initLanguage() {
+            try {
+                const response = await fetch('/api/admin/lang');
+                const result = await response.json();
+                const lang = result.language || 'fr';
+                
+                const select = document.getElementById('languageSelect');
+                if (select) {
+                    select.value = lang;
+                }
+                
+                await loadTranslations(lang);
+            } catch (error) {
+                console.error('Erreur init langue:', error);
+                await loadTranslations('fr');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', initLanguage);
+    </script>
+</body>
+</html>

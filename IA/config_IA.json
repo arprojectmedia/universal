@@ -1,0 +1,31 @@
+{
+  "IA_modules": {
+    "default_API": {
+      "name": "IA Universelle",
+      "key": "",
+      "active": false
+    },
+    "visual_AI": {
+      "name": "Module Visuel IA",
+      "key": "",
+    "active": false,
+    "option": "premium",
+    "seuil_ia": 70
+    },
+    "editorial_AI": {
+      "name": "Module Éditorial IA",
+      "key": "",
+      "active": false,
+      "option": "premium"
+    },
+    "extra_slots": [
+      {
+        "slot": 1,
+        "name": "API Supplémentaire",
+        "key": "",
+        "active": false,
+        "option": "payant"
+      }
+    ]
+  }
+}

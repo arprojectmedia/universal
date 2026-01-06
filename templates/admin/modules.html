@@ -1,0 +1,98 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Modules - Admin Universal Pro{% endblock %}
+{% block page_title %}Gestion des Modules{% endblock %}
+
+{% block content %}
+<!-- DESCRIPTION -->
+<section class="admin-section">
+    <div class="info-banner">
+        <span class="info-icon">ℹ️</span>
+        <div>
+            <strong>Modules complémentaires</strong>
+            <p>Activez ou désactivez les modules additionnels de Universal Pro. Les modifications sont appliquées immédiatement.</p>
+        </div>
+    </div>
+</section>
+
+<!-- MODULES GRID -->
+<section class="admin-section">
+    <h3 class="section-title">🧩 Modules disponibles</h3>
+    <div id="modulesGrid" class="modules-grid">
+        <div style="text-align: center; padding: 3rem; color: #9ca3af;">
+            Chargement des modules...
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function loadModules() {
+    try {
+        const response = await fetch('/api/admin/modules');
+        if (!response.ok) throw new Error('Erreur chargement modules');
+        
+        const modules = await response.json();
+        updateModulesGrid(modules);
+    } catch (error) {
+        console.error('[ADMIN] Erreur:', error);
+        document.getElementById('modulesGrid').innerHTML = `
+            <div style="text-align: center; padding: 3rem; color: #ef4444;">
+                Erreur de chargement des modules
+            </div>
+        `;
+    }
+}
+
+function updateModulesGrid(modules) {
+    const grid = document.getElementById('modulesGrid');
+    
+    if (modules.length === 0) {
+        grid.innerHTML = '<div style="text-align: center; padding: 3rem; color: #9ca3af;">Aucun module disponible</div>';
+        return;
+    }
+    
+    grid.innerHTML = modules.map(mod => `
+        <div class="module-card ${mod.enabled ? 'enabled' : 'disabled'}">
+            <div class="module-header">
+                <h4>${mod.name}</h4>
+                <label class="toggle-switch">
+                    <input type="checkbox" ${mod.enabled ? 'checked' : ''} 
+                           onchange="toggleModule('${mod.id}', this.checked)">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <p class="module-desc">${mod.description || 'Module additionnel pour Universal Pro'}</p>
+            <div class="module-status">
+                <span class="status-dot ${mod.enabled ? 'active' : 'inactive'}"></span>
+                <span>${mod.enabled ? 'Activé' : 'Désactivé'}</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function toggleModule(moduleId, enabled) {
+    try {
+        const response = await fetch('/api/admin/modules/toggle', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({id: moduleId, enabled: enabled})
+        });
+        
+        if (!response.ok) throw new Error('Erreur toggle module');
+        
+        console.log('[ADMIN] Module', moduleId, enabled ? 'activé' : 'désactivé');
+        // Recharger la liste
+        await loadModules();
+    } catch (error) {
+        console.error('[ADMIN] Erreur toggle:', error);
+        alert('Erreur lors de la modification du module');
+        // Recharger pour restaurer l'état précédent
+        await loadModules();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadModules);
+</script>
+{% endblock %}

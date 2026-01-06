@@ -1,0 +1,523 @@
+{
+  "_meta": {
+    "language": "中文",
+    "code": "zh",
+    "version": "1.0.0"
+  },
+  
+  "app": {
+    "title": "Universal – 人类力量驱动的机器",
+    "subtitle": "尊贵模式和卓越模式",
+    "welcome": "欢迎使用Universal",
+    "startup": "启动Universal...",
+    "shutdown": "关闭Universal...",
+    "version": "版本"
+  },
+  
+  "menu": {
+    "main_title": "=== 主菜单 ===",
+    "choose_mode": "选择模式：",
+    "mode_superieur": "卓越模式（AI故事）",
+    "mode_prestige": "尊贵模式（4K/8K无人机）",
+    "quit": "退出",
+    "invalid_choice": "无效选择。请重试。",
+    "press_enter": "按Enter继续...",
+    "back_to_menu": "返回主菜单"
+  },
+  
+  "prompts": {
+    "enter_address": "输入地址：",
+    "enter_client_id": "输入客户ID：",
+    "enter_business_type": "业务类型：",
+    "enter_filename": "文件名：",
+    "confirm_action": "确认操作？(y/n)：",
+    "choose_option": "选择选项：",
+    "enter_value": "输入值："
+  },
+  
+  "mode_superieur": {
+    "title": "=== 卓越模式 ===",
+    "description": "AI故事生成",
+    "generating_story": "正在生成故事...",
+    "story_ready": "故事生成成功",
+    "applying_music": "正在应用智能音乐...",
+    "music_applied": "音乐应用成功",
+    "generating_caption": "正在生成AI文本...",
+    "caption_ready": "文本生成成功",
+    "export_complete": "导出完成"
+  },
+  
+  "mode_prestige": {
+    "title": "=== 尊贵模式 ===",
+    "description": "虚拟无人机飞行计划4K/8K",
+    "generating_mission": "正在准备尊贵飞行计划...",
+    "mission_ready": "飞行计划生成成功",
+    "rendering_3d": "3D渲染进行中...",
+    "rendering_complete": "3D渲染完成",
+    "applying_effects": "正在应用电影效果...",
+    "effects_applied": "效果应用成功",
+    "exporting_4k": "正在导出4K...",
+    "exporting_8k": "正在导出8K...",
+    "export_complete": "导出完成"
+  },
+  
+  "text_ai": {
+    "generating": "AI生成进行中...",
+    "generating_hooks": "正在生成钩子...",
+    "generating_hashtags": "正在生成标签...",
+    "generating_slogan": "正在生成口号...",
+    "composing_caption": "正在组合最终文本...",
+    "complete": "AI文本生成成功",
+    "saved": "文本已保存到{path}"
+  },
+  
+  "music_ai": {
+    "analyzing": "正在分析内容...",
+    "suggesting": "正在建议智能音乐...",
+    "applying": "正在应用音乐...",
+    "complete": "音乐应用成功",
+    "track_selected": "已选择曲目：{track}"
+  },
+  
+  "client_profiles": {
+    "loading": "正在加载客户档案...",
+    "loaded": "已加载档案：{client_id}",
+    "not_found": "未找到档案",
+    "creating": "正在创建档案...",
+    "created": "档案创建成功",
+    "saving": "正在保存档案...",
+    "saved": "档案已保存"
+  },
+  
+  "validation": {
+    "checking": "正在检查...",
+    "check_environment": "检查环境",
+    "check_dependencies": "检查依赖项",
+    "check_modules": "检查模块",
+    "stable": "系统稳定",
+    "partial": "系统部分稳定",
+    "unstable": "系统不稳定",
+    "module_ok": "模块{module}：正常",
+    "module_missing": "模块{module}：缺失",
+    "module_error": "模块{module}：错误"
+  },
+  
+  "export": {
+    "starting": "开始导出...",
+    "progress": "进度：{percent}%",
+    "encoding": "正在编码视频...",
+    "finalizing": "正在完成...",
+    "complete": "导出成功完成",
+    "saved_to": "已保存到：{path}",
+    "duration": "时长：{duration}秒"
+  },
+  
+  "errors": {
+    "general": "发生错误",
+    "invalid_input": "无效输入",
+    "file_not_found": "文件未找到：{path}",
+    "missing_dependency": "缺少依赖项：{dep}",
+    "api_error": "API错误：{message}",
+    "network_error": "网络错误",
+    "timeout": "超时",
+    "permission_denied": "权限被拒绝",
+    "disk_full": "磁盘空间不足",
+    "invalid_address": "无效地址",
+    "geocoding_failed": "地理编码失败"
+  },
+  
+  "warnings": {
+    "optional_module": "可选模块不可用：{module}",
+    "deprecated": "已弃用的函数：{function}",
+    "low_quality": "检测到图像质量低",
+    "performance": "性能降低"
+  },
+  
+  "success": {
+    "operation_complete": "操作成功完成",
+    "file_saved": "文件已保存",
+    "validation_passed": "验证通过",
+    "installation_complete": "安装完成"
+  },
+  
+  "installation": {
+    "title": "=== UNIVERSAL安装程序 ===",
+    "checking_python": "检查Python...",
+    "checking_pip": "检查pip...",
+    "checking_deps": "检查依赖项...",
+    "installing": "正在安装...",
+    "complete": "安装完成",
+    "restart_required": "需要重启"
+  },
+  
+  "business_types": {
+    "palace": "宫殿酒店",
+    "hotel": "酒店",
+    "spa": "水疗中心",
+    "luxe": "奢侈品",
+    "resto_gastro": "美食餐厅",
+    "fast_food": "快餐",
+    "salon_coiffure": "美发沙龙",
+    "coiffeur": "理发师",
+    "salle_sport": "健身中心",
+    "gym": "健身房",
+    "tattoo": "纹身",
+    "streetwear": "街头服饰",
+    "garage_auto": "汽车修理厂",
+    "boutique": "精品店",
+    "commerce": "商店",
+    "autre": "其他"
+  },
+  
+  "fortress": {
+    "crypto_not_installed": "⚠️  未安装 cryptography - 加密功能已禁用",
+    "crypto_install_hint": "安装命令：pip install cryptography",
+    "error_decrypt": "⚠️  解密错误",
+    "error_loading_vault": "⚠️  保险库加载错误",
+    "log_prefix": "堡垒",
+    "test_header": "安全AI堡垒测试",
+    "test_init": "堡垒初始化",
+    "enabled": "已启用",
+    "crypto_available": "加密可用",
+    "client_token": "客户端令牌",
+    "encryption_key": "加密密钥",
+    "test_token": "唯一客户端令牌",
+    "token_generated": "令牌已生成",
+    "test_encryption": "AES-256 加密",
+    "original": "原始",
+    "encrypted": "已加密",
+    "decrypted": "已解密",
+    "encryption_ok": "✓ 加密/解密正常",
+    "crypto_unavailable": "⚠️  加密不可用",
+    "test_vault": "AI保险库",
+    "slogan": "口号",
+    "hooks": "钩子",
+    "config": "配置",
+    "vault_keys": "保险库中的密钥",
+    "test_strict_mode": "严格模式",
+    "strict_mode_before": "严格模式之前",
+    "strict_mode_after": "严格模式之后",
+    "strict_mode_disabled": "严格模式已禁用",
+    "test_sensitive_detection": "敏感数据检测",
+    "cleaned": "已清理",
+    "test_secure_log": "安全日志",
+    "test_status": "完整状态",
+    "vault_entries": "保险库条目",
+    "version": "版本",
+    "all_tests_success": "[成功] 所有测试通过",
+    "fortress_operational": "安全AI堡垒运行正常",
+    "ok_init": "[OK] 初始化",
+    "ok_token": "[OK] 唯一客户端令牌",
+    "ok_encryption": "[OK] AES-256 加密",
+    "ok_vault": "[OK] AI保险库",
+    "ok_strict": "[OK] 严格模式",
+    "ok_detection": "[OK] 敏感数据检测",
+    "ok_logs": "[OK] 安全日志",
+    "ok_status": "[OK] 系统状态",
+    "status_header": "📊 安全AI堡垒 - 状态",
+    "strict_mode": "严格模式",
+    "cryptography": "密码学",
+    "show_token": "🔑 客户端令牌",
+    "unknown_command": "未知命令",
+    "available_commands": "可用命令",
+    "cmd_test": "运行测试",
+    "cmd_status": "显示状态",
+    "cmd_token": "显示客户端令牌"
+  },
+  
+  "bridge": {
+    "sync_strict": "✓ 严格模式已同步：隐私 → 堡垒",
+    "error_sync_strict": "⚠️  strict_mode 同步错误",
+    "log_prefix": "桥接",
+    "fortress_unavailable": "⚠️  堡垒不可用 - 首选项未保存",
+    "prefs_saved": "✓ 客户端首选项已保存（已加密）",
+    "preset_saved": "✓ AI预设 '{preset_name}' 已保存（已加密）",
+    "test_header": "堡垒-隐私桥接测试",
+    "test_integration_status": "集成状态",
+    "test_anonymization": "匿名化 + 加密",
+    "anonymized_encrypted": "已匿名化 + 已加密",
+    "test_client_prefs": "安全客户端首选项",
+    "saved": "已保存",
+    "reloaded": "已重新加载",
+    "test_ai_presets": "安全AI预设",
+    "preset_saved_test": "预设已保存",
+    "preset_reloaded": "预设已重新加载",
+    "test_secure_log": "带加密的安全日志",
+    "all_tests_success": "[成功] 所有集成测试通过",
+    "bridge_operational": "堡垒-隐私桥接运行正常",
+    "ok_integration": "[OK] 堡垒 ↔ 隐私管理器集成",
+    "ok_anonymization": "[OK] 匿名化 + 加密",
+    "ok_client_prefs": "[OK] 安全客户端首选项",
+    "ok_ai_presets": "[OK] 安全AI预设",
+    "ok_logs": "[OK] 安全日志"
+  },
+  
+  "privacy": {
+    "logger_error_write": "[SafeLogger] 写入日志错误",
+    "logger_error_audit": "[SafeLogger] 写入审计错误",
+    "logger_error_read": "[SafeLogger] 读取日志错误",
+    "openai_purged": "[OpenAILogManager] 已清除 {count} 条OpenAI日志",
+    "test_header": "PRIVACY_MANAGER.PY 测试",
+    "test_anonymization": "client_id 匿名化",
+    "original": "原始",
+    "anonymized": "已匿名化",
+    "test_sanitize": "Sanitize_dict",
+    "email_masked": "邮箱已屏蔽",
+    "phone_masked": "电话已屏蔽",
+    "business_type_intact": "business_type 完整",
+    "nested_name_masked": "nested.name 已屏蔽",
+    "test_anonymize_dict": "字典匿名化 (anonymize_dict)",
+    "client_id_anonymized": "client_id 已匿名化",
+    "test_clean_text": "文本清理",
+    "cleaned": "已清理",
+    "test_safe_logger_strict": "SafeLogger 严格模式",
+    "logs_written_anonymized": "已写入匿名化日志",
+    "test_safe_log": "safe_log",
+    "safe_log_functional": "safe_log 功能正常（敏感数据已屏蔽）",
+    "test_audit_trail": "审计跟踪",
+    "audit_recorded": "审计跟踪已记录",
+    "test_recent_logs": "最近日志检索",
+    "recent_logs_retrieved": "已检索 {count} 条最近日志",
+    "test_openai_log_strict": "OpenAI日志管理器（严格模式）",
+    "prompt_recorded": "提示已记录",
+    "openai_prompts_disabled": "OpenAI提示已禁用（严格模式）✓",
+    "test_safe_logger_default": "SafeLogger 默认模式",
+    "logs_written_no_anonymization": "已写入日志（无匿名化，宽松模式）",
+    "test_logs_deleted": "测试日志文件夹已删除",
+    "all_tests_success": "[成功] 所有测试通过 (9/9)",
+    "features_tested": "已测试功能",
+    "ok_client_id_anonymization": "[OK] client_id 匿名化 (SHA256)",
+    "ok_sanitize_dict": "[OK] sanitize_dict (字典清理)",
+    "ok_anonymize_dict": "[OK] 字典匿名化 (anonymize_dict)",
+    "ok_clean_text": "[OK] 文本清理（邮箱、电话、IP、API密钥）",
+    "ok_safe_logger": "[OK] SafeLogger 自动过滤",
+    "ok_safe_log": "[OK] safe_log 敏感数据屏蔽",
+    "ok_audit_trail": "[OK] 访问审计跟踪",
+    "ok_recent_logs": "[OK] 最近日志检索",
+    "ok_openai_log_manager": "[OK] OpenAI日志管理器",
+    "ok_strict_vs_liberal": "[OK] 严格模式 vs 宽松模式"
+  },
+  
+  "exports": {
+    "tag_info": "信息",
+    "tag_export": "导出",
+    "tag_image": "图像",
+    "tag_pipeline": "处理流程",
+    "tag_rejet": "拒绝",
+    "tag_clean": "清理",
+    "tag_warn": "警告",
+    "tag_error": "错误",
+    "tag_ok": "完成",
+    "tag_4k": "4K",
+    "tag_8k": "8K",
+    "tag_nettoyage": "最终清理",
+    
+    "ffmpeg_available": "✓ 4K高级视频导出可用（已检测到ffmpeg）",
+    "ffmpeg_not_found": "⚠ 未找到ffmpeg - 4K导出已禁用",
+    
+    "async_export_started": "异步导出已启动：{output_path}（质量：{quality}）",
+    "image_exported": "已导出：{output_path}（质量：{quality}）",
+    "save_error": "保存错误：{e}",
+    
+    "pipeline_processing": "处理中：{filename}",
+    "pipeline_ok": "完成 - 图像已导出，无失真",
+    "pipeline_error": "{e}",
+    
+    "export_for_network": "为{reseau}导出（{format_nom}）客户{client}",
+    "no_files_found": "在{dossier_source}中未找到文件",
+    
+    "rejected_quality": "{fichier} → 拒绝/（质量不足）",
+    "rejected_error": "{fichier} → 拒绝/（处理错误）",
+    "processing_error": "无法处理{fichier}：{e}",
+    
+    "photo_exported": "{nom_fichier} → 照片/",
+    "video_exported": "{fichier} → 视频/",
+    "copy_error": "无法复制{fichier}：{e}",
+    
+    "files_rejected": "{count}个文件因质量不足被拒绝",
+    
+    "preview_folder_not_found": "未找到预览文件夹：{search_root}",
+    "no_images_for_collage": "未找到图像以生成拼贴。",
+    "preview_image_error": "无法打开{img_path}：{e}",
+    "collage_generated": "拼贴已生成：{out_path}",
+    "collage_save_error": "无法保存拼贴：{e}",
+    
+    "cleanup_header": "删除不必要的文件和文件夹...",
+    "folder_deleted": "✓ 已删除文件夹：{basename}（{nb_fichiers}个文件）",
+    "folder_delete_error": "✗ 无法删除{dossier}：{e}",
+    "preview_deleted": "✓ 已删除预览：{path}（{nb_fichiers}个文件）",
+    "preview_delete_error": "✗ 无法删除{path}：{e}",
+    "cache_deleted": "✓ 已删除Python缓存：{path}",
+    "cache_delete_error": "✗ 无法删除{path}：{e}",
+    "temp_file_deleted": "✓ 已删除临时文件：{f}",
+    "temp_file_delete_error": "✗ 无法删除{fichier_path}：{e}",
+    "cache_file_deleted": "✓ 已删除缓存文件：{f}",
+    "backup_deleted": "✓ 已删除备份：{f}",
+    "empty_folder_deleted": "✓ 已删除空文件夹：{path}",
+    
+    "cleanup_complete": "✓ 完成！",
+    "cleanup_stats_folders": "- {dossiers_supprimes}个文件夹已删除",
+    "cleanup_stats_files": "- {fichiers_supprimes}个文件已删除",
+    "folders_preserved": "保留的文件夹：",
+    "exports_folder_preserved": "✓ {base_client}/导出/（最终内容）",
+    "archive_folder_preserved": "✓ {base_client}/存档/（备份）",
+    
+    "folder_photos": "照片",
+    "folder_videos": "视频",
+    "folder_preview": "预览",
+    "folder_rejets": "拒绝",
+    "folder_exports": "导出",
+    
+    "8k_opencv_required": "✗ 8K AI导出需要OpenCV",
+    "8k_pil_required": "✗ 8K AI导出需要PIL/Pillow",
+    "8k_upscaling_started": "启动8K升频...",
+    "8k_upscaling_complete": "✓ 8K升频完成：{output_path}",
+    "8k_method_selected": "升频方法：{method}",
+    "8k_fallback_lanczos": "Lanczos后备（AI模型不可用）",
+    "8k_encoding_started": "H.265/HEVC 8K 编码中...",
+    "8k_encoding_complete": "✓ 8K 编码完成",
+    "8k_export_error": "8K 导出错误：{e}"
+  },
+  
+  "license": {
+    "tag_info": "信息",
+    "tag_ok": "确认",
+    "tag_error": "错误",
+    "tag_warning": "警告",
+    "tag_license": "许可证",
+    
+    "system_initialized": "许可证系统已初始化",
+    "valid": "✓ 许可证有效",
+    "invalid": "✗ 许可证无效",
+    "expired": "✗ 许可证已过期",
+    "revoked": "✗ 许可证已被吊销",
+    
+    "duplicate_detected": "✗ 检测到重复：密钥已在另一台机器上使用",
+    "machine_limit_exceeded": "✗ 超出机器限制：{current}/{limit} 台机器",
+    "activation_success": "✓ 在此机器上激活成功",
+    "hardware_bound": "许可证绑定到硬件：{fingerprint}",
+    
+    "client_type": "客户类型：{type}",
+    "client_type_independent": "独立（1台机器）",
+    "client_type_agency": "代理商（5台机器）",
+    
+    "machines_registered": "已注册机器：{count}/{limit}",
+    "revocation_check_failed": "吊销检查失败：{error}",
+    
+    "fortress_integration_ok": "AI Fortress 集成正常",
+    "fortress_not_available": "AI Fortress 不可用（回退模式）",
+    
+    "no_license_key": "未找到许可证密钥",
+    "activation_required": "需要激活：请输入许可证密钥",
+    "startup_blocked": "启动被阻止：许可证无效",
+    
+    "enter_license_key": "请输入您的许可证密钥：",
+    "choose_client_type": "选择客户类型：",
+    "activation_in_progress": "激活中...",
+    
+    "validation_success": "✓ 验证成功",
+    "validation_failed": "✗ 验证失败：{reason}",
+    
+    "remote_check_started": "远程撤销检查...",
+    "remote_check_success": "✓ 未检测到撤销",
+    "remote_check_failed": "⚠ 远程检查失败（使用本地缓存）"
+  },
+  
+  "social": {
+    "vault_tag": "社交保险库",
+    "bridge_tag": "社交桥接",
+    "manual_scheduler_tag": "手动计划程序",
+    
+    "vault_initialized": "✓ 社交保险库已初始化",
+    "bridge_initialized": "✓ 社交桥接已初始化",
+    "manual_scheduler_initialized": "✓ 手动计划程序已初始化",
+    
+    "simulation_mode_active": "模拟模式激活（无真实API调用）",
+    
+    "account_added": "✓ 账户已添加: {platform} - {username}",
+    "account_removed": "✓ 账户已删除: {platform} - {username}",
+    "account_not_found": "✗ 未找到账户: {platform} - {username}",
+    
+    "token_stored": "✓ 令牌安全存储",
+    "token_encrypted": "令牌通过AI Fortress加密",
+    "token_retrieved": "令牌已检索（仅在RAM中解密）",
+    "token_revoked": "✓ 令牌已撤销: {platform} - {username}",
+    "token_expired": "✗ 令牌已过期: {platform} - {username}",
+    "token_expires_soon": "⚠ 令牌即将过期: {platform} - {username} ({hours}小时内)",
+    "token_valid": "✓ 令牌有效: {platform} - {username}",
+    "token_missing": "✗ 令牌缺失: {platform} - {username}",
+    
+    "choose_mode": "选择发布模式",
+    "mode_manual": "手动",
+    "mode_auto": "自动",
+    "manual_mode_no_publish": "手动模式：内容已导出但未在{platform}上发布",
+    "auto_mode_publishing": "自动模式：正在发布至{platform}...",
+    
+    "publishing_to": "正在发布至{platform}...",
+    "publish_success": "✓ 在{platform}上发布成功",
+    "publish_failed": "✗ 在{platform}上发布失败: {error}",
+    "scheduled_success": "✓ 已计划在{platform}于{datetime}发布",
+    
+    "multi_publish_summary": "多平台发布: {success}/{total}成功",
+    
+    "queue_empty": "队列为空 - 无内容发布",
+    "processing_queue": "正在处理{count}个发布...",
+    
+    "rate_limit_reached": "✗ {platform}达到速率限制",
+    "retry_attempt": "重试第{attempt}/{max_attempts}次...",
+    
+    "manual_instructions_title": "手动发布说明",
+    "manual_instructions_step1": "步骤1：打开应用",
+    "manual_instructions_open_app": "打开{platform}应用或网站",
+    "manual_instructions_step2": "步骤2：上传媒体",
+    "manual_instructions_upload_media": "从此文件夹上传媒体文件",
+    "manual_instructions_step3": "步骤3：粘贴文本",
+    "manual_instructions_paste_caption": "复制并粘贴以下文本：",
+    "manual_instructions_step4": "步骤4：验证日期",
+    "manual_instructions_verify_datetime": "验证发布日期/时间: {datetime}",
+    "manual_instructions_step5": "步骤5：发布",
+    "manual_instructions_publish": "在计划时间手动发布",
+    "manual_instructions_important": "重要",
+    "manual_instructions_warning": "此发布必须由用户手动完成。Universal不会进行自动API调用。",
+    
+    "manual_export_created": "✓ 手动导出已创建: {platform} → {path}",
+    "manual_schedule_success": "✓ 已为{count}个平台计划手动发布于{datetime}",
+    "manual_schedule_summary": "{total}个发布已计划在{platforms}"
+  },
+
+  "cinema_rig": {
+    "tag": "电影装备",
+    "title": "专业电影装备",
+    "preset_selection": "质量预设选择",
+    "preset_eco_name": "经济",
+    "preset_eco_description": "快速预览 - 测试最低质量（FHD，30 FPS）",
+    "preset_standard_name": "标准",
+    "preset_standard_description": "标准制作 - 当前 PRESTIGE 模式行为（4K，24 FPS）",
+    "preset_cinema_name": "电影",
+    "preset_cinema_description": "专业拍摄 - 完整电影效果（4K，全效果）",
+    "preset_ultra_name": "超级",
+    "preset_ultra_description": "最高质量 - 电影院/电影节（8K，所有效果已启用）",
+    "effects_activated": "已激活效果",
+    "warning_eco": "经济模式：快速预览降低质量",
+    "warning_cinema": "电影模式：处理速度慢约 4 倍，建议使用 16 GB RAM",
+    "warning_ultra": "⚠️ 超级模式：处理速度慢约 10 倍，需要 32 GB RAM + GPU！",
+    "warning_ram_insufficient": "⚠️ RAM 不足：可用 {available} GB，需要 {required} GB",
+    "warning_gpu_missing": "⚠️ 未检测到 GPU（此预设需要）",
+    "confirm_preset": "激活预设 {preset}？（是/否）",
+    "preset_activated": "✓ 预设 {preset} 激活成功",
+    "preset_cancelled": "激活已取消",
+    "choose_preset": "选择预设（1-4）[默认：2=标准]",
+    "ram_required": "所需 RAM：{ram} GB",
+    "gpu_required": "需要 GPU：{gpu}",
+    "time_estimate": "预计时间：×{multiplier}",
+    "applying_effects": "应用电影效果...",
+    "effect_gyro": "陀螺仪稳定",
+    "effect_cinema_rig": "电影装备微震动",
+    "effect_golden_hour": "黄金时刻",
+    "effect_lut": "电影 LUT",
+    "effect_motion_blur": "运动模糊",
+    "effect_dof": "景深",
+    "effect_hdr_weather": "HDR 天气",
+    "effect_film_grain": "胶片颗粒"
+  }
+}

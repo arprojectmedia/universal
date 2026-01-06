@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinema Rig System - UNIVERSAL Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 Cinema Rig System</h1>
+            <p class="tagline">Système de Presets Qualité pour Mode PRESTIGE</p>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="cinema_rig.html" class="active">Cinema Rig</a></li>
+                <li><a href="presets.html">Presets</a></li>
+                <li><a href="user_guide.html">Guide Utilisateur</a></li>
+                <li><a href="tech_doc.html">Documentation Technique</a></li>
+                <li><a href="changelog.html">Changelog</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <section id="introduction">
+                <h2>Qu'est-ce que le Cinema Rig ?</h2>
+                <p>
+                    Le <strong>Cinema Rig</strong> est un système innovant de presets de qualité permettant 
+                    aux utilisateurs de choisir le niveau de rendu de leurs vidéos selon leurs besoins, 
+                    leur matériel et le contexte d'utilisation.
+                </p>
+                <p>
+                    Introduit dans la <strong>Phase P6</strong> du projet UNIVERSAL, ce système offre 
+                    <strong>4 niveaux de qualité</strong> allant du preview rapide à la qualité master 8K.
+                </p>
+
+                <div class="alert success">
+                    <strong>✅ Zero Breaking Change :</strong> Le preset STANDARD reproduit exactement 
+                    le comportement du Mode PRESTIGE avant Phase P6 (validation pixel par pixel).
+                </div>
+            </section>
+
+            <section id="philosophie">
+                <h2>Philosophie & Design</h2>
+                <h3>Principes Fondamentaux</h3>
+                <ul>
+                    <li><strong>✅ Zero Breaking Change</strong> : STANDARD = comportement legacy exact</li>
+                    <li><strong>✅ Configuration centralisée</strong> : Tous paramètres dans <code>cinema_rig_config.py</code></li>
+                    <li><strong>✅ Activation sélective</strong> : Chaque preset active uniquement les modules nécessaires</li>
+                    <li><strong>✅ Backward compatible</strong> : Tous les anciens paramètres fonctionnent toujours</li>
+                    <li><strong>✅ i18n First</strong> : Support multilingue complet (FR/EN/ZH/RU)</li>
+                </ul>
+
+                <h3>Objectifs</h3>
+                <ol>
+                    <li><strong>Flexibilité</strong> : Adapter la qualité au contexte (test, production, festival)</li>
+                    <li><strong>Performance</strong> : Optimiser les temps de rendu selon les besoins réels</li>
+                    <li><strong>Accessibilité</strong> : Permettre l'utilisation sur différentes configurations matérielles</li>
+                    <li><strong>Qualité</strong> : Offrir un rendu professionnel pour les projets exigeants</li>
+                </ol>
+            </section>
+
+            <section id="architecture">
+                <h2>Architecture Système</h2>
+                <h3>Pipeline de Traitement</h3>
+                <pre><code>User Interaction (script.py)
+        ↓
+Preset Selection Menu (menu_cinema_rig_preset)
+        ↓
+Configuration Centralisée (cinema_rig_config.py)
+        ↓
+Activation Modules Sélective (prestige_auto_enable.py)
+        ↓
+Pipeline Export 4K/8K (video_export_4k.py)
+        ↓
+Rendu Final FFmpeg</code></pre>
+
+                <h3>Flux de Données</h3>
+                <ol>
+                    <li><strong>Sélection Preset</strong> : Utilisateur choisit ECO/STANDARD/CINEMA/ULTRA</li>
+                    <li><strong>Validation Système</strong> : Vérification RAM/GPU disponibles</li>
+                    <li><strong>Configuration Modules</strong> : Activation effets selon preset</li>
+                    <li><strong>Export Vidéo</strong> : Pipeline adapté (bitrate, résolution, FFmpeg preset)</li>
+                    <li><strong>Rendu Final</strong> : Génération fichier MP4</li>
+                </ol>
+            </section>
+
+            <section id="presets-overview">
+                <h2>Les 4 Presets</h2>
+
+                <div class="preset-card eco">
+                    <h3><span class="preset-icon">🟢</span> ECO - Preview Rapide</h3>
+                    <p><strong>Objectif :</strong> Tests rapides, validation composition</p>
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td><strong>Résolution</strong></td>
+                                <td>1920×1080 (Full HD)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>FPS</strong></td>
+                                <td>30</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RAM Requise</strong></td>
+                                <td>4 GB</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bitrate</strong></td>
+                                <td>25 Mbps</td>
+                            </tr>
+                            <tr>
+                                <td><strong>FFmpeg Preset</strong></td>
+                                <td>ultrafast / veryfast</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Temps Rendu</strong></td>
+                                <td>×1 (référence rapide)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Effets Actifs</strong></td>
+                                <td>Stabilisation gyro uniquement</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p><strong>Cas d'usage :</strong> Preview avant rendu final, machines limitées, tests composition</p>
+                </div>
+
+                <div class="preset-card standard">
+                    <h3><span class="preset-icon">🔵</span> STANDARD - Production Baseline ⭐</h3>
+                    <p><strong>Objectif :</strong> Production standard, comportement actuel Mode PRESTIGE</p>
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td><strong>Résolution</strong></td>
+                                <td>3840×2160 (4K UHD)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>FPS</strong></td>
+                                <td>24 (cinéma)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RAM Requise</strong></td>
+                                <td>8 GB</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bitrate</strong></td>
+                                <td>55 Mbps</td>
+                            </tr>
+                            <tr>
+                                <td><strong>FFmpeg Preset</strong></td>
+                                <td>slow</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Temps Rendu</strong></td>
+                                <td>×2 (baseline)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Effets Actifs</strong></td>
+                                <td>Gyro + Color Grading basique</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="alert warning">
+                        <strong>⚠️ IMPORTANT :</strong> Ce preset reproduit EXACTEMENT le comportement Mode PRESTIGE 
+                        avant Phase P6 (legacy garanti, validation pixel par pixel).
+                    </div>
+                    <p><strong>Cas d'usage :</strong> Réseaux sociaux, portfolio, vidéos 4K standard</p>
+                </div>
+
+                <div class="preset-card cinema">
+                    <h3><span class="preset-icon">🟡</span> CINEMA - Production Professionnelle</h3>
+                    <p><strong>Objectif :</strong> Qualité professionnelle, publicité, YouTube premium</p>
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td><strong>Résolution</strong></td>
+                                <td>3840×2160 (4K UHD)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>FPS</strong></td>
+                                <td>24 (cinéma)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RAM Requise</strong></td>
+                                <td>16 GB</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bitrate</strong></td>
+                                <td>80 Mbps</td>
+                            </tr>
+                            <tr>
+                                <td><strong>FFmpeg Preset</strong></td>
+                                <td>slow / slower</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Temps Rendu</strong></td>
+                                <td>×4 (effets complets)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Effets Actifs</strong></td>
+                                <td>Gyro, Cinema Rig, Golden Hour, LUT, HDR, Film Grain</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p><strong>Cas d'usage :</strong> Publicité, YouTube premium, contenu professionnel, documentaire</p>
+                </div>
+
+                <div class="preset-card ultra">
+                    <h3><span class="preset-icon">🔴</span> ULTRA - Qualité Maximale</h3>
+                    <p><strong>Objectif :</strong> Festival cinéma, archivage master, calibrage ultra-fin</p>
+                    <table>
+                        <tbody>
+                            <tr>
+                                <td><strong>Résolution</strong></td>
+                                <td>7680×4320 (8K UHD)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>FPS</strong></td>
+                                <td>24 (cinéma)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RAM Requise</strong></td>
+                                <td>32 GB</td>
+                            </tr>
+                            <tr>
+                                <td><strong>GPU</strong></td>
+                                <td><strong>OBLIGATOIRE</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Bitrate</strong></td>
+                                <td>120 Mbps (4K) / 250 Mbps (8K)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>FFmpeg Preset</strong></td>
+                                <td>veryslow</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Temps Rendu</strong></td>
+                                <td>×10 (qualité maximale)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Effets Actifs</strong></td>
+                                <td>TOUS (+ Motion Blur + DOF + Export 8K)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="alert danger">
+                        <strong>⚠️ ATTENTION :</strong> Ce preset nécessite une configuration matérielle haut de gamme 
+                        et un temps de rendu jusqu'à 10× plus long que STANDARD.
+                    </div>
+                    <p><strong>Cas d'usage :</strong> Festival de cinéma, projection grand écran, archivage professionnel</p>
+                </div>
+            </section>
+
+            <section id="effets">
+                <h2>Effets Visuels par Preset</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Effet</th>
+                            <th>ECO</th>
+                            <th>STANDARD</th>
+                            <th>CINEMA</th>
+                            <th>ULTRA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Stabilisation Gyro</strong></td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cinema Rig</strong><br><small>(micro-shakes organiques)</small></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Golden Hour</strong><br><small>(tons chauds)</small></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>LUT Cinématographique</strong></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>HDR Weather</strong></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Film Grain</strong><br><small>(Kodak Vision3)</small></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Motion Blur</strong></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Depth of Field (DOF)</strong></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Export 8K</strong></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge">❌</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="implementation">
+                <h2>Implémentation Technique</h2>
+                <h3>Fichiers Clés</h3>
+                <ul>
+                    <li><code>cinema_rig_config.py</code> (480 lignes) : Configuration centralisée, définition presets</li>
+                    <li><code>prestige_auto_enable.py</code> : Activation sélective modules selon preset</li>
+                    <li><code>script.py</code> : Menu interactif sélection preset</li>
+                    <li><code>video_export_4k.py</code> : Pipeline export adapté au preset choisi</li>
+                </ul>
+
+                <h3>API Principales</h3>
+                <ul>
+                    <li><code>get_preset(name: str) → Dict</code> : Récupère configuration preset</li>
+                    <li><code>check_system_requirements(name: str) → List[str]</code> : Valide compatibilité matérielle</li>
+                    <li><code>get_active_effects(name: str) → List[str]</code> : Retourne effets activés</li>
+                    <li><code>print_preset_info(name: str) → void</code> : Affiche informations preset</li>
+                </ul>
+            </section>
+
+            <section id="i18n">
+                <h2>Support Multilingue</h2>
+                <p>
+                    Le système Cinema Rig intègre un support i18n complet avec <strong>120 traductions</strong> 
+                    (30 clés × 4 langues) :
+                </p>
+                <ul>
+                    <li>🇫🇷 <strong>Français</strong> (FR)</li>
+                    <li>🇬🇧 <strong>Anglais</strong> (EN)</li>
+                    <li>🇨🇳 <strong>Chinois</strong> (ZH)</li>
+                    <li>🇷🇺 <strong>Russe</strong> (RU)</li>
+                </ul>
+                <p>
+                    Clés traduites : noms presets, descriptions effets, avertissements, messages UI.
+                </p>
+            </section>
+
+            <section id="certification">
+                <h2>Certification & Tests</h2>
+                <div class="alert success">
+                    <strong>✅ Phase P6.5 :</strong> 5/5 tests de régression réussis
+                </div>
+                <ul>
+                    <li>✅ Configuration presets valide</li>
+                    <li>✅ Activation effets correcte</li>
+                    <li>✅ STANDARD = Legacy (validation pixel par pixel)</li>
+                    <li>✅ Modules non-régression intacts</li>
+                    <li>✅ Traductions i18n complètes</li>
+                </ul>
+            </section>
+        </main>
+
+        <footer>
+            <p><strong>UNIVERSAL - DroneXtreme AI Engine</strong></p>
+            <p>Phase P6.7 - Documentation HTML Statique</p>
+            <p>Version 2.0.0 • Date: 2025-11-19 • Statut: Production Ready ✅</p>
+        </footer>
+    </div>
+</body>
+</html>

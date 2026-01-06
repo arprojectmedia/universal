@@ -1,0 +1,288 @@
+{
+  "test_palace_adaptatif": {
+    "client_id": "test_palace_adaptatif",
+    "usage_history": [
+      {
+        "timestamp": "2025-11-23T20:34:23.879719",
+        "media_type": "video",
+        "scene_detected": "exterior",
+        "lighting": "golden_hour",
+        "horizon_angle": 2.1,
+        "horizon_corrected": true,
+        "stabilization_needed": false
+      },
+      {
+        "timestamp": "2025-11-23T20:34:23.894722",
+        "media_type": "video",
+        "scene_detected": "exterior",
+        "lighting": "golden_hour",
+        "horizon_angle": 1.8,
+        "horizon_corrected": true,
+        "stabilization_needed": false
+      },
+      {
+        "timestamp": "2025-11-23T20:34:23.910719",
+        "media_type": "video",
+        "scene_detected": "exterior",
+        "lighting": "day",
+        "horizon_angle": 2.3,
+        "horizon_corrected": true,
+        "stabilization_needed": true
+      },
+      {
+        "timestamp": "2025-11-23T20:34:23.924720",
+        "media_type": "video",
+        "scene_detected": "exterior",
+        "lighting": "golden_hour",
+        "horizon_angle": 1.5,
+        "horizon_corrected": true,
+        "stabilization_needed": false
+      },
+      {
+        "timestamp": "2025-11-23T20:34:23.941720",
+        "media_type": "video",
+        "scene_detected": "interior",
+        "lighting": "day",
+        "horizon_angle": 0.5,
+        "horizon_corrected": false,
+        "stabilization_needed": true
+      },
+      {
+        "timestamp": "2025-11-23T20:34:23.961720",
+        "media_type": "video",
+        "scene_detected": "exterior",
+        "lighting": "golden_hour",
+        "horizon_angle": 2.0,
+        "horizon_corrected": true,
+        "stabilization_needed": true
+      },
+      {
+        "timestamp": "2025-11-23T20:34:23.978719",
+        "media_type": "video",
+        "scene_detected": "exterior",
+        "lighting": "night",
+        "horizon_angle": 1.2,
+        "horizon_corrected": true,
+        "stabilization_needed": true
+      },
+      {
+        "timestamp": "2025-11-23T20:34:23.996720",
+        "media_type": "video",
+        "scene_detected": "interior",
+        "lighting": "day",
+        "horizon_angle": 0.3,
+        "horizon_corrected": false,
+        "stabilization_needed": false
+      },
+      {
+        "timestamp": "2025-11-23T20:34:24.017720",
+        "media_type": "image",
+        "scene_detected": "interior",
+        "lighting": "day",
+        "horizon_angle": 0.2,
+        "horizon_corrected": false,
+        "stabilization_needed": false,
+        "sharpness_score": 0.88
+      },
+      {
+        "timestamp": "2025-11-23T20:34:24.035719",
+        "media_type": "image",
+        "scene_detected": "interior",
+        "lighting": "day",
+        "horizon_angle": 0.4,
+        "horizon_corrected": false,
+        "stabilization_needed": false,
+        "sharpness_score": 0.92
+      },
+      {
+        "timestamp": "2025-11-23T20:34:24.054719",
+        "media_type": "image",
+        "scene_detected": "interior",
+        "lighting": "day",
+        "horizon_angle": 0.3,
+        "horizon_corrected": false,
+        "stabilization_needed": false,
+        "sharpness_score": 0.85
+      },
+      {
+        "timestamp": "2025-11-23T20:34:24.072722",
+        "media_type": "image",
+        "scene_detected": "exterior",
+        "lighting": "golden_hour",
+        "horizon_angle": 1.5,
+        "horizon_corrected": true,
+        "stabilization_needed": false,
+        "sharpness_score": 0.78
+      },
+      {
+        "timestamp": "2025-11-23T20:34:24.091721",
+        "media_type": "image",
+        "scene_detected": "exterior",
+        "lighting": "day",
+        "horizon_angle": 1.8,
+        "horizon_corrected": true,
+        "stabilization_needed": false,
+        "sharpness_score": 0.72
+      },
+      {
+        "timestamp": "2025-11-23T20:34:44.336289",
+        "media_type": "video",
+        "scene_detected": "exterior",
+        "lighting": "golden_hour",
+        "horizon_angle": 2.1,
+        "horizon_corrected": true,
+        "stabilization_needed": false
+      },
+      {
+        "timestamp": "2025-11-23T20:34:44.346292",
+        "media_type": "video",
+        "scene_detected": "exterior",
+        "lighting": "golden_hour",
+        "horizon_angle": 1.8,
+        "horizon_corrected": true,
+        "stabilization_needed": false
+      },
+      {
+        "timestamp": "2025-11-23T20:34:44.362291",
+        "media_type": "video",
+        "scene_detected": "exterior",
+        "lighting": "day",
+        "horizon_angle": 2.3,
+        "horizon_corrected": true,
+        "stabilization_needed": true
+      },
+      {
+        "timestamp": "2025-11-23T20:34:44.381291",
+        "media_type": "video",
+        "scene_detected": "exterior",
+        "lighting": "golden_hour",
+        "horizon_angle": 1.5,
+        "horizon_corrected": true,
+        "stabilization_needed": false
+      },
+      {
+        "timestamp": "2025-11-23T20:34:44.397297",
+        "media_type": "video",
+        "scene_detected": "interior",
+        "lighting": "day",
+        "horizon_angle": 0.5,
+        "horizon_corrected": false,
+        "stabilization_needed": true
+      },
+      {
+        "timestamp": "2025-11-23T20:34:44.412292",
+        "media_type": "video",
+        "scene_detected": "exterior",
+        "lighting": "golden_hour",
+        "horizon_angle": 2.0,
+        "horizon_corrected": true,
+        "stabilization_needed": true
+      },
+      {
+        "timestamp": "2025-11-23T20:34:44.428291",
+        "media_type": "video",
+        "scene_detected": "exterior",
+        "lighting": "night",
+        "horizon_angle": 1.2,
+        "horizon_corrected": true,
+        "stabilization_needed": true
+      },
+      {
+        "timestamp": "2025-11-23T20:34:44.444290",
+        "media_type": "video",
+        "scene_detected": "interior",
+        "lighting": "day",
+        "horizon_angle": 0.3,
+        "horizon_corrected": false,
+        "stabilization_needed": false
+      },
+      {
+        "timestamp": "2025-11-23T20:34:44.460290",
+        "media_type": "image",
+        "scene_detected": "interior",
+        "lighting": "day",
+        "horizon_angle": 0.2,
+        "horizon_corrected": false,
+        "stabilization_needed": false,
+        "sharpness_score": 0.88
+      },
+      {
+        "timestamp": "2025-11-23T20:34:44.475801",
+        "media_type": "image",
+        "scene_detected": "interior",
+        "lighting": "day",
+        "horizon_angle": 0.4,
+        "horizon_corrected": false,
+        "stabilization_needed": false,
+        "sharpness_score": 0.92
+      },
+      {
+        "timestamp": "2025-11-23T20:34:44.489006",
+        "media_type": "image",
+        "scene_detected": "interior",
+        "lighting": "day",
+        "horizon_angle": 0.3,
+        "horizon_corrected": false,
+        "stabilization_needed": false,
+        "sharpness_score": 0.85
+      },
+      {
+        "timestamp": "2025-11-23T20:34:44.505012",
+        "media_type": "image",
+        "scene_detected": "exterior",
+        "lighting": "golden_hour",
+        "horizon_angle": 1.5,
+        "horizon_corrected": true,
+        "stabilization_needed": false,
+        "sharpness_score": 0.78
+      },
+      {
+        "timestamp": "2025-11-23T20:34:44.517007",
+        "media_type": "image",
+        "scene_detected": "exterior",
+        "lighting": "day",
+        "horizon_angle": 1.8,
+        "horizon_corrected": true,
+        "stabilization_needed": false,
+        "sharpness_score": 0.72
+      }
+    ],
+    "learned_patterns": {
+      "average_horizon_tilt": 1.775,
+      "horizon_correction_frequency": 0.6153846153846154,
+      "stabilization_frequency": 0.3076923076923077,
+      "common_scenes": [
+        "exterior",
+        "interior"
+      ],
+      "most_common_scene": "exterior",
+      "lighting_patterns": [
+        "night",
+        "golden_hour",
+        "day"
+      ],
+      "most_common_lighting": "day",
+      "average_sharpness": 0.83,
+      "video_ratio": 0.6153846153846154,
+      "image_ratio": 0.38461538461538464,
+      "total_processed": 26,
+      "last_updated": "2025-11-23T20:34:44.517007"
+    }
+  },
+  "test_client": {
+    "client_id": "test_client",
+    "usage_history": [
+      {
+        "timestamp": "2025-11-23T20:36:02.943942",
+        "media_type": "video",
+        "scene_detected": "interior",
+        "lighting": "golden_hour",
+        "horizon_angle": 1.5,
+        "horizon_corrected": true,
+        "stabilization_needed": true,
+        "sharpness_score": 0.85
+      }
+    ],
+    "learned_patterns": {}
+  }
+}

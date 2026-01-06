@@ -1,0 +1,597 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Automations - Admin Universal Pro{% endblock %}
+{% block page_title %}🤖 Automations & Détections Automatiques{% endblock %}
+
+{% block content %}
+<!-- RÉSUMÉ AUTOMATIONS -->
+<section class="admin-section">
+    <div class="stats-grid">
+        <div class="stat-card stat-card-success">
+            <div class="stat-icon">🤖</div>
+            <div class="stat-content">
+                <div class="stat-value" id="activeAutomations">-</div>
+                <div class="stat-label">Automations actives</div>
+            </div>
+        </div>
+        <div class="stat-card stat-card-info">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-content">
+                <div class="stat-value" id="lastRun">-</div>
+                <div class="stat-label">Dernière exécution</div>
+            </div>
+        </div>
+        <div class="stat-card stat-card-warning">
+            <div class="stat-icon">🔔</div>
+            <div class="stat-content">
+                <div class="stat-value" id="totalNotifications">-</div>
+                <div class="stat-label">Notifications générées</div>
+            </div>
+        </div>
+        <div class="stat-card stat-card-primary">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <div class="stat-value" id="systemStatus">-</div>
+                <div class="stat-label">État système</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CONTRÔLES -->
+<section class="admin-section">
+    <div class="section-header">
+        <h3 class="section-title">⚙️ Contrôles du moteur</h3>
+        <div class="header-actions">
+            <button class="btn-primary" onclick="runAutomations()" id="runBtn">
+                ▶️ Exécuter maintenant
+            </button>
+            <button class="btn-secondary" onclick="refreshAutomations()">
+                🔄 Actualiser
+            </button>
+        </div>
+    </div>
+    
+    <div class="info-box">
+        <div class="info-icon">ℹ️</div>
+        <div class="info-content">
+            <strong>Mode de fonctionnement :</strong> Les automations s'exécutent automatiquement toutes les 2 minutes.
+            Aucune donnée n'est modifiée, le moteur effectue uniquement des lectures et génère des alertes.
+        </div>
+    </div>
+</section>
+
+<!-- LISTE AUTOMATIONS -->
+<section class="admin-section">
+    <div class="section-header">
+        <h3 class="section-title">📋 Automations configurées</h3>
+    </div>
+    
+    <div class="table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Automation</th>
+                    <th>État</th>
+                    <th>Dernière exécution</th>
+                    <th>Prochaine exécution</th>
+                    <th>Résultats</th>
+                    <th>Notifications</th>
+                </tr>
+            </thead>
+            <tbody id="automationsTable">
+                <tr>
+                    <td colspan="6" class="text-center">
+                        <span class="loading-spinner"></span>
+                        Chargement des automations...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- DÉTAILS TECHNIQUES -->
+<section class="admin-section">
+    <details class="details-section">
+        <summary class="details-summary">🔧 Informations techniques</summary>
+        <div class="details-content">
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>Fichier moteur :</strong>
+                    <code>core/automation_engine.py</code>
+                </div>
+                <div class="info-item">
+                    <strong>Fichiers analysés :</strong>
+                    <code>data/licenses.json</code><br>
+                    <code>data/integrations.json</code>
+                </div>
+                <div class="info-item">
+                    <strong>Mode de stockage :</strong>
+                    En mémoire (aucune écriture dans les fichiers)
+                </div>
+                <div class="info-item">
+                    <strong>Fréquence d'exécution :</strong>
+                    Toutes les 2 minutes (auto-refresh)
+                </div>
+            </div>
+            
+            <h4>Détections actives :</h4>
+            <ul class="detection-list">
+                <li>✅ Licences expirantes (< 7 jours)</li>
+                <li>✅ Licences inactives (> 30 jours)</li>
+                <li>✅ Clés API manquantes (6 providers : OpenAI, Anthropic, Google, Azure, ElevenLabs, Stability)</li>
+                <li>✅ Modules critiques désactivés (mode Prestige : Anthropic, Google AI, Azure OpenAI)</li>
+            </ul>
+        </div>
+    </details>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+/* Styles spécifiques automations */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--admin-bg-card);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.stat-card-success { border-left: 4px solid #22c55e; }
+.stat-card-info { border-left: 4px solid #3b82f6; }
+.stat-card-warning { border-left: 4px solid #f59e0b; }
+.stat-card-primary { border-left: 4px solid #8b5cf6; }
+
+.stat-icon {
+    font-size: 2.5rem;
+    min-width: 3rem;
+    text-align: center;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--admin-text);
+    margin-bottom: 0.25rem;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: var(--admin-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--admin-bg-card);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    border-left: 4px solid #3b82f6;
+}
+
+.info-icon {
+    font-size: 1.5rem;
+    min-width: 2rem;
+}
+
+.info-content {
+    flex: 1;
+    font-size: 0.875rem;
+    color: var(--admin-text-muted);
+}
+
+.table-container {
+    overflow-x: auto;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--admin-bg-card);
+}
+
+.admin-table thead {
+    background: var(--admin-bg-secondary);
+    border-bottom: 2px solid var(--admin-border);
+}
+
+.admin-table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--admin-text);
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.admin-table td {
+    padding: 1rem;
+    border-top: 1px solid var(--admin-border);
+    color: var(--admin-text-muted);
+}
+
+.admin-table tbody tr:hover {
+    background: var(--admin-bg-hover);
+}
+
+.text-center {
+    text-align: center;
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--admin-border);
+    border-top-color: var(--admin-accent);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-right: 0.5rem;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.badge.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge.inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.badge.error {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.details-section {
+    background: var(--admin-bg-card);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    padding: 1rem;
+}
+
+.details-summary {
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    padding: 0.5rem;
+    border-radius: var(--admin-radius);
+    transition: background-color 0.2s;
+}
+
+.details-summary:hover {
+    background: var(--admin-bg-hover);
+}
+
+.details-content {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--admin-border);
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.info-item {
+    padding: 0.75rem;
+    background: var(--admin-bg-secondary);
+    border-radius: var(--admin-radius);
+}
+
+.info-item strong {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--admin-text);
+}
+
+.info-item code {
+    display: block;
+    padding: 0.25rem 0.5rem;
+    background: var(--admin-bg-primary);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: var(--admin-accent);
+    margin-top: 0.25rem;
+}
+
+.detection-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.detection-list li {
+    padding: 0.5rem 0;
+    font-size: 0.875rem;
+    color: var(--admin-text-muted);
+}
+
+.results-summary {
+    font-size: 0.75rem;
+    color: var(--admin-text-muted);
+}
+
+.results-summary strong {
+    color: var(--admin-text);
+}
+
+.timestamp {
+    font-size: 0.75rem;
+    color: var(--admin-text-muted);
+    font-family: 'Courier New', monospace;
+}
+
+.notification-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    background: #3b82f6;
+    color: white;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.notification-count.zero {
+    background: #e5e7eb;
+    color: #6b7280;
+}
+</style>
+
+<script>
+let autoRefreshInterval = null;
+
+// Charger les automations au démarrage
+document.addEventListener('DOMContentLoaded', function() {
+    loadAutomations();
+    
+    // Auto-refresh toutes les 2 minutes
+    autoRefreshInterval = setInterval(loadAutomations, 120000); // 120 secondes
+});
+
+async function loadAutomations() {
+    try {
+        const response = await fetch('/api/admin/automations');
+        const data = await response.json();
+        
+        if (data.success) {
+            updateStats(data);
+            updateAutomationsTable(data.automations);
+        } else {
+            showError('Erreur de chargement des automations');
+        }
+    } catch (error) {
+        console.error('Erreur:', error);
+        showError('Erreur de connexion au serveur');
+    }
+}
+
+function updateStats(data) {
+    const activeCount = data.automations.filter(a => a.status === 'active').length;
+    document.getElementById('activeAutomations').textContent = activeCount;
+    
+    const lastRun = data.last_full_run 
+        ? formatTimestamp(data.last_full_run) 
+        : 'Jamais';
+    document.getElementById('lastRun').textContent = lastRun;
+    
+    document.getElementById('totalNotifications').textContent = data.total_notifications || 0;
+    
+    const systemStatus = data.is_running ? 'En cours...' : 'Opérationnel';
+    document.getElementById('systemStatus').textContent = systemStatus;
+}
+
+function updateAutomationsTable(automations) {
+    const tbody = document.getElementById('automationsTable');
+    
+    if (!automations || automations.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="text-center">Aucune automation configurée</td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = automations.map(auto => `
+        <tr>
+            <td>
+                <strong>${auto.name}</strong>
+                <div class="results-summary">
+                    ${formatResults(auto.results)}
+                </div>
+            </td>
+            <td>
+                <span class="badge ${auto.status}">
+                    ${auto.status === 'active' ? '✅ Actif' : 
+                      auto.status === 'error' ? '⚠️ Erreur' : '⏸️ Inactif'}
+                </span>
+            </td>
+            <td>
+                <span class="timestamp">
+                    ${auto.last_run ? formatTimestamp(auto.last_run) : 'Jamais'}
+                </span>
+            </td>
+            <td>
+                <span class="timestamp">
+                    ${auto.next_run ? formatTimestamp(auto.next_run) : 'N/A'}
+                </span>
+            </td>
+            <td>
+                ${formatResultsSummary(auto.results)}
+            </td>
+            <td>
+                <span class="notification-count ${auto.notifications_generated === 0 ? 'zero' : ''}">
+                    ${auto.notifications_generated}
+                </span>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function formatTimestamp(isoString) {
+    try {
+        const date = new Date(isoString);
+        const now = new Date();
+        const diffMs = now - date;
+        const diffMins = Math.floor(diffMs / 60000);
+        
+        if (diffMins < 1) return 'À l\'instant';
+        if (diffMins < 60) return `Il y a ${diffMins} min`;
+        
+        const diffHours = Math.floor(diffMins / 60);
+        if (diffHours < 24) return `Il y a ${diffHours}h`;
+        
+        const diffDays = Math.floor(diffHours / 24);
+        return `Il y a ${diffDays}j`;
+    } catch (e) {
+        return 'Invalide';
+    }
+}
+
+function formatResults(results) {
+    if (!results || Object.keys(results).length === 0) {
+        return '<em>Aucun résultat</em>';
+    }
+    
+    if (results.error) {
+        return `<span style="color: #ef4444;">⚠️ ${results.error}</span>`;
+    }
+    
+    const items = [];
+    for (const [key, value] of Object.entries(results)) {
+        if (key !== 'error') {
+            items.push(`${key}: ${JSON.stringify(value)}`);
+        }
+    }
+    
+    return items.join(' | ') || '<em>OK</em>';
+}
+
+function formatResultsSummary(results) {
+    if (!results || Object.keys(results).length === 0) {
+        return '<em>Aucun résultat</em>';
+    }
+    
+    if (results.error) {
+        return `<span style="color: #ef4444;">❌ Erreur</span>`;
+    }
+    
+    // Résumés spécifiques par type
+    if ('expiring' in results) {
+        return results.expiring 
+            ? `⚠️ Expire dans ${results.days_remaining}j` 
+            : `✅ ${results.days_remaining}j restants`;
+    }
+    
+    if ('inactive' in results) {
+        return results.inactive 
+            ? `⚠️ Inactif ${results.days_inactive}j` 
+            : `✅ Actif`;
+    }
+    
+    if ('missing' in results) {
+        return results.missing > 0 
+            ? `⚠️ ${results.missing} manquant(s)` 
+            : `✅ ${results.configured} configuré(s)`;
+    }
+    
+    if ('disabled' in results) {
+        return results.disabled > 0 
+            ? `⚠️ ${results.disabled} désactivé(s)` 
+            : `✅ Tous actifs`;
+    }
+    
+    return '✅ OK';
+}
+
+async function runAutomations() {
+    const btn = document.getElementById('runBtn');
+    const originalText = btn.innerHTML;
+    
+    try {
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Exécution...';
+        
+        const response = await fetch('/api/admin/automations/run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showSuccess(`✅ ${data.automations_run} automation(s) exécutée(s), ${data.notifications_generated} notification(s) générée(s)`);
+            setTimeout(loadAutomations, 1000);
+        } else {
+            showError(data.message || 'Erreur d\'exécution');
+        }
+    } catch (error) {
+        console.error('Erreur:', error);
+        showError('Erreur de connexion au serveur');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+    }
+}
+
+function refreshAutomations() {
+    loadAutomations();
+    showSuccess('🔄 Données actualisées');
+}
+
+function showSuccess(message) {
+    alert(message);
+}
+
+function showError(message) {
+    alert('❌ ' + message);
+}
+</script>
+{% endblock %}

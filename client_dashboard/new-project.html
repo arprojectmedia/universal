@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Pro - Nouveau Projet</title>
+    <link rel="stylesheet" href="/client/dashboard.css">
+    <style>
+        .project-form { max-width: 700px; margin: 2rem auto; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-group input, .form-group textarea, .form-group select { 
+            width: 100%; padding: 0.75rem; border: 1px solid #333;
+            background: #1a1a1a; color: white; border-radius: 4px;
+        }
+        .form-group textarea { min-height: 100px; resize: vertical; }
+        .form-actions { display: flex; gap: 1rem; margin-top: 2rem; }
+        .form-actions button { flex: 1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="logo-container">
+                    <img src="../images/arproject-logo.png" alt="AR-Project Logo" class="logo" onerror="this.style.display='none'">
+                    <div class="brand-info">
+                        <h1 data-i18n="app.title">UNIVERSAL PRO</h1>
+                        <p data-i18n="client.new_project.title">Nouveau Projet</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <a href="/client" class="btn btn-secondary" data-i18n="action.back_dashboard">← Retour au dashboard</a>
+            </div>
+        </header>
+
+        <main>
+            <div class="project-form card">
+                <h2 data-i18n="new_project.title">➕ Créer un nouveau projet</h2>
+                <form id="newProjectForm">
+                    <div class="form-group">
+                        <label for="projectName" data-i18n="new_project.name_label">Nom du projet *</label>
+                        <input type="text" id="projectName" name="name" required placeholder="Ex: Vidéo drone Paris 2025" data-i18n="new_project.name_placeholder">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="projectDescription" data-i18n="new_project.description_label">Description</label>
+                        <textarea id="projectDescription" name="description" placeholder="Description du projet (optionnel)" data-i18n="new_project.description_placeholder"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="projectType" data-i18n="new_project.type_label">Type de projet</label>
+                        <select id="projectType" name="type">
+                            <option value="video" data-i18n="new_project.type_video">Vidéo</option>
+                            <option value="image" data-i18n="new_project.type_image">Image</option>
+                            <option value="drone" data-i18n="new_project.type_drone">Drone</option>
+                            <option value="candlelight" data-i18n="new_project.type_candlelight">Candlelight</option>
+                            <option value="superior" data-i18n="new_project.type_superior">Supérieur</option>
+                        </select>
+                    </div>
+
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="window.location.href='/client'" data-i18n="new_project.cancel">Annuler</button>
+                        <button type="submit" class="btn btn-primary" data-i18n="new_project.create">Créer le projet</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="/client/i18n.js"></script>
+    <script>
+        document.getElementById('newProjectForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('projectName').value,
+                description: document.getElementById('projectDescription').value || '',
+                type: document.getElementById('projectType').value,
+                created_at: new Date().toISOString()
+            };
+
+            try {
+                const response = await fetch('/api/client/projects', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('✅ Projet créé avec succès !');
+                    window.location.href = '/client/projects';
+                } else {
+                    alert('❌ Erreur: ' + (data.message_key || 'Erreur inconnue'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Erreur lors de la création du projet');
+            }
+        });
+    </script>
+</body>
+</html>

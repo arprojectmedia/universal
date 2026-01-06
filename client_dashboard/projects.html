@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Pro - Mes Projets</title>
+    <link rel="stylesheet" href="/client/dashboard.css">
+    <style>
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
+        .project-card { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; padding: 1.5rem; }
+        .project-card h3 { margin: 0 0 0.5rem 0; color: var(--primary); }
+        .project-meta { font-size: 0.875rem; color: #888; margin-bottom: 1rem; }
+        .project-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+        .project-actions button { flex: 1; padding: 0.5rem; font-size: 0.875rem; }
+        .empty-state { text-align: center; padding: 4rem 2rem; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="logo-container">
+                    <img src="../images/arproject-logo.png" alt="AR-Project Logo" class="logo" onerror="this.style.display='none'">
+                    <div class="brand-info">
+                        <h1 data-i18n="app.title">UNIVERSAL PRO</h1>
+                        <p data-i18n="client.projects.title">Mes Projets</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <a href="/client/new-project" class="btn btn-primary" data-i18n="action.new_project">➕ Nouveau projet</a>
+                <a href="/client" class="btn btn-secondary" data-i18n="action.back_dashboard">← Retour</a>
+            </div>
+        </header>
+
+        <main>
+            <div class="card">
+                <h2 data-i18n="projects.title">📁 Mes projets</h2>
+                <div id="projectsContainer" class="projects-grid">
+                    <div class="empty-state" data-i18n="status.loading">Chargement...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/client/i18n.js"></script>
+    <script>
+        async function loadProjects() {
+            try {
+                const response = await fetch('/api/client/projects');
+                const data = await response.json();
+
+                const container = document.getElementById('projectsContainer');
+                
+                if (!data.projects || data.projects.length === 0) {
+                    container.innerHTML = '<div class="empty-state">📂 <span data-i18n="projects.empty">Aucun projet pour le moment</span><br><a href="/client/new-project" class="btn btn-primary" style="margin-top: 1rem;" data-i18n="projects.create">Créer un projet</a></div>';
+                    return;
+                }
+
+                container.innerHTML = data.projects.map(project => `
+                    <div class="project-card">
+                        <h3>${project.name}</h3>
+                        <p>${project.description || '<span data-i18n="projects.no_description">Pas de description</span>'}</p>
+                        <div class="project-meta">
+                            📅 <span data-i18n="projects.created">Créé:</span> ${new Date(project.created_at).toLocaleDateString()}<br>
+                            📊 <span data-i18n="projects.status">Status:</span> ${project.status === 'done' ? '✅ <span data-i18n="projects.done">Terminé</span>' : '⏳ <span data-i18n="projects.pending">En cours</span>'}<br>
+                            📤 <span data-i18n="projects.exports">Exports:</span> ${project.exports || 0}
+                        </div>
+                        <div class="project-actions">
+                            <button class="btn btn-secondary" onclick="viewProject('${project.id}')" data-i18n="projects.view">Voir</button>
+                            <button class="btn btn-primary" onclick="processProject('${project.id}')" data-i18n="projects.process">Traiter</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('projectsContainer').innerHTML = '<div class="empty-state" data-i18n="status.error">❌ Erreur de chargement</div>';
+            }
+        }
+
+        function viewProject(id) {
+            window.location.href = `/client/project/${id}`;
+        }
+
+        function processProject(id) {
+            window.location.href = `/client/project/${id}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', loadProjects);
+    </script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof window.initI18n === "function") {
+                window.initI18n();
+            }
+        });
+        </script>
+</body>
+</html>

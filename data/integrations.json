@@ -1,0 +1,20 @@
+{
+  "api_keys": {
+    "openai": {
+      "key_encrypted": "",
+      "last_updated": null
+    },
+    "secondary": {
+      "key_encrypted": "",
+      "provider_name": "",
+      "last_updated": null
+    }
+  },
+  "modules": {
+    "anthropic": false,
+    "google_ai": false,
+    "azure_openai": false,
+    "elevenlabs": false,
+    "stability_ai": false
+  }
+}

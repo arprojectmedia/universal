@@ -1,0 +1,7 @@
+{
+  "presets": [
+    { "id": "studio", "name": "Studio", "description": "Preset neutre haute qualité" },
+    { "id": "clean", "name": "Clean", "description": "Nettoyage et clarté" },
+    { "id": "premium", "name": "Premium", "description": "Correction qualité maximale" }
+  ]
+}

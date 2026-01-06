@@ -1,0 +1,49 @@
+{
+  "area": "LacLeman",
+  "params": {
+    "alt": 100,
+    "dir": "SW",
+    "time": "sunset"
+  },
+  "video": null,
+  "hook": "Survol virtuel de LacLeman — une expérience immersive.",
+  "caption": "Un vol panoramique virtuel au-dessus de LacLeman — altitude 100m, cap SW. Découvrez la beauté du terrain et des paysages.",
+  "hashtags": [
+    "#LacLeman",
+    "#Prestige",
+    "#DroneVirtuel",
+    "#Panorama"
+  ],
+  "path_steps": [
+    {
+      "file": "Prestige_sources\\LacLeman\\lac_01.jpg",
+      "alt": 161,
+      "heading": 0
+    },
+    {
+      "file": "Prestige_sources\\LacLeman\\lac_02.jpg",
+      "alt": 226,
+      "heading": 60
+    },
+    {
+      "file": "Prestige_sources\\LacLeman\\lac_03.jpg",
+      "alt": 159,
+      "heading": 120
+    },
+    {
+      "file": "Prestige_sources\\LacLeman\\lac_04.jpg",
+      "alt": 138,
+      "heading": 180
+    },
+    {
+      "file": "Prestige_sources\\LacLeman\\lac_05.jpg",
+      "alt": 141,
+      "heading": 240
+    },
+    {
+      "file": "Prestige_sources\\LacLeman\\lac_06.jpg",
+      "alt": 135,
+      "heading": 300
+    }
+  ]
+}

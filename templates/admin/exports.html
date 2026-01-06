@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exports - Admin Universal Pro</title>
+    <link rel="stylesheet" href="/static/admin/admin.css">
+    <style>
+        /* Styles spécifiques page Exports */
+        .exports-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .exports-title {
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .exports-subtitle {
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .stat-card.stat-card-success {
+            border-left-color: #27ae60;
+        }
+
+        .stat-card.stat-card-info {
+            border-left-color: #3498db;
+        }
+
+        .stat-card.stat-card-warning {
+            border-left-color: #f39c12;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Export Types Grid */
+        .export-types-grid {
+            display: grid;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .export-type-card {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .export-type-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .export-type-icon {
+            font-size: 2rem;
+            margin-right: 1rem;
+        }
+
+        .export-type-info h3 {
+            margin: 0;
+            color: var(--text-primary);
+            font-size: 1.3rem;
+        }
+
+        .export-type-info p {
+            margin: 0.3rem 0 0 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Export Actions */
+        .export-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .export-btn-csv {
+            background: #27ae60;
+            color: white;
+        }
+
+        .export-btn-csv:hover {
+            background: #229954;
+        }
+
+        .export-btn-pdf {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .export-btn-pdf:hover {
+            background: #c0392b;
+        }
+
+        .export-btn-json {
+            background: #3498db;
+            color: white;
+        }
+
+        .export-btn-json:hover {
+            background: #2980b9;
+        }
+
+        .export-btn-zip {
+            background: #9b59b6;
+            color: white;
+        }
+
+        .export-btn-zip:hover {
+            background: #8e44ad;
+        }
+
+        /* Filters Section */
+        .filters-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .filters-title {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .filters-grid {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.2rem;
+            border: 2px solid #bdc3c7;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary-color);
+            background: #ecf0f1;
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Loading & Messages */
+        .export-loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .export-loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .export-message {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .export-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .export-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+            <div class="admin-logo">
+                <h1>⚙️ ADMIN</h1>
+                <p>Universal Pro</p>
+            </div>
+            <nav class="admin-nav">
+                <ul>
+                    <li><a href="/admin" class="nav-item" data-page="dashboard">📊 Dashboard</a></li>
+                    <li><a href="/admin/clients" class="nav-item" data-page="clients">👥 Clients</a></li>
+                    <li><a href="/admin/profiles" class="nav-item" data-page="profiles">👤 Profils Client</a></li>
+                    <li><a href="/admin/modes" class="nav-item" data-page="modes">🔧 Modes Universal</a></li>
+                    <li><a href="/admin/licenses" class="nav-item" data-page="licenses">🔑 Licences</a></li>
+                    <li><a href="/admin/migrations" class="nav-item" data-page="migrations">🔄 Migrations</a></li>
+                    <li><a href="/admin/projects" class="nav-item" data-page="projects">📁 Projets</a></li>
+                    <li><a href="/admin/history" class="nav-item" data-page="history">📜 Historique</a></li>
+                    <li><a href="/admin/engine" class="nav-item" data-page="engine">⚡ Universal Engine</a></li>
+                    <li><a href="/admin/modules" class="nav-item" data-page="modules">📦 Modules</a></li>
+                    <li><a href="/admin/api-keys" class="nav-item" data-page="api-keys">🔐 API Keys Admin</a></li>
+                    <li><a href="/admin/notifications" class="nav-item" data-page="notifications">🔔 Notifications</a></li>
+                    <li><a href="/admin/automations" class="nav-item" data-page="automations">🤖 Automations</a></li>
+                    <li><a href="/admin/exports" class="nav-item active" data-page="exports">📥 Exports</a></li>
+                    <li><a href="/admin/update" class="nav-item" data-page="update">⬆️ Mises à jour</a></li>
+                </ul>
+            </nav>
+            <div class="admin-sidebar-footer">
+                <a href="/client" class="btn-back-client">👤 Espace Client</a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="admin-main">
+            <!-- HEADER -->
+            <header class="exports-header">
+                <div>
+                    <h1 class="exports-title" data-i18n="exports.title">📥 Système d'Export</h1>
+                    <p class="exports-subtitle" data-i18n="exports.subtitle">Exportation sécurisée des données Universal Pro</p>
+                </div>
+            </header>
+
+            <!-- STATS -->
+            <div class="stats-grid">
+                <div class="stat-card stat-card-success">
+                    <div class="stat-value" id="totalExportTypes">7</div>
+                    <div class="stat-label" data-i18n="exports.stats.types">Types d'export disponibles</div>
+                </div>
+                <div class="stat-card stat-card-info">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label" data-i18n="exports.stats.formats">Formats supportés</div>
+                </div>
+                <div class="stat-card stat-card-warning">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label" data-i18n="exports.stats.security">Sécurité garantie</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="lastExportDate">-</div>
+                    <div class="stat-label" data-i18n="exports.stats.last_export">Dernier export</div>
+                </div>
+            </div>
+
+            <!-- FILTERS -->
+            <div class="filters-section">
+                <h3 class="filters-title" data-i18n="exports.filters.title">🔍 Filtres de période</h3>
+                <div class="filters-grid">
+                    <button class="filter-btn" data-filter="all" data-i18n="exports.filters.all">Tout</button>
+                    <button class="filter-btn active" data-filter="7d" data-i18n="exports.filters.7d">7 derniers jours</button>
+                    <button class="filter-btn" data-filter="30d" data-i18n="exports.filters.30d">30 derniers jours</button>
+                    <button class="filter-btn" data-filter="90d" data-i18n="exports.filters.90d">90 derniers jours</button>
+                    <button class="filter-btn" data-filter="today" data-i18n="exports.filters.today">Aujourd'hui</button>
+                </div>
+            </div>
+
+            <!-- MESSAGES -->
+            <div id="exportMessage" class="export-message"></div>
+
+            <!-- LOADING -->
+            <div id="exportLoading" class="export-loading">
+                <div class="spinner"></div>
+                <p data-i18n="exports.loading">Génération de l'export en cours...</p>
+            </div>
+
+            <!-- EXPORT TYPES -->
+            <div class="export-types-grid">
+                <!-- Licences -->
+                <div class="export-type-card">
+                    <div class="export-type-header">
+                        <div class="export-type-icon">🔑</div>
+                        <div class="export-type-info">
+                            <h3 data-i18n="exports.types.licenses">Licences</h3>
+                            <p data-i18n="exports.types.licenses_desc">Informations sur les licences actives (clés masquées pour sécurité)</p>
+                        </div>
+                    </div>
+                    <div class="export-actions">
+                        <button class="export-btn export-btn-csv" onclick="exportData('licenses', 'csv')">
+                            📊 CSV
+                        </button>
+                        <button class="export-btn export-btn-pdf" onclick="exportData('licenses', 'pdf')">
+                            📄 PDF
+                        </button>
+                        <button class="export-btn export-btn-json" onclick="exportData('licenses', 'json')">
+                            📋 JSON
+                        </button>
+                        <button class="export-btn export-btn-zip" onclick="exportData('licenses', 'zip')">
+                            📦 ZIP
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Clients -->
+                <div class="export-type-card">
+                    <div class="export-type-header">
+                        <div class="export-type-icon">👥</div>
+                        <div class="export-type-info">
+                            <h3 data-i18n="exports.types.clients">Profils Clients</h3>
+                            <p data-i18n="exports.types.clients_desc">Données clients (nom, type, mode actuel, statut)</p>
+                        </div>
+                    </div>
+                    <div class="export-actions">
+                        <button class="export-btn export-btn-csv" onclick="exportData('clients', 'csv')">
+                            📊 CSV
+                        </button>
+                        <button class="export-btn export-btn-pdf" onclick="exportData('clients', 'pdf')">
+                            📄 PDF
+                        </button>
+                        <button class="export-btn export-btn-json" onclick="exportData('clients', 'json')">
+                            📋 JSON
+                        </button>
+                        <button class="export-btn export-btn-zip" onclick="exportData('clients', 'zip')">
+                            📦 ZIP
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Projets -->
+                <div class="export-type-card">
+                    <div class="export-type-header">
+                        <div class="export-type-icon">📁</div>
+                        <div class="export-type-info">
+                            <h3 data-i18n="exports.types.projects">Projets</h3>
+                            <p data-i18n="exports.types.projects_desc">Liste des projets avec statuts et nombre d'exports</p>
+                        </div>
+                    </div>
+                    <div class="export-actions">
+                        <button class="export-btn export-btn-csv" onclick="exportData('projects', 'csv')">
+                            📊 CSV
+                        </button>
+                        <button class="export-btn export-btn-pdf" onclick="exportData('projects', 'pdf')">
+                            📄 PDF
+                        </button>
+                        <button class="export-btn export-btn-json" onclick="exportData('projects', 'json')">
+                            📋 JSON
+                        </button>
+                        <button class="export-btn export-btn-zip" onclick="exportData('projects', 'zip')">
+                            📦 ZIP
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Historique -->
+                <div class="export-type-card">
+                    <div class="export-type-header">
+                        <div class="export-type-icon">📜</div>
+                        <div class="export-type-info">
+                            <h3 data-i18n="exports.types.history">Historique</h3>
+                            <p data-i18n="exports.types.history_desc">Journal complet des actions et exports effectués</p>
+                        </div>
+                    </div>
+                    <div class="export-actions">
+                        <button class="export-btn export-btn-csv" onclick="exportData('history', 'csv')">
+                            📊 CSV
+                        </button>
+                        <button class="export-btn export-btn-pdf" onclick="exportData('history', 'pdf')">
+                            📄 PDF
+                        </button>
+                        <button class="export-btn export-btn-json" onclick="exportData('history', 'json')">
+                            📋 JSON
+                        </button>
+                        <button class="export-btn export-btn-zip" onclick="exportData('history', 'zip')">
+                            📦 ZIP
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Migrations -->
+                <div class="export-type-card">
+                    <div class="export-type-header">
+                        <div class="export-type-icon">🔄</div>
+                        <div class="export-type-info">
+                            <h3 data-i18n="exports.types.migrations">Migrations</h3>
+                            <p data-i18n="exports.types.migrations_desc">Historique des migrations entre modes (Standard → Supérieur → Prestige)</p>
+                        </div>
+                    </div>
+                    <div class="export-actions">
+                        <button class="export-btn export-btn-csv" onclick="exportData('migrations', 'csv')">
+                            📊 CSV
+                        </button>
+                        <button class="export-btn export-btn-pdf" onclick="exportData('migrations', 'pdf')">
+                            📄 PDF
+                        </button>
+                        <button class="export-btn export-btn-json" onclick="exportData('migrations', 'json')">
+                            📋 JSON
+                        </button>
+                        <button class="export-btn export-btn-zip" onclick="exportData('migrations', 'zip')">
+                            📦 ZIP
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statut Clés API -->
+                <div class="export-type-card">
+                    <div class="export-type-header">
+                        <div class="export-type-icon">🔐</div>
+                        <div class="export-type-info">
+                            <h3 data-i18n="exports.types.api_keys_status">Statut Clés API</h3>
+                            <p data-i18n="exports.types.api_keys_status_desc">État des providers (configuré/non configuré) - <strong>JAMAIS les clés elles-mêmes</strong></p>
+                        </div>
+                    </div>
+                    <div class="export-actions">
+                        <button class="export-btn export-btn-csv" onclick="exportData('api_keys_status', 'csv')">
+                            📊 CSV
+                        </button>
+                        <button class="export-btn export-btn-pdf" onclick="exportData('api_keys_status', 'pdf')">
+                            📄 PDF
+                        </button>
+                        <button class="export-btn export-btn-json" onclick="exportData('api_keys_status', 'json')">
+                            📋 JSON
+                        </button>
+                        <button class="export-btn export-btn-zip" onclick="exportData('api_keys_status', 'zip')">
+                            📦 ZIP
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statut Modules -->
+                <div class="export-type-card">
+                    <div class="export-type-header">
+                        <div class="export-type-icon">📦</div>
+                        <div class="export-type-info">
+                            <h3 data-i18n="exports.types.modules_status">Statut Modules</h3>
+                            <p data-i18n="exports.types.modules_status_desc">État d'activation des modules Prestige (Anthropic, Google AI, Azure OpenAI)</p>
+                        </div>
+                    </div>
+                    <div class="export-actions">
+                        <button class="export-btn export-btn-csv" onclick="exportData('modules_status', 'csv')">
+                            📊 CSV
+                        </button>
+                        <button class="export-btn export-btn-pdf" onclick="exportData('modules_status', 'pdf')">
+                            📄 PDF
+                        </button>
+                        <button class="export-btn export-btn-json" onclick="exportData('modules_status', 'json')">
+                            📋 JSON
+                        </button>
+                        <button class="export-btn export-btn-zip" onclick="exportData('modules_status', 'zip')">
+                            📦 ZIP
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Notice -->
+            <div style="background: #e8f5e9; padding: 1.5rem; border-radius: 8px; margin-top: 2rem; border-left: 4px solid #27ae60;">
+                <h3 style="margin-top: 0; color: #27ae60;" data-i18n="exports.security.title">🔒 Garanties de sécurité</h3>
+                <ul style="margin-bottom: 0;">
+                    <li data-i18n="exports.security.no_api_keys">✅ Aucune clé API n'est exportée en clair</li>
+                    <li data-i18n="exports.security.license_masked">✅ Les clés de licence sont masquées (garde uniquement début et fin)</li>
+                    <li data-i18n="exports.security.no_machine_id">✅ Aucun machine ID n'est exposé</li>
+                    <li data-i18n="exports.security.no_crypto">✅ Aucune donnée cryptographique (seed, salt) n'est incluse</li>
+                    <li data-i18n="exports.security.read_only">✅ Lecture seule : aucune modification des fichiers sources</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentFilter = '7d';
+
+        // Gestion des filtres
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+            });
+        });
+
+        // Fonction export
+        async function exportData(type, format) {
+            const loading = document.getElementById('exportLoading');
+            const message = document.getElementById('exportMessage');
+            
+            // Reset messages
+            message.className = 'export-message';
+            message.textContent = '';
+            
+            // Affichage loading
+            loading.classList.add('active');
+            
+            try {
+                // Construction URL avec filtres
+                let url = `/api/admin/export/${type}/${format}`;
+                if (currentFilter !== 'all') {
+                    url += `?filter=${currentFilter}`;
+                }
+                
+                // Appel API
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`Erreur serveur: ${response.status}`);
+                }
+                
+                // Téléchargement du fichier
+                const blob = await response.blob();
+                const contentDisposition = response.headers.get('content-disposition');
+                let filename = `export_${type}_${Date.now()}.${format}`;
+                
+                if (contentDisposition) {
+                    const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(contentDisposition);
+                    if (matches && matches[1]) {
+                        filename = matches[1].replace(/['"]/g, '');
+                    }
+                }
+                
+                // Création lien téléchargement
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(downloadUrl);
+                a.remove();
+                
+                // Message succès
+                message.className = 'export-message success';
+                message.textContent = `✅ Export réussi: ${filename}`;
+                
+                // Mise à jour date dernier export
+                document.getElementById('lastExportDate').textContent = 'À l\'instant';
+                
+            } catch (error) {
+                console.error('Erreur export:', error);
+                message.className = 'export-message error';
+                message.textContent = `❌ Erreur lors de l'export: ${error.message}`;
+            } finally {
+                loading.classList.remove('active');
+            }
+        }
+
+        // Charger date dernier export au chargement
+        window.addEventListener('load', () => {
+            const lastExport = localStorage.getItem('lastExportTimestamp');
+            if (lastExport) {
+                const date = new Date(lastExport);
+                const now = new Date();
+                const diffMinutes = Math.floor((now - date) / 60000);
+                
+                if (diffMinutes < 60) {
+                    document.getElementById('lastExportDate').textContent = `Il y a ${diffMinutes} min`;
+                } else if (diffMinutes < 1440) {
+                    document.getElementById('lastExportDate').textContent = `Il y a ${Math.floor(diffMinutes / 60)} h`;
+                } else {
+                    document.getElementById('lastExportDate').textContent = date.toLocaleDateString('fr-FR');
+                }
+            }
+        });
+
+        // Sauvegarder timestamp après export réussi
+        window.addEventListener('beforeunload', () => {
+            localStorage.setItem('lastExportTimestamp', new Date().toISOString());
+        });
+    </script>
+</body>
+</html>

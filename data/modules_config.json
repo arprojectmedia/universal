@@ -1,0 +1,60 @@
+{
+  "modules": [
+    {
+      "id": "candlelight",
+      "name": "Candlelight Glow AI",
+      "description": "Effet de lumière douce type chandelle pour ambiance cinématique",
+      "enabled": true,
+      "category": "effects"
+    },
+    {
+      "id": "dronelike",
+      "name": "DroneLike Vision",
+      "description": "Simulation de vue aérienne type drone professionnel",
+      "enabled": false,
+      "category": "vision"
+    },
+    {
+      "id": "hdr_weather",
+      "name": "HDR Weather",
+      "description": "Effets météo HDR avancés (pluie, neige, brouillard)",
+      "enabled": true,
+      "category": "weather"
+    },
+    {
+      "id": "golden_hour",
+      "name": "Golden Hour AI",
+      "description": "Simulation intelligente de l'heure dorée",
+      "enabled": true,
+      "category": "lighting"
+    },
+    {
+      "id": "depth_of_field",
+      "name": "Depth of Field Pro",
+      "description": "Profondeur de champ cinématique avancée",
+      "enabled": false,
+      "category": "effects"
+    },
+    {
+      "id": "motion_blur",
+      "name": "Motion Blur Cinematic",
+      "description": "Flou de mouvement cinématographique naturel",
+      "enabled": true,
+      "category": "effects"
+    },
+    {
+      "id": "film_grain",
+      "name": "Film Grain",
+      "description": "Grain de film authentique pour look cinéma",
+      "enabled": false,
+      "category": "effects"
+    },
+    {
+      "id": "lut_cinema",
+      "name": "LUT Cinema Pro",
+      "description": "Tables de couleurs cinématographiques professionnelles",
+      "enabled": true,
+      "category": "color"
+    }
+  ]
+}

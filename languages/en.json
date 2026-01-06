@@ -1,0 +1,523 @@
+{
+  "_meta": {
+    "language": "English",
+    "code": "en",
+    "version": "1.0.0"
+  },
+  
+  "app": {
+    "title": "Universal – The Machine Powered by Humans",
+    "subtitle": "Prestige Mode & Superior Mode",
+    "welcome": "Welcome to Universal",
+    "startup": "Starting Universal...",
+    "shutdown": "Shutting down Universal...",
+    "version": "Version"
+  },
+  
+  "menu": {
+    "main_title": "=== MAIN MENU ===",
+    "choose_mode": "Choose a mode:",
+    "mode_superieur": "Superior Mode (AI Stories)",
+    "mode_prestige": "Prestige Mode (4K/8K Drone)",
+    "quit": "Quit",
+    "invalid_choice": "Invalid choice. Please try again.",
+    "press_enter": "Press Enter to continue...",
+    "back_to_menu": "Back to main menu"
+  },
+  
+  "prompts": {
+    "enter_address": "Enter an address:",
+    "enter_client_id": "Enter client ID:",
+    "enter_business_type": "Business type:",
+    "enter_filename": "File name:",
+    "confirm_action": "Confirm action? (y/n):",
+    "choose_option": "Choose an option:",
+    "enter_value": "Enter a value:"
+  },
+  
+  "mode_superieur": {
+    "title": "=== SUPERIOR MODE ===",
+    "description": "AI Story Generation",
+    "generating_story": "Generating story...",
+    "story_ready": "Story generated successfully",
+    "applying_music": "Applying intelligent music...",
+    "music_applied": "Music applied successfully",
+    "generating_caption": "Generating AI text...",
+    "caption_ready": "Text generated successfully",
+    "export_complete": "Export complete"
+  },
+  
+  "mode_prestige": {
+    "title": "=== PRESTIGE MODE ===",
+    "description": "Virtual Drone Flight Plan 4K/8K",
+    "generating_mission": "Preparing Prestige flight plan...",
+    "mission_ready": "Flight plan generated successfully",
+    "rendering_3d": "3D rendering in progress...",
+    "rendering_complete": "3D rendering complete",
+    "applying_effects": "Applying cinematic effects...",
+    "effects_applied": "Effects applied successfully",
+    "exporting_4k": "Exporting 4K...",
+    "exporting_8k": "Exporting 8K...",
+    "export_complete": "Export complete"
+  },
+  
+  "text_ai": {
+    "generating": "AI generation in progress...",
+    "generating_hooks": "Generating hooks...",
+    "generating_hashtags": "Generating hashtags...",
+    "generating_slogan": "Generating slogan...",
+    "composing_caption": "Composing final text...",
+    "complete": "AI text generated successfully",
+    "saved": "Text saved to {path}"
+  },
+  
+  "music_ai": {
+    "analyzing": "Analyzing content...",
+    "suggesting": "Suggesting intelligent music...",
+    "applying": "Applying music...",
+    "complete": "Music applied successfully",
+    "track_selected": "Track selected: {track}"
+  },
+  
+  "client_profiles": {
+    "loading": "Loading client profile...",
+    "loaded": "Profile loaded: {client_id}",
+    "not_found": "Profile not found",
+    "creating": "Creating profile...",
+    "created": "Profile created successfully",
+    "saving": "Saving profile...",
+    "saved": "Profile saved"
+  },
+  
+  "validation": {
+    "checking": "Checking...",
+    "check_environment": "Checking environment",
+    "check_dependencies": "Checking dependencies",
+    "check_modules": "Checking modules",
+    "stable": "System stable",
+    "partial": "System partially stable",
+    "unstable": "System unstable",
+    "module_ok": "Module {module}: OK",
+    "module_missing": "Module {module}: MISSING",
+    "module_error": "Module {module}: ERROR"
+  },
+  
+  "export": {
+    "starting": "Starting export...",
+    "progress": "Progress: {percent}%",
+    "encoding": "Encoding video...",
+    "finalizing": "Finalizing...",
+    "complete": "Export completed successfully",
+    "saved_to": "Saved to: {path}",
+    "duration": "Duration: {duration}s"
+  },
+  
+  "errors": {
+    "general": "An error occurred",
+    "invalid_input": "Invalid input",
+    "file_not_found": "File not found: {path}",
+    "missing_dependency": "Missing dependency: {dep}",
+    "api_error": "API error: {message}",
+    "network_error": "Network error",
+    "timeout": "Timeout",
+    "permission_denied": "Permission denied",
+    "disk_full": "Insufficient disk space",
+    "invalid_address": "Invalid address",
+    "geocoding_failed": "Geocoding failed"
+  },
+  
+  "warnings": {
+    "optional_module": "Optional module not available: {module}",
+    "deprecated": "Deprecated function: {function}",
+    "low_quality": "Low image quality detected",
+    "performance": "Reduced performance"
+  },
+  
+  "success": {
+    "operation_complete": "Operation completed successfully",
+    "file_saved": "File saved",
+    "validation_passed": "Validation passed",
+    "installation_complete": "Installation complete"
+  },
+  
+  "installation": {
+    "title": "=== UNIVERSAL INSTALLER ===",
+    "checking_python": "Checking Python...",
+    "checking_pip": "Checking pip...",
+    "checking_deps": "Checking dependencies...",
+    "installing": "Installing...",
+    "complete": "Installation complete",
+    "restart_required": "Restart required"
+  },
+  
+  "business_types": {
+    "palace": "Palace",
+    "hotel": "Hotel",
+    "spa": "Spa",
+    "luxe": "Luxury",
+    "resto_gastro": "Gourmet Restaurant",
+    "fast_food": "Fast Food",
+    "salon_coiffure": "Hair Salon",
+    "coiffeur": "Hairdresser",
+    "salle_sport": "Fitness Center",
+    "gym": "Gym",
+    "tattoo": "Tattoo",
+    "streetwear": "Streetwear",
+    "garage_auto": "Auto Garage",
+    "boutique": "Boutique",
+    "commerce": "Store",
+    "autre": "Other"
+  },
+  
+  "fortress": {
+    "crypto_not_installed": "⚠️  cryptography not installed - encryption functions disabled",
+    "crypto_install_hint": "Install with: pip install cryptography",
+    "error_decrypt": "⚠️  Decryption error",
+    "error_loading_vault": "⚠️  Vault loading error",
+    "log_prefix": "FORTRESS",
+    "test_header": "SECURE AI FORTRESS TESTS",
+    "test_init": "Fortress Initialization",
+    "enabled": "Enabled",
+    "crypto_available": "Crypto available",
+    "client_token": "Client token",
+    "encryption_key": "Encryption key",
+    "test_token": "Unique client token",
+    "token_generated": "Token generated",
+    "test_encryption": "AES-256 Encryption",
+    "original": "Original",
+    "encrypted": "Encrypted",
+    "decrypted": "Decrypted",
+    "encryption_ok": "✓ Encryption/decryption OK",
+    "crypto_unavailable": "⚠️  Crypto unavailable",
+    "test_vault": "AI Vault",
+    "slogan": "Slogan",
+    "hooks": "Hooks",
+    "config": "Config",
+    "vault_keys": "Keys in vault",
+    "test_strict_mode": "Strict mode",
+    "strict_mode_before": "Strict mode before",
+    "strict_mode_after": "Strict mode after",
+    "strict_mode_disabled": "Strict mode disabled",
+    "test_sensitive_detection": "Sensitive data detection",
+    "cleaned": "Cleaned",
+    "test_secure_log": "Secure log",
+    "test_status": "Complete status",
+    "vault_entries": "Vault entries",
+    "version": "Version",
+    "all_tests_success": "[SUCCESS] ALL TESTS PASSED",
+    "fortress_operational": "Secure AI Fortress operational",
+    "ok_init": "[OK] Initialization",
+    "ok_token": "[OK] Unique client token",
+    "ok_encryption": "[OK] AES-256 Encryption",
+    "ok_vault": "[OK] AI Vault",
+    "ok_strict": "[OK] Strict mode",
+    "ok_detection": "[OK] Sensitive data detection",
+    "ok_logs": "[OK] Secure logs",
+    "ok_status": "[OK] System status",
+    "status_header": "📊 SECURE AI FORTRESS - STATUS",
+    "strict_mode": "Strict mode",
+    "cryptography": "Cryptography",
+    "show_token": "🔑 Client token",
+    "unknown_command": "Unknown command",
+    "available_commands": "Available commands",
+    "cmd_test": "Run tests",
+    "cmd_status": "Show status",
+    "cmd_token": "Show client token"
+  },
+  
+  "bridge": {
+    "sync_strict": "✓ Strict mode synchronized: Privacy → Fortress",
+    "error_sync_strict": "⚠️  strict_mode sync error",
+    "log_prefix": "BRIDGE",
+    "fortress_unavailable": "⚠️  Fortress unavailable - preferences not saved",
+    "prefs_saved": "✓ Client preferences saved (encrypted)",
+    "preset_saved": "✓ AI preset '{preset_name}' saved (encrypted)",
+    "test_header": "FORTRESS-PRIVACY BRIDGE TESTS",
+    "test_integration_status": "Integration status",
+    "test_anonymization": "Anonymization + Encryption",
+    "anonymized_encrypted": "Anonymized + Encrypted",
+    "test_client_prefs": "Secure client preferences",
+    "saved": "Saved",
+    "reloaded": "Reloaded",
+    "test_ai_presets": "Secure AI presets",
+    "preset_saved_test": "Preset saved",
+    "preset_reloaded": "Preset reloaded",
+    "test_secure_log": "Secure log with encryption",
+    "all_tests_success": "[SUCCESS] ALL INTEGRATION TESTS PASSED",
+    "bridge_operational": "Fortress-Privacy Bridge operational",
+    "ok_integration": "[OK] Fortress ↔ Privacy Manager integration",
+    "ok_anonymization": "[OK] Anonymization + Encryption",
+    "ok_client_prefs": "[OK] Secure client preferences",
+    "ok_ai_presets": "[OK] Secure AI presets",
+    "ok_logs": "[OK] Secure logs"
+  },
+  
+  "privacy": {
+    "logger_error_write": "[SafeLogger] ERROR writing log",
+    "logger_error_audit": "[SafeLogger] ERROR writing audit",
+    "logger_error_read": "[SafeLogger] ERROR reading logs",
+    "openai_purged": "[OpenAILogManager] Purged {count} OpenAI logs",
+    "test_header": "PRIVACY_MANAGER.PY TESTS",
+    "test_anonymization": "client_id Anonymization",
+    "original": "Original",
+    "anonymized": "Anonymized",
+    "test_sanitize": "Sanitize_dict",
+    "email_masked": "email masked",
+    "phone_masked": "phone masked",
+    "business_type_intact": "business_type intact",
+    "nested_name_masked": "nested.name masked",
+    "test_anonymize_dict": "Dictionary anonymization (anonymize_dict)",
+    "client_id_anonymized": "client_id anonymized",
+    "test_clean_text": "Text cleaning",
+    "cleaned": "Cleaned",
+    "test_safe_logger_strict": "SafeLogger STRICT mode",
+    "logs_written_anonymized": "Logs written with anonymization",
+    "test_safe_log": "safe_log",
+    "safe_log_functional": "safe_log functional (sensitive data masked)",
+    "test_audit_trail": "Audit trail",
+    "audit_recorded": "Audit trail recorded",
+    "test_recent_logs": "Recent logs retrieval",
+    "recent_logs_retrieved": "{count} recent logs retrieved",
+    "test_openai_log_strict": "OpenAI Log Manager (strict mode)",
+    "prompt_recorded": "Prompt recorded",
+    "openai_prompts_disabled": "OpenAI prompts disabled (strict mode) ✓",
+    "test_safe_logger_default": "SafeLogger DEFAULT mode",
+    "logs_written_no_anonymization": "Logs written without anonymization (liberal mode)",
+    "test_logs_deleted": "Test logs folder deleted",
+    "all_tests_success": "[SUCCESS] ALL TESTS PASSED (9/9)",
+    "features_tested": "Features tested",
+    "ok_client_id_anonymization": "[OK] client_id anonymization (SHA256)",
+    "ok_sanitize_dict": "[OK] sanitize_dict (dictionary cleaning)",
+    "ok_anonymize_dict": "[OK] Dictionary anonymization (anonymize_dict)",
+    "ok_clean_text": "[OK] Text cleaning (emails, phones, IP, API keys)",
+    "ok_safe_logger": "[OK] SafeLogger with automatic filtering",
+    "ok_safe_log": "[OK] safe_log with sensitive data masking",
+    "ok_audit_trail": "[OK] Access audit trail",
+    "ok_recent_logs": "[OK] Recent logs retrieval",
+    "ok_openai_log_manager": "[OK] OpenAI Log Manager",
+    "ok_strict_vs_liberal": "[OK] Strict vs liberal mode"
+  },
+  
+  "exports": {
+    "tag_info": "INFO",
+    "tag_export": "EXPORT",
+    "tag_image": "IMAGE",
+    "tag_pipeline": "PIPELINE",
+    "tag_rejet": "REJECTED",
+    "tag_clean": "CLEAN",
+    "tag_warn": "WARN",
+    "tag_error": "ERROR",
+    "tag_ok": "OK",
+    "tag_4k": "4K",
+    "tag_8k": "8K",
+    "tag_nettoyage": "FINAL CLEANUP",
+    
+    "ffmpeg_available": "✓ 4K Premium Video Export available (ffmpeg detected)",
+    "ffmpeg_not_found": "⚠ ffmpeg not found - 4K export disabled",
+    
+    "async_export_started": "Async export started: {output_path} (quality: {quality})",
+    "image_exported": "Exported: {output_path} (quality: {quality})",
+    "save_error": "Error saving: {e}",
+    
+    "pipeline_processing": "Processing: {filename}",
+    "pipeline_ok": "OK - Image exported without distortion",
+    "pipeline_error": "{e}",
+    
+    "export_for_network": "Export for {reseau} ({format_nom}) client {client}",
+    "no_files_found": "No files found in {dossier_source}",
+    
+    "rejected_quality": "{fichier} → rejected/ (insufficient quality)",
+    "rejected_error": "{fichier} → rejected/ (processing error)",
+    "processing_error": "Unable to process {fichier}: {e}",
+    
+    "photo_exported": "{nom_fichier} → photos/",
+    "video_exported": "{fichier} → videos/",
+    "copy_error": "Unable to copy {fichier}: {e}",
+    
+    "files_rejected": "{count} file(s) rejected due to insufficient quality",
+    
+    "preview_folder_not_found": "Folder not found for preview: {search_root}",
+    "no_images_for_collage": "No images found to generate collage.",
+    "preview_image_error": "Unable to open {img_path}: {e}",
+    "collage_generated": "Collage generated: {out_path}",
+    "collage_save_error": "Unable to save collage: {e}",
+    
+    "cleanup_header": "Removing unnecessary files and folders...",
+    "folder_deleted": "✓ Deleted folder: {basename} ({nb_fichiers} files)",
+    "folder_delete_error": "✗ Unable to delete {dossier}: {e}",
+    "preview_deleted": "✓ Deleted preview: {path} ({nb_fichiers} files)",
+    "preview_delete_error": "✗ Unable to delete {path}: {e}",
+    "cache_deleted": "✓ Deleted Python cache: {path}",
+    "cache_delete_error": "✗ Unable to delete {path}: {e}",
+    "temp_file_deleted": "✓ Deleted temporary file: {f}",
+    "temp_file_delete_error": "✗ Unable to delete {fichier_path}: {e}",
+    "cache_file_deleted": "✓ Deleted cache file: {f}",
+    "backup_deleted": "✓ Deleted backup: {f}",
+    "empty_folder_deleted": "✓ Deleted empty folder: {path}",
+    
+    "cleanup_complete": "✓ Complete!",
+    "cleanup_stats_folders": "- {dossiers_supprimes} folders deleted",
+    "cleanup_stats_files": "- {fichiers_supprimes} files deleted",
+    "folders_preserved": "Preserved folders:",
+    "exports_folder_preserved": "✓ {base_client}/exports/ (final content)",
+    "archive_folder_preserved": "✓ {base_client}/archive/ (backup)",
+    
+    "folder_photos": "photos",
+    "folder_videos": "videos",
+    "folder_preview": "preview",
+    "folder_rejets": "rejected",
+    "folder_exports": "exports",
+    
+    "8k_opencv_required": "✗ OpenCV required for 8K AI export",
+    "8k_pil_required": "✗ PIL/Pillow required for 8K AI export",
+    "8k_upscaling_started": "Starting 8K upscaling...",
+    "8k_upscaling_complete": "✓ 8K upscaling complete: {output_path}",
+    "8k_method_selected": "Upscaling method: {method}",
+    "8k_fallback_lanczos": "Lanczos fallback (AI models not available)",
+    "8k_encoding_started": "H.265/HEVC 8K encoding...",
+    "8k_encoding_complete": "✓ 8K encoding complete",
+    "8k_export_error": "8K export error: {e}"
+  },
+  
+  "license": {
+    "tag_info": "INFO",
+    "tag_ok": "OK",
+    "tag_error": "ERROR",
+    "tag_warning": "WARNING",
+    "tag_license": "LICENSE",
+    
+    "system_initialized": "License system initialized",
+    "valid": "✓ License valid",
+    "invalid": "✗ License invalid",
+    "expired": "✗ License expired",
+    "revoked": "✗ License revoked",
+    
+    "duplicate_detected": "✗ Duplication detected: key already used on another machine",
+    "machine_limit_exceeded": "✗ Machine limit exceeded: {current}/{limit} machines",
+    "activation_success": "✓ Activation successful on this machine",
+    "hardware_bound": "License bound to hardware: {fingerprint}",
+    
+    "client_type": "Client type: {type}",
+    "client_type_independent": "Independent (1 machine)",
+    "client_type_agency": "Agency (5 machines)",
+    
+    "machines_registered": "Machines registered: {count}/{limit}",
+    "revocation_check_failed": "Revocation check failed: {error}",
+    
+    "fortress_integration_ok": "AI Fortress integration OK",
+    "fortress_not_available": "AI Fortress not available (fallback mode)",
+    
+    "no_license_key": "No license key found",
+    "activation_required": "Activation required: please enter a license key",
+    "startup_blocked": "Startup blocked: invalid license",
+    
+    "enter_license_key": "Enter your license key:",
+    "choose_client_type": "Choose client type:",
+    "activation_in_progress": "Activation in progress...",
+    
+    "validation_success": "✓ Validation successful",
+    "validation_failed": "✗ Validation failed: {reason}",
+    
+    "remote_check_started": "Remote revocation check...",
+    "remote_check_success": "✓ No revocation detected",
+    "remote_check_failed": "⚠ Remote check failed (using local cache)"
+  },
+  
+  "social": {
+    "vault_tag": "SOCIAL VAULT",
+    "bridge_tag": "SOCIAL BRIDGE",
+    "manual_scheduler_tag": "MANUAL SCHEDULER",
+    
+    "vault_initialized": "✓ Social vault initialized",
+    "bridge_initialized": "✓ Social bridge initialized",
+    "manual_scheduler_initialized": "✓ Manual scheduler initialized",
+    
+    "simulation_mode_active": "SIMULATION mode active (no real API calls)",
+    
+    "account_added": "✓ Account added: {platform} - {username}",
+    "account_removed": "✓ Account removed: {platform} - {username}",
+    "account_not_found": "✗ Account not found: {platform} - {username}",
+    
+    "token_stored": "✓ Token stored securely",
+    "token_encrypted": "Token encrypted via AI Fortress",
+    "token_retrieved": "Token retrieved (decrypted in RAM only)",
+    "token_revoked": "✓ Token revoked: {platform} - {username}",
+    "token_expired": "✗ Token expired: {platform} - {username}",
+    "token_expires_soon": "⚠ Token expires soon: {platform} - {username} (in {hours}h)",
+    "token_valid": "✓ Token valid: {platform} - {username}",
+    "token_missing": "✗ Token missing: {platform} - {username}",
+    
+    "choose_mode": "Choose publication mode",
+    "mode_manual": "MANUAL",
+    "mode_auto": "AUTO",
+    "manual_mode_no_publish": "MANUAL mode: Content exported but NOT published on {platform}",
+    "auto_mode_publishing": "AUTO mode: Publishing to {platform}...",
+    
+    "publishing_to": "Publishing to {platform}...",
+    "publish_success": "✓ Publication successful on {platform}",
+    "publish_failed": "✗ Publication failed on {platform}: {error}",
+    "scheduled_success": "✓ Publication scheduled on {platform} for {datetime}",
+    
+    "multi_publish_summary": "Multi-platform publication: {success}/{total} successful",
+    
+    "queue_empty": "Queue empty - Nothing to publish",
+    "processing_queue": "Processing {count} publication(s)...",
+    
+    "rate_limit_reached": "✗ Rate limit reached for {platform}",
+    "retry_attempt": "Retry attempt {attempt}/{max_attempts}...",
+    
+    "manual_instructions_title": "MANUAL PUBLICATION INSTRUCTIONS",
+    "manual_instructions_step1": "STEP 1: Open application",
+    "manual_instructions_open_app": "Open the {platform} application or website",
+    "manual_instructions_step2": "STEP 2: Upload media",
+    "manual_instructions_upload_media": "Upload the media file from this folder",
+    "manual_instructions_step3": "STEP 3: Paste text",
+    "manual_instructions_paste_caption": "Copy and paste the text below:",
+    "manual_instructions_step4": "STEP 4: Verify date",
+    "manual_instructions_verify_datetime": "Verify publication date/time: {datetime}",
+    "manual_instructions_step5": "STEP 5: Publish",
+    "manual_instructions_publish": "Publish manually at scheduled time",
+    "manual_instructions_important": "IMPORTANT",
+    "manual_instructions_warning": "This publication must be done MANUALLY by the user. No automatic API call will be made by Universal.",
+    
+    "manual_export_created": "✓ Manual export created: {platform} → {path}",
+    "manual_schedule_success": "✓ Manual publication scheduled for {count} platform(s) at {datetime}",
+    "manual_schedule_summary": "{total} publication(s) scheduled on {platforms}"
+  },
+
+  "cinema_rig": {
+    "tag": "CINEMA RIG",
+    "title": "Professional Cinema Rig",
+    "preset_selection": "Quality preset selection",
+    "preset_eco_name": "ECO",
+    "preset_eco_description": "Fast preview - Minimal quality for tests (FHD, 30 FPS)",
+    "preset_standard_name": "STANDARD",
+    "preset_standard_description": "Standard production - Current PRESTIGE Mode behavior (4K, 24 FPS)",
+    "preset_cinema_name": "CINEMA",
+    "preset_cinema_description": "Professional shooting - Complete cinema effects (4K, full effects)",
+    "preset_ultra_name": "ULTRA",
+    "preset_ultra_description": "Maximum quality - Cinema / Festival (8K, all effects enabled)",
+    "effects_activated": "ACTIVATED EFFECTS",
+    "warning_eco": "ECO Mode: Reduced quality for fast preview",
+    "warning_cinema": "CINEMA Mode: Processing ~4× slower, 16 GB RAM recommended",
+    "warning_ultra": "⚠️ ULTRA Mode: Processing ~10× slower, 32 GB RAM + GPU required!",
+    "warning_ram_insufficient": "⚠️ Insufficient RAM: {available} GB available, {required} GB required",
+    "warning_gpu_missing": "⚠️ GPU not detected (required for this preset)",
+    "confirm_preset": "Activate preset {preset}? (y/n)",
+    "preset_activated": "✓ Preset {preset} activated successfully",
+    "preset_cancelled": "Activation cancelled",
+    "choose_preset": "Choose a preset (1-4) [default: 2=STANDARD]",
+    "ram_required": "Required RAM: {ram} GB",
+    "gpu_required": "GPU required: {gpu}",
+    "time_estimate": "Estimated time: ×{multiplier}",
+    "applying_effects": "Applying cinema effects...",
+    "effect_gyro": "Gyroscopic stabilization",
+    "effect_cinema_rig": "Cinema Rig micro-shakes",
+    "effect_golden_hour": "Golden Hour",
+    "effect_lut": "Cinematic LUT",
+    "effect_motion_blur": "Motion Blur",
+    "effect_dof": "Depth of Field",
+    "effect_hdr_weather": "HDR Weather",
+    "effect_film_grain": "Film Grain"
+  }
+}

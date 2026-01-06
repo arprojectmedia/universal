@@ -1,0 +1,3614 @@
+import json
+import os
+import os
+import shutil
+import datetime
+import re
+import unicodedata
+import logging
+import warnings
+warnings.filterwarnings("ignore", category=SyntaxWarning)
+
+# Helper to mask API keys when logging (show only last 6 characters)
+def _mask_key(k):
+    try:
+        if not k:
+            return None
+        ks = str(k)
+        if len(ks) <= 8:
+            return '********'
+        return '********' + ks[-6:]
+    except Exception:
+        return '********'
+
+_env_key = os.getenv('OPENAI_API_KEY')
+print(f"[TEST] Variable OPENAI_API_KEY = {_mask_key(_env_key)}")
+
+# === Chargement automatique du fichier de configuration IA ===
+CONFIG_IA_PATH = os.path.join("IA", "config_IA.json")
+print(f"[DEBUG] Chemin du fichier de config IA : {os.path.abspath(CONFIG_IA_PATH)}")
+
+# === Chargement de la configuration IA (structure modulaire) ===
+IA_CONFIG = {}
+try:
+    if os.path.exists(CONFIG_IA_PATH):
+        with open(CONFIG_IA_PATH, 'r', encoding='utf-8') as f:
+            IA_CONFIG = json.load(f)
+            print(f"[DEBUG] Config IA chargee depuis {CONFIG_IA_PATH}")
+    else:
+        print(f"[WARN] Fichier de config IA introuvable : {CONFIG_IA_PATH}")
+except Exception as e:
+    print(f"[WARN] Impossible de lire config IA : {e}")
+
+# Flags pour modules
+IA_MODULES = IA_CONFIG.get('IA_modules', {}) if isinstance(IA_CONFIG, dict) else {}
+DEFAULT_API = IA_MODULES.get('default_API', {})
+VISUAL_AI = IA_MODULES.get('visual_AI', {})
+EDITORIAL_AI = IA_MODULES.get('editorial_AI', {})
+
+ENABLE_VISUAL_AI = bool(VISUAL_AI.get('active'))
+# Editorial AI is enabled if editorial_AI.active OR if a default API key is present in config or env
+DEFAULT_KEY = DEFAULT_API.get('key', '') if isinstance(DEFAULT_API, dict) else ''
+ENV_OPENAI_KEY = os.getenv('OPENAI_API_KEY')
+ENABLE_EDITORIAL_AI = bool(EDITORIAL_AI.get('active')) or bool(DEFAULT_KEY) or bool(ENV_OPENAI_KEY)
+
+# helper to get key for a module
+def get_module_key(module_name):
+    mod = IA_MODULES.get(module_name, {})
+    return mod.get('key', '')
+
+
+# --------------------------------------------------
+# Production-ready OpenAI API Key management (Universal)
+# - Automatically loads .env if available (no error if missing)
+# - Masks keys in any log output (only last 6 chars shown)
+# - Supports multi-key priority: client-specific > module-specific > env var > default config key
+# - Blocks execution immediately if no usable key is found
+# - Safe for .exe builds: no full key is ever printed or written to logs/files
+# --------------------------------------------------
+try:
+    # optional dotenv for local development; harmless if unavailable in production/.exe
+    from dotenv import load_dotenv as _load_dotenv
+    try:
+        _load_dotenv()
+    except Exception:
+        # ignore dotenv errors
+        pass
+except Exception:
+    # dotenv not installed - fine for environments where env vars are injected externally
+    pass
+
+def _mask_key_prod(k: str) -> str:
+    """Return a masked representation of an API key for safe logging.
+
+    Always returns None if k is falsy. Otherwise returns '********' + last 6 chars when length>8,
+    or '********' when too short.
+    """
+    if not k:
+        return None
+    ks = str(k)
+    if len(ks) <= 8:
+        return '********'
+    return '********' + ks[-6:]
+
+
+def get_active_key(module_name: str = None, client_id: str = None):
+    """Resolve the effective API key using priority rules.
+
+    Priority (highest -> lowest):
+      1. client-specific key (IA_CONFIG['API_KEYS'][client_id]) if client_id provided
+      2. module-specific key (IA_MODULES[module_name].key)
+      3. environment variable OPENAI_API_KEY
+      4. default key in IA_MODULES['default_API'].key
+
+    Returns a tuple (key_or_None, source_string), where source_string is masked for safety.
+    """
+    # 1) client-specific
+    try:
+        if client_id and isinstance(IA_CONFIG, dict):
+            api_keys = IA_CONFIG.get('API_KEYS', {}) or {}
+            if api_keys and client_id in api_keys and api_keys[client_id]:
+                k = api_keys[client_id]
+                return (k, f"client:{_mask_key_prod(k)}")
+    except Exception:
+        pass
+
+    # 2) module-specific
+    try:
+        if module_name:
+            m = IA_MODULES.get(module_name, {}) if isinstance(IA_MODULES, dict) else {}
+            mk = m.get('key') if isinstance(m, dict) else None
+            if mk:
+                return (mk, f"module:{_mask_key_prod(mk)}")
+    except Exception:
+        pass
+
+    # 3) environment variable
+    try:
+        ek = os.getenv('OPENAI_API_KEY')
+        if ek:
+            return (ek, f"env:{_mask_key_prod(ek)}")
+    except Exception:
+        pass
+
+    # 4) default config key
+    try:
+        dk = DEFAULT_API.get('key') if isinstance(DEFAULT_API, dict) else None
+        if dk:
+            return (dk, f"default:{_mask_key_prod(dk)}")
+    except Exception:
+        pass
+
+    return (None, None)
+
+
+# Enforce hard requirement: block execution if no key is found anywhere
+# This is deliberate for production deployments where IA modules must not run without a valid key
+_key_value, _key_source = get_active_key()
+if not _key_value:
+    # Print a concise error (no key material) and exit
+    print('[ERROR] Aucune cle OpenAI detectee (OPENAI_API_KEY absente). Execution annulee.')
+    import sys as _sys
+    _sys.exit(1)
+else:
+    # Safe masked log for diagnostics (no full key printed)
+    print(f"[INFO] OpenAI key source: {_key_source}")
+
+
+# Default placeholders to avoid undefined-name issues in some flows
+dossier_source = None
+client = None
+
+
+def list_ia_slots():
+    """Print IA slots and their activation status (locked/unlocked)."""
+    print('\n=== IA Slots ===')
+    for name, v in IA_MODULES.items():
+        if name == 'extra_slots':
+            for slot in v:
+                status = 'active' if slot.get('active') else 'locked'
+                print(f"Slot {slot.get('slot')}: {slot.get('name')} -> {status}")
+        else:
+            status = 'active' if v.get('active') else 'inactive'
+            print(f"Module {name}: {v.get('name')} -> {status}")
+    print('================')
+
+
+def score_image_sharpness_brightness(path):
+    """Return a simple score for an image based on variance of Laplacian (sharpness) and brightness."""
+    try:
+        from PIL import Image, ImageStat, ImageFilter
+        img = Image.open(path).convert('L')
+        # sharpness via Laplacian approx: variance of Laplacian using a filter
+        lap = img.filter(ImageFilter.FIND_EDGES)
+        stat = ImageStat.Stat(lap)
+        sharpness = sum(stat.var) if stat.var else 0
+        # brightness
+        stat2 = ImageStat.Stat(img)
+        brightness = stat2.mean[0]
+        # combined score
+        return sharpness * 0.7 + brightness * 0.3
+    except Exception:
+        return 0
+
+
+def evaluate_image_quality(image_path):
+    """
+    Analyse et corrige une image si necessaire.
+    Retourne (optimized_image_path_or_None, score_0_100).
+
+    Utilise la variable globale `seuil_ia` comme seuil de declenchement.
+    """
+    try:
+        from PIL import Image, ImageStat, ImageFilter, ImageEnhance
+        try:
+            import numpy as np
+            have_numpy = True
+        except Exception:
+            have_numpy = False
+
+        img = Image.open(image_path).convert('RGB')
+        w, h = img.size
+
+        # --- Mesures ---
+        gray = img.convert('L')
+        edges = gray.filter(ImageFilter.FIND_EDGES)
+        stat_e = ImageStat.Stat(edges)
+        sharpness = float(sum(stat_e.var)) if stat_e.var else 0.0
+
+        stat = ImageStat.Stat(gray)
+        brightness = float(stat.mean[0])  # 0-255
+        contrast = float(stat.stddev[0])  # stddev
+
+        # colorfulness metric (approx) with fallback when numpy missing
+        colorfulness = 0.0
+        if have_numpy:
+            arr = np.array(img).astype('float32')
+            (R, G, B) = arr[..., 0], arr[..., 1], arr[..., 2]
+            rg = np.abs(R - G)
+            yb = np.abs(0.5 * (R + G) - B)
+            colorfulness = float(np.sqrt(rg.std() ** 2 + yb.std() ** 2))
+        else:
+            # fallback: use channel variances from ImageStat
+            stat_rgb = ImageStat.Stat(img)
+            if stat_rgb.var:
+                colorfulness = float(sum(stat_rgb.var) / 3.0)
+
+        # normalize heuristics into 0..1 ranges (reasonable clamps)
+        sharp_norm = min(sharpness / 1000.0, 1.0)
+        bright_norm = min(max(brightness / 255.0, 0.0), 1.0)
+        contrast_norm = min(contrast / 64.0, 1.0)
+        color_norm = min(colorfulness / 64.0, 1.0)
+
+        # weighted combined score 0..100
+        combined = (0.4 * sharp_norm + 0.25 * contrast_norm + 0.2 * bright_norm + 0.15 * color_norm)
+        score = int(round(combined * 100))
+
+        optimized = None
+
+        threshold = globals().get('seuil_ia', 70)
+        try:
+            threshold = int(threshold)
+        except Exception:
+            threshold = 70
+
+        if score < threshold:
+            # Apply gentle corrective transforms
+            img_mod = img.copy()
+
+            # brightness correction -> aim to get brightness toward 0.5
+            target_b = 0.5
+            if bright_norm > 0:
+                b_factor = float(target_b / bright_norm)
+                b_factor = max(0.7, min(b_factor, 1.6))
+                img_mod = ImageEnhance.Brightness(img_mod).enhance(b_factor)
+
+            # contrast enhancement
+            c_factor = 1.0
+            if contrast_norm < 0.5:
+                c_factor = 1.0 + (0.6 - contrast_norm)
+            c_factor = max(0.9, min(c_factor, 2.0))
+            img_mod = ImageEnhance.Contrast(img_mod).enhance(c_factor)
+
+            # colour/saturation slight boost
+            col_factor = 1.1 if color_norm < 0.5 else 1.0
+            img_mod = ImageEnhance.Color(img_mod).enhance(col_factor)
+
+            # Heuristic recrop: threshold bright areas to find main subject bbox
+            try:
+                g = img_mod.convert('L')
+                m = ImageStat.Stat(g).mean[0]
+                mask = g.point(lambda p: 255 if abs(p - m) > (m * 0.15 + 4) else 0)
+                bbox = mask.getbbox()
+                if bbox:
+                    bx, by, bxx, byy = bbox
+                    bw = bxx - bx
+                    bh = byy - by
+                    if bw * bh < 0.95 * (w * h):
+                        pad_w = int(bw * 0.1)
+                        pad_h = int(bh * 0.1)
+                        nx0 = max(0, bx - pad_w)
+                        ny0 = max(0, by - pad_h)
+                        nx1 = min(w, bxx + pad_w)
+                        ny1 = min(h, byy + pad_h)
+                        img_mod = img_mod.crop((nx0, ny0, nx1, ny1))
+                        img_mod = img_mod.resize((w, h), Image.LANCZOS)
+            except Exception:
+                pass
+
+            # Save optimized image next to original
+            base, ext = os.path.splitext(image_path)
+            opt_path = f"{base}_optimized.jpg"
+            try:
+                img_mod.save(opt_path, quality=90)
+                optimized = opt_path
+            except Exception:
+                optimized = None
+
+            # Recompute metrics on optimized image for returned score (best effort)
+            try:
+                gray2 = img_mod.convert('L')
+                edges2 = gray2.filter(ImageFilter.FIND_EDGES)
+                stat_e2 = ImageStat.Stat(edges2)
+                sharpness2 = float(sum(stat_e2.var)) if stat_e2.var else 0.0
+                stat2 = ImageStat.Stat(gray2)
+                brightness2 = float(stat2.mean[0])
+                contrast2 = float(stat2.stddev[0])
+                if have_numpy:
+                    arr2 = np.array(img_mod).astype('float32')
+                    (R2, G2, B2) = arr2[..., 0], arr2[..., 1], arr2[..., 2]
+                    rg2 = np.abs(R2 - G2)
+                    yb2 = np.abs(0.5 * (R2 + G2) - B2)
+                    colorfulness2 = float(np.sqrt(rg2.std() ** 2 + yb2.std() ** 2))
+                else:
+                    stat_rgb2 = ImageStat.Stat(img_mod)
+                    colorfulness2 = float(sum(stat_rgb2.var) / 3.0) if stat_rgb2.var else 0.0
+
+                sharp_norm2 = min(sharpness2 / 1000.0, 1.0)
+                bright_norm2 = min(max(brightness2 / 255.0, 0.0), 1.0)
+                contrast_norm2 = min(contrast2 / 64.0, 1.0)
+                color_norm2 = min(colorfulness2 / 64.0, 1.0)
+                combined2 = (0.4 * sharp_norm2 + 0.25 * contrast_norm2 + 0.2 * bright_norm2 + 0.15 * color_norm2)
+                score = int(round(combined2 * 100))
+            except Exception:
+                score = min(100, score + 10)
+
+        return (optimized, score)
+    except Exception:
+        return (None, 0)
+
+
+def crop_to_format(image_path, reseau, type_post):
+    """
+    Recadre l'image selon le ratio defini dans FORMATS_RESEAUX pour (reseau, type_post).
+    Retourne le chemin du fichier recadre (ou None en cas d'erreur).
+    """
+    try:
+        from PIL import Image
+        # Support des cles telles qu'utilisees dans FORMATS_RESEAUX
+        formats = FORMATS_RESEAUX.get(reseau, {})
+        taille = formats.get(type_post)
+        if not taille:
+            # non defini : rien a faire
+            return None
+
+        target_w, target_h = taille
+        if target_w == 0 or target_h == 0:
+            return None
+
+        img = Image.open(image_path).convert('RGB')
+        w, h = img.size
+
+        # Calcul du ratio cible
+        target_ratio = target_w / target_h
+        src_ratio = w / h
+
+        if abs(src_ratio - target_ratio) < 0.01:
+            # deja proche du ratio
+            return None
+
+        # Decider du crop : on crop le plus grand cote
+        if src_ratio > target_ratio:
+            # source trop large -> crop largeur
+            new_w = int(h * target_ratio)
+            left = int((w - new_w) / 2)
+            box = (left, 0, left + new_w, h)
+        else:
+            # source trop haute -> crop hauteur
+            new_h = int(w / target_ratio)
+            top = int((h - new_h) / 2)
+            box = (0, top, w, top + new_h)
+
+        img_c = img.crop(box)
+        # redimensionner pour correspondre exactement a la taille cible si necessaire
+        try:
+            img_c = img_c.resize((target_w, target_h), Image.LANCZOS)
+        except Exception:
+            pass
+
+        # Save cropped into a temp folder next to the image
+        base_dir = os.path.dirname(image_path)
+        tmp_dir = os.path.join(base_dir, 'tmp_images')
+        os.makedirs(tmp_dir, exist_ok=True)
+        base_name = os.path.basename(image_path)
+        name_only, _ = os.path.splitext(base_name)
+        out = os.path.join(tmp_dir, f"{name_only}_cropped.jpg")
+        img_c.save(out, quality=90)
+        return out
+    except Exception:
+        return None
+
+
+def select_best_image_by_score(photos_dir, reseau=None, type_post=None):
+    """Return path to the best image in photos_dir using a simple heuristic score.
+
+    This function will optionally crop images to the requested format, evaluate and
+    optimize them into a tmp_images folder, write a JSON report and then clean up
+    temporary files while preserving the selected best image.
+    """
+    best = None
+    best_score = -1
+    if not os.path.isdir(photos_dir):
+        return None
+
+    report = []
+
+    for f in os.listdir(photos_dir):
+        if f.lower().endswith(('.jpg', '.jpeg', '.png')):
+            p = os.path.join(photos_dir, f)
+            # Optional: crop to target format before evaluating
+            p_cropped = p
+            try:
+                if reseau and type_post:
+                    p_cropped = crop_to_format(p, reseau, type_post) or p
+            except Exception:
+                p_cropped = p
+
+            # Evaluate and possibly optimize image before scoring
+            try:
+                opt_path, s = evaluate_image_quality(p_cropped)
+                p_to_score = opt_path or p_cropped
+            except Exception:
+                p_to_score = p_cropped
+                s = score_image_sharpness_brightness(p_cropped)
+
+            # record in report: original, cropped (if any), optimized (if any), score
+            try:
+                rec = {
+                    'original': p,
+                    'processed': p_to_score,
+                    'score': int(s)
+                }
+                if p_to_score and os.path.basename(p_to_score).endswith('_optimized.jpg'):
+                    rec['optimized'] = p_to_score
+                if p_cropped and os.path.basename(p_cropped).endswith('_cropped.jpg'):
+                    rec['cropped'] = p_cropped
+                report.append(rec)
+            except Exception:
+                pass
+
+            if s > best_score:
+                best_score = s
+                best = p_to_score
+
+    # write report into photos_dir/images_quality_report.json so it persists
+    try:
+        report_path = os.path.join(photos_dir, 'images_quality_report.json')
+        with open(report_path, 'w', encoding='utf-8') as rf:
+            json.dump(report, rf, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
+    # Cleanup temporary files after selection: remove tmp_images folder if exists
+    try:
+        tmp_dir = os.path.join(photos_dir, 'tmp_images')
+        if os.path.isdir(tmp_dir):
+            # Preserve the chosen best image: if it's in tmp, move it to photos_dir root
+            if best and os.path.commonpath([os.path.abspath(best), os.path.abspath(tmp_dir)]) == os.path.abspath(tmp_dir):
+                dest = os.path.join(photos_dir, os.path.basename(best))
+                try:
+                    shutil.move(best, dest)
+                    best = dest
+                except Exception:
+                    pass
+            # remove remaining tmp dir
+            shutil.rmtree(tmp_dir)
+    except Exception:
+        pass
+
+    return best
+
+
+from langdetect import detect
+# Optional imports that may be missing in some environments; provide safe fallbacks
+# Try to use googletrans if available, otherwise provide a lightweight fallback
+try:
+    from googletrans import Translator as GoogleTranslator
+    Translator = GoogleTranslator
+except Exception:
+    class Translator:
+        def translate(self, text, src='auto', dest='fr'):
+            class R:
+                def __init__(self, txt):
+                    self.text = txt
+            return R(text)
+
+try:
+    from moviepy import ImageClip, CompositeVideoClip
+except Exception:
+    ImageClip = None
+    CompositeVideoClip = None
+
+try:
+    from fpdf import FPDF
+except Exception:
+    FPDF = None
+
+# Small helper stubs for domain-specific functions referenced elsewhere
+def evaluer_image(img):
+    # wrapper for backward compatibility: compute a basic score from size/variance
+    try:
+        return score_image_sharpness_brightness(img.filename if hasattr(img, 'filename') else img)
+    except Exception:
+        return 0
+
+def optimiser_image(img, profils=None, ism=None):
+    # no-op / placeholder: return the same PIL image
+    return img
+
+def evaluer_video(clip):
+    # simple heuristic based on duration and frame size
+    try:
+        return int(min(100, max(0, 50 + (clip.duration - 5) * 2)))
+    except Exception:
+        return 50
+
+def extraire_meilleurs_segments(clip, profils, ism):
+    # placeholder: return first 5s segment
+    try:
+        return [(0, min(5, clip.duration))]
+    except Exception:
+        return []
+
+# Provide no-op executer_bloc_40..46 to avoid NameError when referenced
+def executer_bloc_40(client_nom, profil_json):
+    print(f"[STUB] executer_bloc_40 for {client_nom}")
+
+def executer_bloc_41(client_nom, profil_json):
+    print(f"[STUB] executer_bloc_41 for {client_nom}")
+
+def executer_bloc_42(client_nom, profil_json):
+    print(f"[STUB] executer_bloc_42 for {client_nom}")
+
+def executer_bloc_43(client_nom, profil_json):
+    print(f"[STUB] executer_bloc_43 for {client_nom}")
+
+def executer_bloc_44(client_nom, profil_json):
+    print(f"[STUB] executer_bloc_44 for {client_nom}")
+
+def executer_bloc_45(client_nom, profil_json):
+    print(f"[STUB] executer_bloc_45 for {client_nom}")
+
+def executer_bloc_46(client_nom, profil_json):
+    print(f"[STUB] executer_bloc_46 for {client_nom}")
+
+
+# Configuration des reseaux et leurs sous-dossiers
+CONFIG_RESEAUX = {
+    "instagram": ["post/photos", "post/videos", "story/photos", "story/videos"],
+    "facebook": ["post/photos", "post/videos", "carrousel/photos", "carrousel/videos"],
+    "tiktok": ["videos"],
+    "youtube": ["videos"],
+    "pinterest": ["images"],
+    "linkedin": ["post/photos", "post/videos"],
+    "twitter": ["post/photos", "post/videos"],
+    "snapchat": ["story/photos", "story/videos"],
+    "whatsapp": ["images", "videos", "documents"]
+}
+
+
+# --- Bloc 1 : Param tres client globaux ---
+
+# Raccourcis intelligents
+lang_aliases = {
+    "suisse": "fr-ch",
+    "suisse romand": "fr-ch",
+    "suisse allemand": "de-ch",
+    "belge": "fr-be",
+    "qu bec": "fr-ca",
+    "canada": "fr-ca",
+    "allemand": "de",
+    "italien": "it",
+    "espagnol": "es",
+    "anglais": "en",
+    "us": "en-US",
+    "russe": "ru",
+    "chinois": "zh"
+}
+
+# Langues disponibles
+langues_disponibles = [
+    "fr", "fr-ch", "fr-be", "fr-ca",
+    "en", "en-US", "es", "it",
+    "de", "de-ch", "pt", "nl-be",
+    "ru", "zh"
+]
+
+# Choix de la langue
+langue_client = input("Langue principale du client : ").strip().lower()
+if not langue_client:
+    langue_client = "fr"
+elif langue_client in lang_aliases:
+    langue_client = lang_aliases[langue_client]
+
+if langue_client not in langues_disponibles:
+    print(f"  Langue '{langue_client}' non reconnue   d faut = fr")
+    langue_client = "fr"
+
+print(f"  Langue s lectionn e : {langue_client}")
+
+# Ville du client (optionnelle)
+ville_client = input("Ville du client : ").strip()
+if not ville_client:
+    print("  Aucune ville renseign e   les textes sortiront sans personnalisation de ville.")
+
+# --- Choix du mode de prestation ---
+mode_choice = input("Choisissez le mode : [1] Sup rieur / [2] Prestige : ").strip()
+
+if mode_choice == "1":
+    prestation = "sup rieur"
+elif mode_choice == "2":
+    prestation = "prestige"
+else:
+    print("  Choix invalide   d faut = Sup rieur")
+    prestation = "sup rieur"
+
+print(f"  Prestation s lectionn e : {prestation}")
+
+
+# Seuil IA
+try:
+    # Try to read default threshold from IA config
+    default_seuil = None
+    try:
+        default_seuil = int(VISUAL_AI.get('seuil_ia'))
+    except Exception:
+        default_seuil = None
+
+    prompt = f"Seuil IA (0-100) [{default_seuil if default_seuil is not None else 50}] : "
+    raw = input(prompt).strip()
+    if raw == "":
+        seuil_ia = default_seuil if default_seuil is not None else 50
+    else:
+        seuil_ia = int(raw)
+    if not (0 <= seuil_ia <= 100):
+        print("  Valeur hors plage   d faut = 50.")
+        seuil_ia = 50
+except ValueError:
+    seuil_ia = 50
+
+
+import os
+import json
+import random
+from PIL import Image
+from moviepy import VideoFileClip, concatenate_videoclips
+
+# --- DEBUG chargement JSON ---
+with open("ism_profiles.json", "r", encoding="utf-8") as f:
+    ism_profils = json.load(f)
+print(f"[DEBUG] Profils trouv s dans ISMJSON : {list(ism_profils.keys())}")
+
+with open("profiles.json", "r", encoding="utf-8") as f:
+    profiles = json.load(f)
+print(f"[DEBUG] Profils trouv s dans PROFILEJSON : {list(profiles.keys())}")
+
+# === Fonction Dispatch Contenu ===
+def dispatch_contenu(client_path, profil_json, fichiers):
+    """
+    Dispatch am lior  : trie fichiers dans Post / Story / Carrousel,
+    applique les ratios corrects, g n re hooks/hashtags/CTA,
+    cr e une pr visualisation pour validation.
+
+
+    # --- Base Facebook ---
+    base_facebook = os.path.join(client_path, "Facebook")
+    os.makedirs(base_facebook, exist_ok=True)
+
+    # --- Dossiers cibles ---
+    dossiers = {
+        "post": os.path.join(base_facebook, "Post"),
+        "story": os.path.join(base_facebook, "Story"),
+        "carrousel": os.path.join(base_facebook, "Carrousel"),
+        "preview": os.path.join(client_path, "Exports", "Pr visualisation"),
+    }
+
+    for d in dossiers.values():
+        os.makedirs(d, exist_ok=True)
+
+    for fichier in fichiers:
+    ext = os.path.splitext(fichier)[1].lower()
+
+    # Images
+    if ext in [".jpg", ".jpeg", ".png"]:
+        if "story" in client_path.lower():
+            dest = dossiers["story"]
+        else:
+            dest = dossiers["post"]
+
+    # Videos
+    elif ext in [".mp4", ".mov", ".avi", ".mkv"]:
+        if "reel" in client_path.lower() or "story" in client_path.lower():
+            dest = dossiers["story"]
+        else:
+            dest = dossiers["carrousel"]
+
+    # Tout le reste -> preview
+    else:
+        dest = dossiers["preview"]
+
+    shutil.copy(fichier, dest)
+
+
+        shutil.copy(fichier, dest)
+
+    print(f"[OK] Dispatch termin  pour {client_path}")
+
+
+if not profil_data:
+    print(f"[ERREUR] Aucun fichier JSON trouve pour {profil_choisi}")
+else:
+    print(f"[INFO] Profil {profil_choisi} charge avec succes")
+
+
+
+    # --- Boucle fichiers ---
+for fichier in fichiers:
+        ext = os.path.splitext(fichier)[1].lower()
+        categorie = "post"  # d faut
+
+        if "story" in fichier.lower():
+            categorie = "story"
+        elif "carrousel" in fichier.lower():
+            categorie = "carrousel"
+
+        cible = dossiers[categorie]
+        sortie = os.path.join(cible, os.path.basename(fichier))
+        shutil.copy(fichier, sortie)
+
+        print(f"[INFO] {fichier}   {categorie}")
+
+        # --- Retouche images ---
+        if ext in [".jpg", ".jpeg", ".png"]:
+            img = Image.open(sortie)
+
+            if categorie == "post":
+                img = img.resize((1080, 1080))  # 1:1 carr 
+            elif categorie == "story":
+                img = img.resize((1080, 1920))  # 9:16 vertical
+            elif categorie == "carrousel":
+                img = img.resize((1080, 1350))  # 4:5 format carrousel
+
+            img.save(sortie)
+            shutil.copy(sortie, dossiers["preview"])
+
+        # --- Retouche vid os ---
+        elif ext in [".mp4", ".mov", ".avi"]:
+            try:
+                clip = VideoFileClip(sortie)
+
+                # D coupage automatique d'un extrait de 15s max
+                if clip.duration > 15:
+                    clip = clip.subclip(0, 15)
+
+                # Redimension selon la cat gorie
+                if categorie == "post":
+                    clip = clip.resize(height=1080).crop(x_center=clip.w/2, width=1080, height=1080)
+                elif categorie == "story":
+                    clip = clip.resize(height=1920).crop(x_center=clip.w/2, width=1080, height=1920)
+                elif categorie == "carrousel":
+                    clip = clip.resize(height=1350).crop(x_center=clip.w/2, width=1080, height=1350)
+
+                sortie_video = sortie.replace(ext, "_export.mp4")
+                clip.write_videofile(sortie_video, codec="libx264", audio_codec="aac")
+
+                shutil.copy(sortie_video, dossiers["preview"])
+                print(f"[OK] Vid o adapt e pour {categorie}")
+
+            except Exception as e:
+                print(f"[ERREUR] Impossible de traiter la vid o {fichier} : {e}")
+
+    # --- G n ration Hooks & Hashtags ---
+hooks = profil_json.get("hooks", ["D couvrez notre nouveaut  !"])
+hashtags = profil_json.get("hashtags", ["#ARProject", "#IA"])
+ctas = profil_json.get("ctas", ["Contactez-nous d s maintenant !"])
+
+with open(os.path.join(dossiers["preview"], "hooks.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(hooks))
+
+with open(os.path.join(dossiers["preview"], "hashtags.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(hashtags))
+
+with open(os.path.join(dossiers["preview"], "ctas.txt"), "w", encoding="utf-8") as f:
+    f.write("\n".join(ctas))
+
+    print("[OK] Hooks, hashtags et CTA g n r s dans Pr visualisation.")
+    print("[OK] Dispatch termin  avec retouches adapt es.")
+# === Chargement universel des JSON ===
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+def charger_bloc(numero):
+
+    """
+
+    def charger_bloc(numero):
+        """
+        Charge un bloc specifique depuis ism_profiles.json
+
+        :param numero: numero du bloc (ex: 27, 28)
+        :return: dict du bloc ou None si introuvable
+        """
+        fichier = "ism_profiles.json"
+        if not os.path.exists(fichier):
+            print(f"[ERREUR] Fichier introuvable : {fichier}")
+            return None
+
+        with open(fichier, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        # Affiche tous les blocs disponibles pour verification
+        print("[DEBUG] Blocs trouves dans ism_profiles.json :")
+        for key in data.keys():
+            print(" ->", key)
+
+        return data.get("bloc_" + str(numero))
+
+
+
+
+
+def charger_profil(client):
+    """
+    Charge un profil complet depuis profils_ultracomplets.json
+    :param client: nom du client (ex: 'restopro', 'batimentpro')
+    :return: dict du profil ou None si introuvable
+    """
+    fichier = "profils_ultracomplets.json"
+    if not os.path.exists(fichier):
+        print(f"[ERREUR] Fichier introuvable : {fichier}")
+        return None
+
+    with open(fichier, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    if client in data:
+        return data[client]
+    else:
+        print(f"[ERREUR] Profil {client} introuvable dans {fichier}")
+        return None
+
+# === Chargement universel des JSON ===
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+def charger_bloc(num_bloc):
+    """
+    Charge un bloc sp cifique depuis ism_profiles.json ou profiles.json
+    :param num_bloc: num ro du bloc (ex: 40 pour bloc_40)
+    :return: dict du bloc ou None si introuvable
+    """
+    fichiers = [
+        os.path.join(BASE_DIR, "ism_profiles.json"),
+        os.path.join(BASE_DIR, "profiles.json")
+    ]
+    for fichier in fichiers:
+        if os.path.exists(fichier):
+            with open(fichier, "r", encoding="utf-8") as f:
+                try:
+                    data = json.load(f)
+                    key = f"bloc_{num_bloc}"
+                    if key in data:
+                        print(f"  Bloc {num_bloc} trouv  dans {fichier}")
+                        return data[key]
+                except json.JSONDecodeError as e:
+                    print(f"  Erreur JSON dans {fichier} : {e}")
+    print(f"  Bloc {num_bloc} introuvable.")
+    return None
+
+import os
+import json
+import random
+from PIL import Image
+from moviepy import VideoFileClip, concatenate_videoclips
+
+def charger_bloc(numero):
+    """
+    Charge un bloc sp cifique depuis ism_profiles.json ou profiles.json
+
+    :param numero: num ro du bloc (ex: 27, 28)
+    :return: dict du bloc ou None si introuvable
+    """
+    fichiers = ["ism_profiles.json", "profiles.json"]
+    for fichier in fichiers:
+        if os.path.exists(fichier):
+            with open(fichier, "r", encoding="utf-8") as f:
+                try:
+                    data = json.load(f)
+                    return data.get("bloc_" + str(numero))
+                except json.JSONDecodeError as e:
+                    print("[X] Erreur JSON dans", fichier, ":", e)
+    return None
+
+
+
+
+
+
+
+# === Dossier principal d'export ===
+base_export = r"C:\AR-Project"   # <-- mets ton chemin ici
+
+
+# === Formats par r seau social ===
+FORMATS_RESEAUX = {
+    "Instagram": {
+        "Post": (1080, 1080),
+        "Story": (1080, 1920),
+        "Reel": (1080, 1920),
+        "Carrousel": (1080, 1080)
+    },
+    "TikTok": {
+        "Vid o": (1080, 1920),
+        "Photo": (1080, 1920)
+    },
+    "Facebook": {
+        "Post": (1200, 630),
+        "Story": (1080, 1920),
+        "Reel": (1080, 1920)
+    },
+    "Pinterest": {
+        "Pin": (1000, 1500),
+        "Story": (1080, 1920)
+    },
+    "YouTube": {
+        "Miniature": (1280, 720),
+        "Vid o": (1920, 1080),
+        "Short": (1080, 1920)
+    },
+    "Snapchat": {
+        "Story": (1080, 1920),
+        "Spotlight": (1080, 1920)
+    },
+    "WhatsApp": {
+    "Statut_Photos": (1080, 1920),
+    "Statut_Videos": (1080, 1920),
+    "Image": (1080, 1080),
+    "Documents": (0, 0)   # optionnel, si tu veux gerer les PDF et autres
+    },
+
+
+    "Twitter/X": {
+        "Post": (1200, 675),
+        "Header": (1500, 500)
+    }
+}
+
+# Profils disponibles
+PROFILS = [
+    "restoPro",
+    "b timentPro",
+    "esth tiquePro",
+    "commer antsPro",
+    "m tiersBouchePro",
+    "adminPro",
+    "loisirPro",
+    "transportPro"
+]
+
+# 4. Choix profil
+print("\n=== Choisissez un profil ===")
+for i, p in enumerate(PROFILS, 1):
+    print(f"{i}. {p}")
+choix_profil = int(input("Votre choix : "))
+profil = PROFILS[choix_profil - 1]
+print(f"[INFO] Profil choisi : {profil}")
+
+# Harmoniser le profil choisi pour correspondre aux cles JSON
+profil_key = profil.lower()   # ex: "restopro"
+
+# Fonction choix r seau
+def choisir_reseau():
+    print("\n--- S lection du r seau social ---")
+    reseaux = list(FORMATS_RESEAUX.keys())
+    for i, r in enumerate(reseaux, 1):
+        print(f"{i} - {r}")
+    choix = int(input("\nVotre choix : "))
+    return reseaux[choix - 1]
+
+# Fonction choix format
+def choisir_format(reseau):
+    print(f"\n--- Formats disponibles pour {reseau} ---")
+    formats = list(FORMATS_RESEAUX[reseau].keys())
+    for i, f in enumerate(formats, 1):
+        print(f"{i} - {f}")
+    choix = int(input("\nVotre choix : "))
+    return formats[choix - 1]
+
+# Fonction conversion PNG -> JPG
+def convertir_images(dossier):
+    for fichier in os.listdir(dossier):
+        if fichier.lower().endswith(".png"):
+            chemin = os.path.join(dossier, fichier)
+            img = Image.open(chemin).convert("RGB")
+            nouveau = chemin.replace(".png", ".jpg")
+            img.save(nouveau, "JPEG")
+            os.remove(chemin)
+            print(f"[CONVERTI] {fichier}   JPG")
+
+# Fonction tri (simul  IA avec seuil)
+def trier_images(dossier, seuil):
+    accepter = os.path.join(dossier, "Accept es")
+    rejeter = os.path.join(dossier, "Rejet es")
+    os.makedirs(accepter, exist_ok=True)
+    os.makedirs(rejeter, exist_ok=True)
+
+    for fichier in os.listdir(dossier):
+        if fichier.lower().endswith((".jpg", ".jpeg")):
+            chemin = os.path.join(dossier, fichier)
+            # Simulation score IA (ici, bas  sur longueur du nom)
+            score = len(fichier) % 100
+            if score >= seuil:
+                shutil.copy(chemin, os.path.join(accepter, fichier))
+                print(f"[OK] {fichier} accept  (score {score})")
+            else:
+                shutil.copy(chemin, os.path.join(rejeter, fichier))
+                print(f"[X] {fichier} rejet  (score {score})")
+
+    # Suppression des fichiers temporaires
+    for fichier in os.listdir(dossier):
+        chemin = os.path.join(dossier, fichier)
+        if os.path.isfile(chemin):
+            os.remove(chemin)
+    print("[INFO] Dossier Temp vid  apr s tri.")
+
+# Fonction redimensionnement
+def redimensionner_images(dossier_source, base_export, client, reseau, format_nom, taille):
+    # Cr er dossier export : base_export/client/exports/reseau/format_nom
+    export_dir = os.path.join(base_export, client, "exports", reseau.lower(), format_nom.lower())
+    os.makedirs(export_dir, exist_ok=True)
+
+    # Sous-dossiers organises par reseau et format
+    # (nouveau)
+    photos_dir = os.path.join(export_dir, "photos")
+    videos_dir = os.path.join(export_dir, "videos")
+    os.makedirs(photos_dir, exist_ok=True)
+    os.makedirs(videos_dir, exist_ok=True)
+
+    print(f"[INFO] Export pour {reseau} ({format_nom}) du client {client}")
+
+    export_reussi = False
+    fichiers = os.listdir(dossier_source)
+    if not fichiers:
+        print(f"[ERREUR] Aucun fichier trouve dans {dossier_source}")
+        return False
+
+    for fichier in fichiers:
+
+        chemin = os.path.join(dossier_source, fichier)
+
+        # === Images ===
+        if fichier.lower().endswith((".jpg", ".jpeg", ".png")):
+            try:
+                img = Image.open(chemin)
+                img = img.resize(taille)
+
+                nom_fichier = os.path.splitext(fichier)[0] + ".jpg"
+                chemin_export = os.path.join(photos_dir, nom_fichier)
+                img.save(chemin_export, "JPEG", quality=95)
+
+                print(f"[EXPORT] {nom_fichier}   photos/")
+                export_reussi = True
+            except Exception as e:
+                print(f"[ERREUR] Impossible de traiter {fichier} : {e}")
+
+        # === Vid os ===
+        elif fichier.lower().endswith((".mp4", ".mov", ".avi", ".mkv")):
+            try:
+                chemin_export = os.path.join(videos_dir, fichier)
+                shutil.copy2(chemin, chemin_export)
+
+                print(f"[EXPORT] {fichier}   videos/")
+                export_reussi = True
+            except Exception as e:
+                print(f"[ERREUR] Impossible de copier {fichier} : {e}")
+            print(f"[INFO] Export pour {reseau} ({format_nom}) du client {client}")
+            return export_reussi
+
+
+
+        # --- Images ---
+        for fichier in os.listdir(dossier_source):
+            chemin = os.path.join(dossier_source, fichier)
+
+        if fichier.lower().endswith((".jpg", ".jpeg", ".png")):
+            try:
+                img = Image.open(chemin)
+                img = img.resize(taille)
+
+                nom_fichier = os.path.splitext(fichier)[0] + ".jpg"
+                chemin_export = os.path.join(photos_dir, nom_fichier)
+                img.save(chemin_export, "JPEG", quality=95)
+
+                print(f"[EXPORT] {nom_fichier}   photos/")
+                export_reussi = True
+
+            except Exception as e:
+                print(f"[ERREUR] Impossible de traiter {fichier} : {e}")
+
+        # --- Vid os ---
+        elif fichier.lower().endswith((".mp4", ".mov", ".avi", ".mkv")):
+            try:
+                chemin_export = os.path.join(videos_dir, fichier)
+                shutil.copy2(chemin, chemin_export)
+
+                print(f"[EXPORT] {fichier}   videos/")
+                export_reussi = True
+
+            except Exception as e:
+                print(f"[ERREUR] Impossible de copier {fichier} : {e}")
+
+    # Suppression du Temp uniquement si au moins 1 export r ussi
+
+export_reussi = False
+
+# Safe cleanup: dossier_source and client may not be defined in all flows
+try:
+    if export_reussi:
+        try:
+            try:
+                _ds = dossier_source
+            except NameError:
+                _ds = None
+            if _ds and os.path.exists(_ds):
+                try:
+                    shutil.rmtree(_ds)
+                except Exception:
+                    pass
+                print(f"[INFO] Dossier temp vid  apr s export {locals().get('client', 'unknown')}")
+        except Exception:
+            pass
+except Exception:
+    # nothing to cleanup
+    pass
+
+import os, shutil
+
+
+def create_client_output_dirs(base_client, reseaux=None):
+    """
+    Cree l'arborescence d'exports pour un client.
+    - base_client : chemin du dossier client (ex: C:/clients/mon_client)
+    - reseaux : liste de reseaux a creer (par defaut toutes les cles de FORMATS_RESEAUX)
+    Cette fonction cree pour chaque reseau/format les sous-dossiers photos, videos et preview.
+    """
+    if reseaux is None:
+        reseaux = list(FORMATS_RESEAUX.keys())
+
+    exports_root = os.path.join(base_client, "exports")
+    os.makedirs(exports_root, exist_ok=True)
+
+    for reseau in reseaux:
+        # normaliser le nom du dossier
+        reseau_folder = reseau.lower()
+        formats = FORMATS_RESEAUX.get(reseau, {})
+        for format_nom in formats.keys():
+            target = os.path.join(exports_root, reseau_folder, format_nom.lower())
+            photos = os.path.join(target, "photos")
+            videos = os.path.join(target, "videos")
+            preview = os.path.join(target, "preview")
+            os.makedirs(photos, exist_ok=True)
+            os.makedirs(videos, exist_ok=True)
+            os.makedirs(preview, exist_ok=True)
+
+    # dossier global de previsualisation
+    os.makedirs(os.path.join(exports_root, "preview_all"), exist_ok=True)
+
+
+def generate_preview_collage(base_client, reseau=None, cols=3, thumb_size=(300, 300), max_images=9, out_name="preview_collage.jpg"):
+    """
+    Parcourt les images exportees et cree un collage enregistre dans exports/preview_all ou dans le dossier reseau.
+    - base_client : chemin du client
+    - reseau : si fourni, limite la recherche a exports/<reseau>
+    - cols : nombre de colonnes du collage
+    - thumb_size : taille de chaque vignette (w,h)
+    - max_images : nombre max d'images a utiliser
+    - out_name : nom du fichier de sortie
+    Retourne le chemin du fichier genere ou None en cas d'erreur.
+    """
+    from math import ceil
+    from PIL import Image, ImageOps
+
+    if reseau:
+        search_root = os.path.join(base_client, "exports", reseau.lower())
+    else:
+        search_root = os.path.join(base_client, "exports")
+
+    if not os.path.isdir(search_root):
+        print(f"[WARN] Dossier introuvable pour previsualisation : {search_root}")
+        return None
+
+    imgs = []
+    for root, _, files in os.walk(search_root):
+        for f in files:
+            if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+                imgs.append(os.path.join(root, f))
+                if len(imgs) >= max_images:
+                    break
+        if len(imgs) >= max_images:
+            break
+
+    if not imgs:
+        print("[INFO] Aucune image trouvee pour generer un collage.")
+        return None
+
+    n = len(imgs)
+    rows = ceil(n / cols)
+    thumb_w, thumb_h = thumb_size
+    collage_w = cols * thumb_w
+    collage_h = rows * thumb_h
+
+    collage = Image.new('RGB', (collage_w, collage_h), (255, 255, 255))
+
+    for idx, img_path in enumerate(imgs):
+        try:
+            img = Image.open(img_path).convert('RGB')
+            thumb = ImageOps.fit(img, thumb_size, Image.LANCZOS)
+            x = (idx % cols) * thumb_w
+            y = (idx // cols) * thumb_h
+            collage.paste(thumb, (x, y))
+        except Exception as e:
+            print(f"[WARN] Impossible d'ouvrir {img_path} : {e}")
+
+    # Emplacement de sortie
+    if reseau:
+        out_dir = os.path.join(base_client, "exports", reseau.lower())
+    else:
+        out_dir = os.path.join(base_client, "exports", "preview_all")
+    os.makedirs(out_dir, exist_ok=True)
+    out_path = os.path.join(out_dir, out_name)
+    try:
+        collage.save(out_path, "JPEG", quality=90)
+        print(f"[OK] Collage genere : {out_path}")
+        return out_path
+    except Exception as e:
+        print(f"[ERREUR] Impossible d'enregistrer le collage : {e}")
+        return None
+
+
+def analyze_images_summary(folder, max_samples=5):
+    """Return a short summary (filenames, sizes, avg color) for up to max_samples images in folder."""
+    from PIL import ImageStat, Image
+    imgs = []
+    for f in os.listdir(folder):
+        if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')):
+            imgs.append(f)
+    imgs = imgs[:max_samples]
+    summary = []
+    for f in imgs:
+        p = os.path.join(folder, f)
+        try:
+            with Image.open(p) as im:
+                w, h = im.size
+                stat = ImageStat.Stat(im.convert('RGB'))
+                avg = tuple(int(c) for c in stat.mean)
+            summary.append({'file': f, 'size': f'{w}x{h}', 'avg_color': avg})
+        except Exception:
+            summary.append({'file': f, 'size': 'unknown', 'avg_color': None})
+    return summary
+
+
+def generate_post_text_for_collage(collage_path, reseau=None):
+    """
+    Generate Hook/Caption/5 Hashtags for the collage folder and save to post_text.txt.
+    Uses OpenAI if OPENAI_API_KEY is set; otherwise falls back to a local generator.
+    """
+    folder = os.path.dirname(collage_path)
+    client_root = None
+    # find base_client by walking up until 'exports' folder
+    cur = folder
+    while True:
+        if os.path.basename(os.path.dirname(cur)).lower() == 'exports' or os.path.basename(cur).lower() == 'exports':
+            client_root = os.path.dirname(os.path.dirname(cur))
+            break
+        parent = os.path.dirname(cur)
+        if parent == cur or parent == '' or parent == os.path.abspath(os.sep):
+            client_root = None
+            break
+        cur = parent
+
+    # Gather image summary
+    images_summary = analyze_images_summary(folder)
+
+    # Prepare prompt
+    network = reseau or os.path.basename(os.path.dirname(folder))
+    client_name = os.path.basename(client_root) if client_root else 'Client'
+
+    # Try OpenAI
+    use_openai = False
+    if os.getenv('OPENAI_API_KEY'):
+        try:
+            import openai
+            # For openai 0.28.x, use simple api_key assignment
+            openai.api_key = os.getenv('OPENAI_API_KEY')
+            use_openai = True
+        except Exception as e:
+            print(f"[WARN] OpenAI import failed, fallback local: {repr(e)}")
+
+    hook = None
+    caption = None
+    hashtags = None
+
+    if use_openai:
+        try:
+            import json
+            import re
+            # Build a Chat-style prompt compatible with the newer OpenAI SDK
+            system_msg = {
+                'role': 'system',
+                'content': 'You are a creative social media copywriter.'
+            }
+            user_content = (
+                f"Client: {client_name}\n"
+                f"Network: {network}\n"
+                f"Tone: keep it human, intelligent and impactful.\n"
+                f"Images summary: {json.dumps(images_summary, ensure_ascii=False)}\n"
+                "Generate a JSON object with keys: hook (one line), caption (2-3 sentences), hashtags (array of 5 hashtags)."
+            )
+            user_msg = {'role': 'user', 'content': user_content}
+
+            # Prefer modern client if available (openai._client)
+            resp = None
+            text = ''
+            
+            # Use OpenAI v0.28 syntax with ChatCompletion
+            try:
+                resp = openai.ChatCompletion.create(
+                    model='gpt-3.5-turbo',
+                    messages=[system_msg, user_msg],
+                    max_tokens=350,
+                    temperature=0.8,
+                )
+                text = resp.choices[0].message.content.strip()
+            except Exception as e:
+                print(f"[WARN] OpenAI API call failed: {repr(e)}")
+                text = ''
+
+            # try to extract JSON from response text
+            m = re.search(r"\{.*\}", text, re.S) if text else None
+            if m:
+                j = json.loads(m.group(0))
+                hook = j.get('hook')
+                caption = j.get('caption')
+                hashtags = j.get('hashtags')
+        except Exception as e:
+            # Use repr to avoid encoding errors when printing exception messages
+            print(f"[WARN] OpenAI generation failed, fallback local: {repr(e)}")
+
+    # local fallback
+    if not hook:
+        # simple heuristics: use filename cues or avg color
+        if images_summary:
+            first = images_summary[0]['file']
+            hook = f"Nouvelle creation signee {client_name} - {first.split('.')[0].replace('_',' ')}."
+        else:
+            hook = f"Decouvrez la nouveaute {client_name}."
+    if not caption:
+        if network.lower().startswith('instagram'):
+            caption = f"{hook} \nDeux lignes pour engager et inviter a l'action. Decouvrez plus via notre profil."
+        elif network.lower().startswith('tiktok'):
+            caption = f"{hook} - une idee, un geste. Montrez-nous votre version."
+        else:
+            caption = f"{hook} \nEn savoir plus et contactez-nous pour vos projets."
+    if not hashtags:
+        # generate semi-unique hashtags
+        base = [f"#{client_name.replace(' ','')}", '#ARProject', '#CreationLocale', '#DesignImpact', '#Artisanat']
+        hashtags = base
+
+    # Save into post_text.txt (append)
+    out_file = os.path.join(folder, 'post_text.txt')
+    try:
+        with open(out_file, 'a', encoding='utf-8') as f:
+            f.write('HOOK: ' + hook + '\n')
+            f.write('CAPTION: ' + caption + '\n')
+            f.write('HASHTAGS: ' + ' '.join(hashtags) + '\n')
+            f.write('\n')
+        print(f"[CONTENT] Saved post_text.txt in {folder}")
+    except Exception as e:
+        print(f"[WARN] Could not write post_text.txt: {e}")
+
+
+
+def generate_final_outputs(base_client):
+    """
+    Pour chaque dossier photos sous exports, cree un fichier final_output.jpg
+    (par ex. copie de la meilleure image ou renommage d'une image selectionnee).
+    Ici on prend la premiere image disponible comme demonstration.
+    """
+    for root, _, files in os.walk(os.path.join(base_client, 'exports')):
+        if os.path.basename(root).lower() == 'photos':
+            images = [f for f in files if f.lower().endswith(('.jpg', '.jpeg', '.png'))]
+            if not images:
+                continue
+            try:
+                # si le module visuel IA est active, selectionner la meilleure image
+                if ENABLE_VISUAL_AI:
+                    best = select_best_image_by_score(root)
+                    src = best if best else os.path.join(root, images[0])
+                else:
+                    src = os.path.join(root, images[0])
+
+                dst = os.path.join(root, 'final_output.jpg')
+                shutil.copy2(src, dst)
+                print(f"[FINAL] Cree final_output : {dst}")
+
+                # si l'editeur IA est active, generer le texte editorial (OpenAI)
+                if ENABLE_EDITORIAL_AI:
+                    try:
+                        generate_post_text_for_collage(os.path.join(root, 'final_output.jpg'), reseau=os.path.basename(os.path.dirname(root)))
+                    except Exception as e:
+                        print(f"[WARN] Impossible de generer texte editorial IA : {e}")
+
+            except Exception as e:
+                print(f"[ERREUR] Impossible de creer final_output dans {root} : {e}")
+
+
+def cleanup_temp_and_move_preview(base_client, keep_preview=True):
+    """
+    Supprime les dossiers temporaires et conserve uniquement les dossiers d'exports avec final_output.jpg
+    conserve aussi preview_collage.jpg dans exports/preview_all si keep_preview True
+    """
+    exports_root = os.path.join(base_client, 'exports')
+    # supprimer 'temp' si present au niveau client
+    temp_dir = os.path.join(base_client, 'temp')
+    try:
+        if os.path.exists(temp_dir):
+            shutil.rmtree(temp_dir)
+            print(f"[CLEAN] Supprime : {temp_dir}")
+    except Exception as e:
+        print(f"[WARN] Impossible de supprimer temp : {e}")
+
+    # supprimer preview_all si on ne veut pas le garder
+    preview_all = os.path.join(exports_root, 'preview_all')
+    if os.path.exists(preview_all) and not keep_preview:
+        try:
+            shutil.rmtree(preview_all)
+            print(f"[CLEAN] Supprime : {preview_all}")
+        except Exception as e:
+            print(f"[WARN] Impossible de supprimer preview_all : {e}")
+
+    # supprimer tous les dossiers 'preview' sous exports (generes pendant le processus)
+    for root, dirs, files in os.walk(exports_root):
+        for d in dirs:
+            if d.lower() == 'preview':
+                path = os.path.join(root, d)
+                try:
+                    shutil.rmtree(path)
+                    print(f"[CLEAN] Supprime : {path}")
+                except Exception as e:
+                    print(f"[WARN] Impossible de supprimer {path} : {e}")
+
+
+def archive_validated(base_client, archive_root=None):
+    """
+    Deplace les final_output.jpg valides vers un dossier d'archive date et vide les anciens dossiers.
+    """
+    import datetime
+    if archive_root is None:
+        archive_root = os.path.join(base_client, 'archive')
+    date_tag = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+    dest_root = os.path.join(archive_root, date_tag)
+    os.makedirs(dest_root, exist_ok=True)
+
+    for root, _, files in os.walk(os.path.join(base_client, 'exports')):
+        for f in files:
+            if f.lower() == 'final_output.jpg':
+                src = os.path.join(root, f)
+                # preserve directory structure under archive
+                rel = os.path.relpath(root, os.path.join(base_client, 'exports'))
+                target_dir = os.path.join(dest_root, rel)
+                os.makedirs(target_dir, exist_ok=True)
+                dst = os.path.join(target_dir, f)
+                try:
+                    shutil.copy2(src, dst)
+                    print(f"[ARCHIVE] Copie {src} -> {dst}")
+                except Exception as e:
+                    print(f"[WARN] Impossible d'archiver {src} : {e}")
+
+
+def generate_editorial_content_for_final(base_client, ton_choisi='emotionnel'):
+    """
+    Pour chaque final_output.jpg dans exports, genere :
+    - hook (phrase d'accroche forte)
+    - texte complet adapte au reseau (legende)
+    - 5 hashtags exclusifs et puissants
+    Sauvegarde dans post_description.txt a cote de final_output.jpg
+    Cree aussi un fichier metadata JSON associant visuel -> texte/hashtags
+    """
+    # try to use OpenAI if API key present, otherwise fallback local generator
+    use_openai = False
+    try:
+        import openai
+        if os.getenv('OPENAI_API_KEY'):
+            use_openai = True
+    except Exception:
+        use_openai = False
+
+    def local_generate_hook(client_name, ton):
+        # simple templates for fallback
+        templates = {
+            'inspirationnel': f"{client_name} : Osez rever plus grand.",
+            'humoristique': f"Quand {client_name} decide de tout casser... en douceur.",
+            'emotionnel': f"Ce moment, c'est pour vous - signe {client_name}.",
+            'educatif': f"Savez-vous pourquoi {client_name} fait la difference ? Voici pourquoi.",
+            'autoritaire': f"Dites adieu aux demi-mesures. {client_name} impose la norme."
+        }
+        return templates.get(ton, templates['emotionnel'])
+
+    def local_generate_caption(hook, ton, reseau, client_name):
+        # basic structure variations per network
+        body = {
+            'Instagram': f"{hook}\n\nDecouvrez notre nouvelle realisation par {client_name}. \n#Projet #Design",
+            'TikTok': f"{hook} - Montrez ce que vous preferez et taggez-nous!",
+            'Facebook': f"{hook}\n\nPlus d'infos et contact en message prive."
+        }
+        return body.get(reseau, body['Instagram'])
+
+    def local_generate_hashtags(client_name):
+        base = [f"#{client_name.replace(' ','')}", "#ARProject", "#InnovationLocale", "#CreationAuthentique", "#DesignImpact"]
+        return base
+
+    # iterate finals
+    for root, _, files in os.walk(os.path.join(base_client, 'exports')):
+        for f in files:
+            if f.lower() == 'final_output.jpg':
+                final_path = os.path.join(root, f)
+                # deduce network and type from path e.g. exports/instagram/post/photos
+                rel = os.path.relpath(root, os.path.join(base_client, 'exports')).split(os.sep)
+                reseau = rel[0] if len(rel) > 0 else 'Instagram'
+                type_ = rel[1] if len(rel) > 1 else 'post'
+
+                # client name fallback
+                client_name = os.path.basename(base_client)
+
+                hook = None
+                caption = None
+                hashtags = None
+
+                if use_openai:
+                    try:
+                        from openai import OpenAI
+                        # prefer config key, then env
+                        key_candidate = DEFAULT_KEY or ENV_OPENAI_KEY or get_module_key('editorial_AI') or os.getenv('OPENAI_API_KEY')
+                        client = OpenAI(api_key=key_candidate) if key_candidate else OpenAI()
+                        prompt = (
+                            f"Genere pour la marque '{client_name}' un hook percutant, une legende complete pour {reseau}"
+                            f" en ton '{ton_choisi}', et 5 hashtags exclusifs (pas de hashtags generiques)."
+                        )
+                        resp = client.responses.create(model="gpt-4o-mini", input=prompt, max_tokens=300)
+
+                        # extract text safely
+                        text = ''
+                        try:
+                            # resp.output is a list of objects with content
+                            out = getattr(resp, 'output', None) or resp.get('output', None)
+                            if out:
+                                parts = []
+                                for item in out:
+                                    for c in item.get('content', []):
+                                        if isinstance(c, dict) and 'text' in c:
+                                            parts.append(c['text'])
+                                        elif isinstance(c, str):
+                                            parts.append(c)
+                                text = '\n'.join(parts).strip()
+                        except Exception:
+                            # fallback to string repr
+                            text = str(resp)
+
+                        lines = [l for l in text.splitlines() if l.strip()]
+                        if lines:
+                            hook = lines[0]
+                            caption = '\n'.join(lines[1:]) if len(lines) > 1 else ''
+                            hashtags = [h for h in lines[-1].split() if h.startswith('#')][:5]
+                    except Exception as e:
+                        print(f"[WARN] OpenAI erreur, fallback local : {e}")
+
+                # fallback local
+                if not hook:
+                    hook = local_generate_hook(client_name, ton_choisi)
+                if not caption:
+                    caption = local_generate_caption(hook, ton_choisi, reseau, client_name)
+                if not hashtags:
+                    hashtags = local_generate_hashtags(client_name)
+
+                # save post_description.txt in the folder (one level up from final_output.jpg?)
+                desc_path = os.path.join(root, 'post_description.txt')
+                try:
+                    with open(desc_path, 'w', encoding='utf-8') as fd:
+                        fd.write(hook + '\n\n')
+                        fd.write(caption + '\n\n')
+                        fd.write(' '.join(hashtags) + '\n')
+                    print(f"[CONTENT] Sauvegarde description : {desc_path}")
+                except Exception as e:
+                    print(f"[WARN] Impossible d'ecrire description : {e}")
+
+                # save metadata JSON associant fichier -> contenu
+                try:
+                    import json
+                    meta = {
+                        'final_image': os.path.relpath(final_path, base_client).replace('\\', '/'),
+                        'hook': hook,
+                        'caption': caption,
+                        'hashtags': hashtags,
+                        'tone': ton_choisi,
+                        'network': reseau,
+                        'type': type_
+                    }
+                    with open(os.path.join(root, 'post_metadata.json'), 'w', encoding='utf-8') as m:
+                        json.dump(meta, m, ensure_ascii=False, indent=2)
+                    print(f"[META] Sauvegarde metadata : {os.path.join(root, 'post_metadata.json')}")
+                except Exception as e:
+                    print(f"[WARN] Impossible d'ecrire metadata : {e}")
+
+
+
+
+def lire_bloc(profil_data, bloc):
+    return profil_data.get(bloc, "[Aucun defini - IA doit generer]")
+
+
+def generer_html_bloc33(base_export, client, reseau=None):
+    """
+    Genere un rapport HTML universel pour un client a partir du contenu exporte
+    dans les dossiers crees par traitement_et_dispatch.
+
+    - base_export : dossier racine (ex: "C:/clients")
+    - client      : nom du client (ex: "letoile")
+    - reseau      : reseau social (ex: "instagram", "facebook", etc.)
+    """
+
+    # Verifier que le client est bien une chaine de texte
+    if isinstance(client, dict):
+        client = client.get("nom", "Inconnu")
+
+    # Construire le chemin du client
+    client_path = os.path.join(base_export, str(client))
+    # Verifier que le reseau est bien celui choisi
+    if reseau and os.path.isdir(os.path.join(client_path, "exports", reseau.lower())):
+        client_path = os.path.join(client_path, "exports", reseau.lower())
+    else:
+        return "<p>Aucun fichier trouve pour ce reseau.</p>"
+
+    if not os.path.isdir(client_path):
+        os.makedirs(client_path, exist_ok=True)
+
+    sections_html = []
+
+    # Parcourir tous les sous-dossiers (post, story, statut, carrousel, etc.)
+    for root, dirs, files in os.walk(client_path):
+        if not files:
+            continue
+
+        # Nom de la section = chemin relatif depuis client_path
+        section_name = os.path.relpath(root, client_path).replace("\\", "/")
+
+        contenu = ""
+        for f in files:
+            chemin_fichier = os.path.join(section_name, f).replace("\\", "/")
+
+            if f.lower().endswith((".jpg", ".jpeg", ".png", ".gif", ".webp")):
+                contenu += f'<img src="{chemin_fichier}" alt="{f}" style="max-width:250px;margin:5px;border:1px solid #ccc;">\n'
+            elif f.lower().endswith((".mp4", ".mov", ".avi", ".mkv")):
+                contenu += f'<video controls width="320" style="margin:5px;"><source src="{chemin_fichier}" type="video/mp4"></video>\n'
+            elif f.lower().endswith((".pdf", ".docx", ".txt")):
+                contenu += f'<p><a href="{chemin_fichier}" target="_blank">📄 {f}</a></p>\n'
+            else:
+                contenu += f'<p>{f}</p>\n'
+
+        sections_html.append(f"<h2>{section_name}</h2>\n<div>{contenu}</div>")
+
+    # Generer le HTML final
+    html = f"""<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport {client} - {reseau}</title>
+    <style>
+        body {{ font-family: Arial, sans-serif; padding:20px; }}
+        h1 {{ color:#2c3e50; }}
+        h2 {{ margin-top:30px; color:#34495e; }}
+        img, video {{ border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.15); }}
+    </style>
+</head>
+<body>
+    <h1>Rapport Client : {client} ({reseau})</h1>
+    {"".join(sections_html) if sections_html else "<p>Aucun fichier trouve pour ce client.</p>"}
+</body>
+</html>
+"""
+    return html
+
+
+def traduire_texte(texte, langue_cible="fr"):
+    try:
+        traducteur = Translator()
+        langue_source = detect(texte)
+        if langue_source != langue_cible:
+            traduction = traducteur.translate(texte, src=langue_source, dest=langue_cible)
+            return traduction.text
+        else:
+            return texte
+    except Exception as e:
+        print(f"[ERREUR] Traduction impossible : {e}")
+        return texte
+
+
+
+# --- D roulement principal ---
+if __name__ == "__main__":
+    print("\n=== LANCEMENT UNIVERSAL ===")
+
+    # 1. Dossier racine unique
+    base_export = r"C:\clients"  # tout sera cr  ici
+
+# 2. Demande client
+import unicodedata
+
+def normaliser_nom(nom):
+    # Supprime les accents, espaces et met en minuscules
+    nom = unicodedata.normalize('NFD', nom).encode('ascii', 'ignore').decode('utf-8')
+    return nom.lower().replace(" ", "_")
+
+client = input("\nNom du client : ").strip()
+client = normaliser_nom(client)
+
+# Dossier du client
+base_client = os.path.join(base_export, client)
+
+# Arborescence compl te
+temp = os.path.join(base_client, "temp")
+export = os.path.join(base_client, "exports")
+images = os.path.join(base_client, "images")
+videos = os.path.join(base_client, "videos")
+rejets = os.path.join(base_client, "rejets")
+accepter = os.path.join(temp, "accept es")
+
+# Cr ation automatique des dossiers si absents
+for dossier in [temp, export, images, videos, rejets, accepter]:
+    os.makedirs(dossier, exist_ok=True)
+
+print(f"[INFO] Client pr t : {client}")
+print(f"[INFO] Arborescence cr e dans {base_client}")
+
+# 5. Choix r seau
+print("\n=== Choisissez un ou plusieurs r seaux ===")
+reseaux = list(FORMATS_RESEAUX.keys())
+for i, r in enumerate(reseaux, 1):
+    print(f"{i}. {r}")
+
+# Autoriser plusieurs choix s par s par des virgules
+choix_reseaux = input("Votre choix (ex: 1,3,4) : ")
+choix_reseaux = [int(x.strip()) for x in choix_reseaux.split(",")]
+
+# V rifie que les choix sont valides
+reseaux_choisis = []
+for choix in choix_reseaux:
+    if 1 <= choix <= len(reseaux):
+        reseaux_choisis.append(reseaux[choix - 1])
+    else:
+        print(f"[ERREUR] Le choix {choix} n'existe pas.")
+
+print(f"[INFO] R seaux choisis : {reseaux_choisis}")
+
+# 6. Choix format et # 7. Redimensionnement pour chaque r seau s lectionn 
+export_reussi = False
+for reseau in reseaux_choisis:
+    print(f"\n=== Formats disponibles pour {reseau} ===")
+    formats = list(FORMATS_RESEAUX[reseau].keys())
+    for i, f in enumerate(formats, 1):
+        print(f"{i}. {f}")
+
+    # Autoriser plusieurs formats pour ce r seau
+    choix_formats = input(f"Votre choix de format pour {reseau} (ex: 1,3) : ")
+    choix_formats = [int(x.strip()) for x in choix_formats.split(",")]
+
+    formats_choisis = []
+    for choix in choix_formats:
+        if 1 <= choix <= len(formats):
+            formats_choisis.append(formats[choix - 1])
+        else:
+            print(f"[ERREUR] Le choix {choix} n'existe pas pour {reseau}.")
+
+    print(f"[INFO] Formats choisis pour {reseau} : {formats_choisis}")
+
+    # Redimensionnement et export
+    for format_choisi in formats_choisis:
+        taille = FORMATS_RESEAUX[reseau][format_choisi]
+        if redimensionner_images(temp, base_client, client, reseau, format_choisi, taille):
+            export_reussi = True
+
+
+
+# 8. R sultat
+if export_reussi:
+    print(f"[INFO] Dispatch termin  pour {client}")
+    # --- Creation automatique des dossiers d'export par reseau/format et generation des collages ---
+    try:
+        # create folders using top-level function
+        create_client_output_dirs(base_client, reseaux_choisis)
+
+        # generate a global preview collage and per-network collages
+        generate_preview_collage(base_client, reseau=None)
+        for r in reseaux_choisis:
+            generate_preview_collage(base_client, reseau=r)
+
+        print("[INFO] Dossiers d'export et collages generes.")
+    except Exception as e:
+        print(f"[ERREUR] Lors de la creation des dossiers/collages : {e}")
+    # --- Generer les visuels finaux (final_output.jpg) dans chaque dossier photos ---
+    try:
+        generate_final_outputs(base_client)
+    except Exception as e:
+        print(f"[WARN] Erreur lors generation des final outputs : {e}")
+
+    # --- Couche editoriale IA : choix du ton et generation du contenu de publication ---
+    try:
+        print('\n--- Generation editoriale IA ---')
+        print('Tons disponibles : inspirationnel, humoristique, emotionnel, educatif, autoritaire')
+        ton_choisi = input('Choisissez un ton IA (defaut emotionnel) : ').strip().lower()
+        if ton_choisi == '':
+            ton_choisi = 'emotionnel'
+        # normaliser quelques alias
+        if ton_choisi == 'inspirational':
+            ton_choisi = 'inspirationnel'
+
+        generate_editorial_content_for_final(base_client, ton_choisi=ton_choisi)
+    except Exception as e:
+        print(f"[WARN] Erreur pendant generation editoriale : {e}")
+
+    # --- Nettoyage des temporaires mais conservation du preview global ---
+    try:
+        cleanup_temp_and_move_preview(base_client, keep_preview=True)
+    except Exception as e:
+        print(f"[WARN] Erreur lors du nettoyage des temporaires : {e}")
+
+    # --- Archivage apres validation humaine ---
+    try:
+        arch = input("Souhaitez-vous archiver les fichiers valides maintenant ? (o/N) : ").strip().lower()
+        if arch == 'o' or arch == 'oui':
+            archive_validated(base_client)
+            # Optionnel : vider les anciens dossiers apres archivage
+            try:
+                # supprime les exports (laisser l'archive)
+                shutil.rmtree(os.path.join(base_client, 'exports'))
+                print(f"[CLEAN] Dossiers exports supprimes apres archivage pour {client}")
+            except Exception as e:
+                print(f"[WARN] Impossible de supprimer exports apres archivage : {e}")
+        else:
+            print("[INFO] Archivage differe - conservez preview_collage.jpg pour validation humaine.")
+    except Exception as e:
+        print(f"[WARN] Erreur lors du processus d'archivage : {e}")
+else:
+    print("[ERREUR] Aucun fichier export ")
+
+
+# 9. Nettoyage du dossier temporaire
+try:
+    if os.path.exists(temp):
+        for fichier in os.listdir(temp):
+            chemin_fichier = os.path.join(temp, fichier)
+            if os.path.isfile(chemin_fichier):
+                os.remove(chemin_fichier)
+        print(f"[INFO] Dossier temporaire nettoy  pour {client}")
+    else:
+        print(f"[INFO] Aucun dossier temporaire trouv  pour {client}")
+except Exception as e:
+    print(f"[ERREUR] Impossible de nettoyer le dossier temporaire : {e}")
+
+
+# 10. Ajout du logo sur photos et vid os
+def ajouter_logo(base_client, chemin_logo, position=("right", "bottom")):
+    """
+    Ajoute automatiquement le logo sur toutes les photos/vid os export es du client
+    """
+    dossier_export = os.path.join(base_client, "exports")
+
+    if not os.path.exists(chemin_logo):
+        print(f"[ERREUR] Logo introuvable : {chemin_logo}")
+        return
+
+    for dossier, _, fichiers in os.walk(dossier_export):
+        for fichier in fichiers:
+            chemin_fichier = os.path.join(dossier, fichier)
+            extension = os.path.splitext(fichier)[1].lower()
+
+            try:
+                # --- PHOTOS ---
+                if extension in [".jpg", ".jpeg", ".png"]:
+                    image = Image.open(chemin_fichier).convert("RGBA")
+                    logo = Image.open(chemin_logo).convert("RGBA")
+
+                    # Redimension du logo (10% largeur image)
+                    ratio = image.width // 10
+                    logo = logo.resize((ratio, int(logo.height * ratio / logo.width)))
+
+                    # Position
+                    if position == ("right", "bottom"):
+                        x = image.width - logo.width - 10
+                        y = image.height - logo.height - 10
+                    else:
+                        x, y = 10, 10
+
+                    # Fusion
+                    image.alpha_composite(logo, (x, y))
+                    image = image.convert("RGB")
+                    image.save(chemin_fichier, "JPEG")
+                    print(f"[LOGO] Ajout  sur photo : {chemin_fichier}")
+
+                # --- VIDEOS ---
+                elif extension in [".mp4", ".mov"]:
+                    clip = VideoFileClip(chemin_fichier)
+                    logo = (ImageClip(chemin_logo)
+                            .set_duration(clip.duration)
+                            .resize(width=clip.w // 10)
+                            .set_pos(position))
+
+                    final = CompositeVideoClip([clip, logo])
+                    final.write_videofile(
+                        chemin_fichier.replace(extension, f"_logo{extension}"),
+                        codec="libx264", audio_codec="aac", threads=4, preset="ultrafast"
+                    )
+                    print(f"[LOGO] Ajout  sur vid o : {chemin_fichier}")
+
+            except Exception as e:
+                print(f"[ERREUR] Impossible de traiter {chemin_fichier} : {e}")
+
+                # 11. Application du logo
+                chemin_logo = "C:/logos/arproject_logo.png"  # mets ton vrai chemin de logo ici
+                ajouter_logo(base_client, chemin_logo)
+
+from PIL import ImageEnhance
+import json
+
+# 12. Optimisation automatique des photos avec JSON
+def optimiser_images(base_client, client, profil):
+    """
+    Corrige automatiquement les photos export es en fonction des r glages JSON du profil
+    """
+    try:
+        # Charger les r glages JSON du profil
+        chemin_json = os.path.join("profils", f"{profil}.json")
+        if not os.path.exists(chemin_json):
+            print(f"[ERREUR] Aucun fichier JSON trouv  pour {profil}")
+            return
+
+        with open(chemin_json, "r", encoding="utf-8") as f:
+            reglage = json.load(f)
+
+        dossier_export = os.path.join(base_client, "exports")
+
+        for dossier, _, fichiers in os.walk(dossier_export):
+            for fichier in fichiers:
+                chemin_fichier = os.path.join(dossier, fichier)
+                extension = os.path.splitext(fichier)[1].lower()
+
+                if extension in [".jpg", ".jpeg", ".png"]:
+                    try:
+                        image = Image.open(chemin_fichier)
+
+                        # Ajustement luminosit 
+                        if "luminosite" in reglage:
+                            enhancer = ImageEnhance.Brightness(image)
+                            image = enhancer.enhance(reglage["luminosite"])
+
+                        # Ajustement contraste
+                        if "contraste" in reglage:
+                            enhancer = ImageEnhance.Contrast(image)
+                            image = enhancer.enhance(reglage["contraste"])
+
+                        # Ajustement saturation
+                        if "saturation" in reglage:
+                            enhancer = ImageEnhance.Color(image)
+                            image = enhancer.enhance(reglage["saturation"])
+
+                        # Sauvegarde
+                        image.save(chemin_fichier)
+                        print(f"[OPTIMISATION] Photo optimis e : {chemin_fichier}")
+
+                    except Exception as e:
+                        print(f"[ERREUR] Optimisation impossible pour {chemin_fichier} : {e}")
+
+    except Exception as e:
+        print(f"[ERREUR] Impossible de charger les r glages JSON : {e}")
+
+        import moviepy as mp
+
+
+
+# 14. Optimisation automatique des vid os avec JSON
+def optimiser_videos(base_client, client, profil):
+    """
+    Optimise et d coupe automatiquement les vid os selon les r glages JSON du profil
+    """
+    try:
+        # Charger les r glages JSON du profil
+        chemin_json = os.path.join("profils", f"{profil}.json")
+        if not os.path.exists(chemin_json):
+            print(f"[ERREUR] Aucun fichier JSON trouv  pour {profil}")
+            return
+
+        with open(chemin_json, "r", encoding="utf-8") as f:
+            reglage = json.load(f)
+
+        dossier_export = os.path.join(base_client, "exports")
+
+        for dossier, _, fichiers in os.walk(dossier_export):
+            for fichier in fichiers:
+                chemin_fichier = os.path.join(dossier, fichier)
+                extension = os.path.splitext(fichier)[1].lower()
+
+                if extension in [".mp4", ".mov"]:
+                    try:
+                        clip = VideoFileClip(chemin_fichier)
+
+                        # D coupage automatique (ex. 60s par segment pour TikTok)
+                        duree_max = reglage.get("duree_max", 60)
+                        nb_segments = int(np.ceil(clip.duration / duree_max))
+
+                        for i in range(nb_segments):
+                            start = i * duree_max
+                            end = min((i + 1) * duree_max, clip.duration)
+                            segment = clip.subclip(start, end)
+
+                            # Ajustements lumi re/contraste si pr sents dans JSON
+                            # (MoviePy n'a pas les m mes filtres que Pillow, ici on garde la structure)
+                            # Exemple : si besoin on peut ajouter filtres avanc s via OpenCV
+
+                            sortie = chemin_fichier.replace(
+                                extension,
+                                f"_part{i+1}{extension}"
+                            )
+                            segment.write_videofile(
+                                sortie,
+                                codec="libx264",
+                                audio_codec="aac",
+                                threads=4,
+                                preset="ultrafast"
+                            )
+                            print(f"[OPTIMISATION] Vid o d coup e : {sortie}")
+
+                    except Exception as e:
+                        print(f"[ERREUR] Optimisation impossible pour {chemin_fichier} : {e}")
+
+    except Exception as e:
+        print(f"[ERREUR] Impossible de charger les r glages JSON : {e}")
+
+
+# 13. Optimisation auto
+optimiser_images(base_client, client, profil)
+
+for category in ["post", "story", "carousel"]:
+    if category in ["post", "story", "carousel"]:
+        print(f"[INFO] Cat gorie trouv e : {category}")
+
+
+import numpy as np
+
+# 15. Optimisation auto vid os
+optimiser_videos(base_client, client, profil)
+
+import json
+import os
+
+def charger_bloc16():
+    fichiers = ["profiles.json", "ism_profiles.json"]
+    for fichier in fichiers:
+        if os.path.exists(fichier):
+            with open(fichier, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if "bloc_16" in data:
+                    print(f"Bloc 16 trouv  dans {fichier}")
+                    return data["bloc_16"]
+    return None
+
+# === Bloc 16 : Scheduler IA ===
+import json
+import os
+
+def charger_bloc16():
+    fichiers = ["ism_profiles.json", "profiles.json"]  # Priorit  ISM puis fallback Profiles
+
+    for fichier in fichiers:
+        if os.path.exists(fichier):
+            with open(fichier, "r", encoding="utf-8") as f:
+                try:
+                    data = json.load(f)
+                except json.JSONDecodeError as e:
+                    print(f"Erreur JSON dans {fichier}: {e}")
+                    continue
+
+                if "bloc_16" in data:
+                    print(f"Bloc 16 trouv  dans {fichier}")
+                    return data["bloc_16"]
+
+    print("Bloc 16 non trouv  dans ism_profiles.json ni profiles.json")
+    return None
+
+
+bloc16 = charger_bloc16()
+
+if bloc16:
+    print("=== Bloc 16 : Scheduler IA ===")
+    print("Module :", bloc16.get("module", ""))
+    print("Description :", bloc16.get("description", ""))
+    print("Programmation intelligente :", bloc16.get("programmation_intelligente", {}))
+    print("Multi-r seaux :", bloc16.get("multi_reseaux", {}))
+    print("Personnalisation client :", bloc16.get("personnalisation_client", {}))
+    print("Validation humaine finale :", bloc16.get("validation_humaine_finale", {}))
+else:
+    print("Bloc 16 introuvable.")
+
+# === Bloc 17 : Analyse Statistiques ===
+import json
+import os
+
+def charger_bloc17():
+    fichiers = ["ism_profiles.json", "profiles.json"]  # Priorit  ISM puis fallback Profiles
+
+    for fichier in fichiers:
+        if os.path.exists(fichier):
+            with open(fichier, "r", encoding="utf-8") as f:
+                try:
+                    data = json.load(f)
+                except json.JSONDecodeError as e:
+                    print(f"Erreur JSON dans {fichier}: {e}")
+                    continue
+
+                if "bloc_17" in data:
+                    print(f"Bloc 17 trouv  dans {fichier}")
+                    return data["bloc_17"]
+
+    print("Bloc 17 non trouv  dans ism_profiles.json ni profiles.json")
+    return None
+
+
+bloc17 = charger_bloc17()
+
+if bloc17:
+    print("=== Bloc 17 : Analyse Statistiques ===")
+    print("Module :", bloc17.get("module", ""))
+    print("Description :", bloc17.get("description", ""))
+    print("Indicateurs suivis :", bloc17.get("indicateurs_suivis", {}))
+    print("Rapports mensuels :", bloc17.get("rapports_mensuels", {}))
+    print("Alertes intelligentes :", bloc17.get("alertes_intelligentes", {}))
+    print("Export client :", bloc17.get("export_client", {}))
+else:
+    print("Bloc 17 introuvable.")
+
+# === Bloc 18 : Hooks & Hashtags IA ===
+import json
+import os
+import random
+
+
+def charger_bloc18():
+    fichier = "ism_profiles.json"
+    try:
+        with open(fichier, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        print(f"[OK] Bloc 18 trouve dans {fichier}")
+        return data.get("bloc_18", {})
+    except FileNotFoundError:
+        print(f"[ERR] Bloc 18 non trouve dans {fichier}")
+        return None
+
+
+bloc18 = charger_bloc18()
+if bloc18:
+    # Charger le JSON complet pour acceder aux autres blocs
+    with open("ism_profiles.json", "r", encoding="utf-8") as f:
+        profil_data = json.load(f)
+
+    print("Hooks :", lire_bloc(profil_data, "bloc_22"))
+    print("Hashtags strategiques :", lire_bloc(profil_data, "bloc_25"))
+    print("Retouches auto photo/video :", lire_bloc(profil_data, "bloc_16"))
+    print("Optimisations IA :", lire_bloc(profil_data, "bloc_20"))
+    print("Retouches IA :", lire_bloc(profil_data, "bloc_16"))
+# --- Export automatique des hooks, hashtags et retouches IA ---
+export_path = os.path.join(os.getcwd(), "Clients", "Exports", "hashtags_hooks.json")
+
+os.makedirs(os.path.dirname(export_path), exist_ok=True)
+
+with open(export_path, "w", encoding="utf-8") as f:
+    json.dump({
+        "hooks": lire_bloc(profil_data, "bloc_22"),
+        "hashtags": lire_bloc(profil_data, "bloc_25"),
+        "reponses_auto": lire_bloc(profil_data, "bloc_16"),
+        "retouches": lire_bloc(profil_data, "bloc_20")
+    }, f, indent=4, ensure_ascii=False)
+
+print(f"[OK] Fichier exporte : {export_path}")
+
+
+# === Bloc 19 - Montage photo/video automatique ===
+# Combine automatiquement images et videos retenues pour creer des montages
+# Code desactive - exemple de fonction:
+# def bloc_19_montage_auto(client_path, fichiers_acceptes):
+#     montage_path = os.path.join(client_path, "Exports", "Montages")
+#     os.makedirs(montage_path, exist_ok=True)
+#     images = [f for f in fichiers_acceptes if f.lower().endswith((".jpg", ".jpeg", ".png"))]
+#     videos = [f for f in fichiers_acceptes if f.lower().endswith((".mp4", ".mov", ".avi"))]
+#     ... (code commente)
+
+
+
+# === Bloc 20 : R ponses Automatis es Humanis es ===
+import json
+import os
+import random
+
+
+def charger_bloc20():
+    fichiers = ["ism_profiles.json", "profiles.json"]
+    for fichier in fichiers:
+        if os.path.exists(fichier):
+            with open(fichier, "r", encoding="utf-8") as f:
+                try:
+                    data = json.load(f)
+                except json.JSONDecodeError as e:
+                    print(f"Erreur JSON dans {fichier} : {e}")
+                    continue
+                if "bloc_20" in data:
+                    return data["bloc_20"]
+    print("  Bloc 20 non trouv  dans ism_profiles.json ni profiles.json")
+    return {}
+
+
+# Utilisation du bloc 20
+bloc20 = charger_bloc20()
+
+if bloc20:
+    print("===   Bloc 20 : R ponses Automatis es Humanis es ===")
+
+    # R cup rer les r ponses types depuis le JSON
+    reponses = bloc20.get("reponses_types", [])
+
+
+def charger_bloc21():
+    fichiers = ["ism_profiles.json", "profiles.json"]
+    for fichier in fichiers:
+        if os.path.exists(fichier):
+            with open(fichier, "r", encoding="utf-8") as f:
+                try:
+                    data = json.load(f)
+                except json.JSONDecodeError as e:
+                    print(f"Erreur JSON dans {fichier}: {e}")
+                    continue
+
+                if "bloc_21" in data:
+                    print(f"Bloc 21 trouv  dans {fichier}")
+                    return data["bloc_21"]
+
+    print("Bloc 21 non trouv  dans ism_profiles.json ni profiles.json")
+    return None
+
+
+bloc21 = charger_bloc21()
+
+if bloc21:
+    print("=== Bloc 21 : Notifications & Alertes IA ===")
+
+    # Types d'alertes
+    alertes = bloc21.get("alertes", {})
+    if alertes:
+        print("Types d'alertes d finis :", alertes)
+
+    # Seuils de d clenchement
+    seuils = bloc21.get("seuils", {})
+    if seuils:
+        print("Seuils de d clenchement :", seuils)
+
+    # Mode de notification
+    notification = bloc21.get("mode_notification", [])
+    if notification:
+        print("Modes de notification disponibles :", ", ".join(notification))
+
+    # Validation finale
+    validation = bloc21.get("validation_humaine", True)
+    print("Validation humaine requise :", validation)
+else:
+    print("Bloc 21 introuvable.")
+
+# === Bloc 22 : Rapports Automatis s (Export Client) ===
+import json
+import os
+from datetime import datetime
+
+def charger_bloc22():
+    fichiers = ["ism_profiles.json", "profiles.json"]  # Priorit  ISM puis fallback Profiles
+
+    for fichier in fichiers:
+        if os.path.exists(fichier):
+            with open(fichier, "r", encoding="utf-8") as f:
+                try:
+                    data = json.load(f)
+                except json.JSONDecodeError as e:
+                    print(f"Erreur JSON dans {fichier}: {e}")
+                    continue
+
+                if "bloc_22" in data:
+                    print(f"Bloc 22 trouv  dans {fichier}")
+                    return data["bloc_22"]
+
+    print("Bloc 22 non trouv  dans ism_profiles.json ni profiles.json")
+    return None
+
+
+bloc22 = charger_bloc22()
+
+if bloc22:
+    print("=== Bloc 22 : Rapports Automatis s (Export Client) ===")
+
+    # Indicateurs inclus
+    indicateurs = bloc22.get("indicateurs", [])
+    if indicateurs:
+        print("Indicateurs inclus dans le rapport :", ", ".join(indicateurs))
+
+    # Formats disponibles
+    formats = bloc22.get("formats_export", [])
+    if formats:
+        print("Formats d'export disponibles :", ", ".join(formats))
+
+    # G n ration d'un export fictif
+    export_nom = f"rapport_client_{datetime.now().strftime('%Y%m%d')}.json"
+    with open(export_nom, "w", encoding="utf-8") as f:
+        json.dump({"exemple": "rapport g n r  automatiquement"}, f, indent=4, ensure_ascii=False)
+    print(f"  Rapport g n r  : {export_nom}")
+
+    # Validation finale
+    validation = bloc22.get("validation_humaine", True)
+    print("Validation humaine requise :", validation)
+else:
+    print("Bloc 22 introuvable.")
+
+# === Bloc 23 : Gestion Multicanal (Diffusion coordonn e) ===
+import json
+import os
+
+def charger_bloc23():
+    fichiers = ["ism_profiles.json", "profiles.json"]  # Priorit  ISM puis fallback Profiles
+
+    for fichier in fichiers:
+        if os.path.exists(fichier):
+            with open(fichier, "r", encoding="utf-8") as f:
+                try:
+                    data = json.load(f)
+                except json.JSONDecodeError as e:
+                    print(f"Erreur JSON dans {fichier}: {e}")
+                    continue
+
+                if "bloc_23" in data:
+                    print(f"Bloc 23 trouv  dans {fichier}")
+                    return data["bloc_23"]
+
+    print("Bloc 23 non trouv  dans ism_profiles.json ni profiles.json")
+    return None
+
+
+bloc23 = charger_bloc23()
+
+if bloc23:
+    print("=== Bloc 23 : Gestion Multicanal ===")
+
+    # R seaux s lectionn s
+    reseaux = bloc23.get("reseaux", [])
+    if reseaux:
+        print("R seaux cibl s :", ", ".join(reseaux))
+
+    # Adaptations sp cifiques
+    adaptations = bloc23.get("adaptations", {})
+    if adaptations:
+        print("Adaptations par r seau :", adaptations)
+
+    # Mode diffusion
+    mode = bloc23.get("mode_diffusion", "simultanee")
+    print("Mode de diffusion :", mode)
+
+    # Validation finale
+    validation = bloc23.get("validation_humaine", True)
+    print("Validation humaine requise :", validation)
+else:
+    print("Bloc 23 introuvable.")
+
+# === Bloc 24 : Calendrier  ditorial Automatis  ===
+import json
+import os
+from datetime import datetime
+
+def charger_bloc24():
+    fichiers = ["ism_profiles.json", "profiles.json"]  # Priorit  ISM puis fallback Profiles
+
+    for fichier in fichiers:
+        if os.path.exists(fichier):
+            with open(fichier, "r", encoding="utf-8") as f:
+                try:
+                    data = json.load(f)
+                except json.JSONDecodeError as e:
+                    print(f"Erreur JSON dans {fichier}: {e}")
+                    continue
+
+                if "bloc_24" in data:
+                    print(f"Bloc 24 trouv  dans {fichier}")
+                    return data["bloc_24"]
+
+    print("Bloc 24 non trouv  dans ism_profiles.json ni profiles.json")
+    return None
+
+
+# === Bloc 25 : Archives & Historique des Publications ===
+import json
+import os
+from datetime import datetime
+
+def charger_bloc25():
+    fichiers = ["ism_profiles.json", "profiles.json"]  # Priorit  ISM puis fallback Profiles
+
+    for fichier in fichiers:
+        if os.path.exists(fichier):
+            with open(fichier, "r", encoding="utf-8") as f:
+                try:
+                    data = json.load(f)
+                except json.JSONDecodeError as e:
+                    print(f"Erreur JSON dans {fichier}: {e}")
+                    continue
+
+                if "bloc_25" in data:
+                    print(f"Bloc 25 trouv  dans {fichier}")
+                    return data["bloc_25"]
+
+    print("Bloc 25 non trouv  dans ism_profiles.json ni profiles.json")
+    return None
+
+
+bloc25 = charger_bloc25()
+
+if bloc25:
+    print("=== Bloc 25 : Archives & Historique ===")
+
+    archives = bloc25.get("archives", [])
+    if archives:
+        print(f"Nombre total de publications archiv es : {len(archives)}")
+        for pub in archives:
+            date = pub.get("date", datetime.now().strftime("%Y-%m-%d"))
+            reseau = pub.get("reseau", "inconnu")
+            contenu = pub.get("contenu", "non d fini")
+            performance = pub.get("performance", "N/A")
+            print(f"- {date} | {reseau} | {contenu} | Performance : {performance}")
+    else:
+        print("Aucune archive disponible.")
+
+    comparatif = bloc25.get("comparatif", {})
+    if comparatif:
+        print("Comparatif de performance :", comparatif)
+
+    validation = bloc25.get("validation_humaine", True)
+    print("Validation humaine requise :", validation)
+else:
+    print("Bloc 25 introuvable.")
+
+# === Bloc 26 : V rification des Librairies Pillow & MoviePy ===
+import importlib.util
+import subprocess
+import sys
+
+def verifier_librairie(nom_package):
+    spec = importlib.util.find_spec(nom_package)
+    return spec is not None
+
+def installer_librairie(nom_package):
+    print(f"Tentative d'installation de {nom_package}...")
+    subprocess.check_call([sys.executable, "-m", "pip", "install", nom_package])
+
+def charger_bloc26():
+    librairies = ["PIL", "moviepy.editor"]  # PIL = Pillow
+    etat = {}
+
+    for lib in librairies:
+        if verifier_librairie(lib.split(".")[0]):  # test par nom simple
+            etat[lib] = "  install "
+        else:
+            etat[lib] = "  manquant"
+            try:
+                installer_librairie(lib.split(".")[0])
+                etat[lib] = "  install  apr s pip"
+            except Exception as e:
+                etat[lib] = f"  erreur : {e}"
+
+    return etat
+
+
+bloc26 = charger_bloc26()
+
+print("=== Bloc 26 : V rification Librairies ===")
+for lib, status in bloc26.items():
+    print(f"{lib} : {status}")
+
+
+def executer_bloc_27_textes(client_path, profil_json):
+    """
+    Bloc 27 : Compatibilite double structure JSON (stats_auto / backup_auto)
+    + Intervention IA pour completer / corriger si necessaire
+    """
+
+    fichiers = ["stats_auto.json", "backup_auto.json"]
+    data = {}
+
+    # Lecture des fichiers existants
+    for fichier in fichiers:
+        chemin = os.path.join(client_path, fichier)
+        if os.path.exists(chemin):
+            try:
+                with open(chemin, "r", encoding="utf-8") as f:
+                    data[fichier] = json.load(f)
+                print(f"[INFO] {fichier} charge avec succes")
+            except Exception as e:
+                print(f"[ERREUR] Impossible de lire {fichier} : {e}")
+        else:
+            print(f"[ALERTE] {fichier} est manquant, IA va tenter de completer")
+
+    # Comparaison et IA pour completer
+    stats = data.get("stats_auto.json", {})
+    backup = data.get("backup_auto.json", {})
+
+    if not stats and not backup:
+        print("[ERREUR] Aucun fichier de stats trouve (stats_auto.json ni backup_auto.json)")
+        return
+
+    # Fusion intelligente avec IA
+    fusion = stats.copy()
+    for cle, valeur in backup.items():
+        if cle not in fusion or not fusion[cle]:
+            # IA comble le vide
+            fusion[cle] = valeur if valeur else f"[IA] Valeur estimee pour {cle}"
+
+    # Verification coherence
+    incoherences = []
+    for cle in fusion.keys():
+        if cle in stats and cle in backup and stats[cle] != backup[cle]:
+            incoherences.append(cle)
+
+    if incoherences:
+        print(f"[ALERTE] Incoherences detectees sur : {', '.join(incoherences)}")
+        # IA propose une correction
+        for cle in incoherences:
+            fusion[cle] = f"[IA] Correction proposee pour {cle}"
+
+    # Sauvegarde du fichier fusionne
+    chemin_fusion = os.path.join(client_path, "fusion_bloc27.json")
+    with open(chemin_fusion, "w", encoding="utf-8") as f:
+        json.dump(fusion, f, indent=4, ensure_ascii=False)
+    print(f"[OK] Fichier fusionne sauvegarde : {chemin_fusion}")
+
+    # Journalisation finale
+    if incoherences:
+        print("[BLOC 27] IA a corrige des incoherences dans les donnees.")
+    else:
+        print("[BLOC 27] Donnees coherentes [OK]")
+
+
+# Bloc 27 et 28 - Compatibilit  double structure JSON
+# (stats_auto/backup_auto ou bloc_27/bloc_28)
+"""
+Bloc 27 et 28 - Compatibilit  double structure JSON
+(stats_auto/backup_auto ou bloc_27/bloc_28)
+"""
+
+# Bloc 27
+stats_auto = data.get("stats_auto") or data.get("bloc_27")
+if stats_auto and stats_auto.get("active", True):
+    print("\n=== Bloc 27 : Analyse automatis e des m dias ===")
+    if "description" in stats_auto:
+        print(f"Description : {stats_auto['description']}")
+    if "fonctions" in stats_auto:
+        for fonction in stats_auto["fonctions"]:
+            print(f"- {fonction}")
+    if "securite" in stats_auto:
+        print(f"S curit  activ e : {stats_auto['securite']}")
+    if "fallback" in stats_auto:
+        print(f"Mode fallback : {stats_auto['fallback']}")
+
+# Bloc 28
+backup_auto = data.get("backup_auto") or data.get("bloc_28")
+if backup_auto and backup_auto.get("active", True):
+        print("\n=== Bloc 28 : Sauvegarde automatis e ===")
+        if "description" in backup_auto:
+            print(f"Description : {backup_auto['description']}")
+        if "fonctions" in backup_auto:
+            for fonction in backup_auto["fonctions"]:
+                print(f"- {fonction}")
+        if "backup" in backup_auto:
+            print(f"Backup activ  : {backup_auto['backup']}")
+        if "reessais" in backup_auto:
+            print(f"Nombre de r essais : {backup_auto['reessais']}")
+
+
+def executer_bloc_29_stats(client_path, fichiers_acceptes):
+# Bloc 30 : Gestion des exports statistiques
+
+
+    # Definir un chemin client par defaut si absent
+    if "client_path" not in globals():
+        client_path = os.path.join(os.getcwd(), "Clients")
+
+    # Construire le chemin stats
+    stats_path = os.path.join(client_path, "Exports", "Stats")
+
+    # Verifie que le dossier existe sinon le cree
+    os.makedirs(stats_path, exist_ok=True)
+
+    print(f"📊 Dossier stats pret dans : {stats_path}")
+
+    # Bloc 29 - Generation de statistiques automatiques
+    fichiers_acceptes = os.listdir(client_path)
+
+
+    nb_photos = len([f for f in fichiers_acceptes if f.lower().endswith((".jpg", ".jpeg", ".png"))])
+    nb_videos = len([f for f in fichiers_acceptes if f.lower().endswith((".mp4", ".mov", ".avi"))])
+
+    rapport = {
+        "photos_accept es": nb_photos,
+        "videos_accept es": nb_videos,
+        "total": nb_photos + nb_videos
+    }
+
+    try:
+        import json
+        with open(os.path.join(stats_path, "rapport_stats.json"), "w", encoding="utf-8") as f:
+            json.dump(rapport, f, indent=4, ensure_ascii=False)
+    except Exception as e:
+        print(f"[Bloc 29] Erreur g n ration stats : {e}")
+
+from PIL import Image, ImageEnhance   # Mets ca en haut du script (avec les autres imports)
+
+def executer_bloc_30_optimisation(client_path, fichiers_acceptes):
+    # === Bloc 19 : Montage photo/video automatique ===
+
+    for f in fichiers_acceptes:
+        try:
+            if f.lower().endswith((".jpg", ".jpeg", ".png")):
+                img = Image.open(f)
+                img = ImageEnhance.Brightness(img).enhance(1.05)
+                img = ImageEnhance.Contrast(img).enhance(1.1)
+                img.save(f, optimize=True, quality=90)
+
+            elif f.lower().endswith((".mp4", ".mov", ".avi")):
+                from moviepy import VideoFileClip
+                clip = VideoFileClip(f)
+                clip.write_videofile(f.replace(".mp4", "_optimis .mp4"), codec="libx264", bitrate="800k")
+
+        except Exception as e:
+            print(f"[Bloc 30] Erreur optimisation avanc e : {e}")
+
+
+# === Bloc 31 : Pr visualisation intelligente multi-r seaux (Confirmation '  mon image') ===
+def afficher_preview(bloc31):
+    print("\n=== Bloc 31 : Pr visualisation intelligente multi-r seaux ===")
+    print("Description :", bloc31.get("description", "Non sp cifi e"))
+
+    reseaux = bloc31.get("reseaux_supportes", [])
+    print("R seaux support s :", ", ".join(reseaux))
+
+    options = bloc31.get("options_preview", {})
+    if options:
+        print("\nOptions de pr visualisation par r seau :")
+        for reseau, liste in options.items():
+            print(f"- {reseau} :", ", ".join(liste))
+
+    elements = bloc31.get("elements_affiches", [])
+    print("\n l ments affich s :", ", ".join(elements))
+
+    confirmation = bloc31.get("confirmation_client", "Non d fini")
+    print("\nConfirmation client propos e :", confirmation)
+
+    print("\nConclusion :", bloc31.get("conclusion", "Non sp cifi e"))
+
+def executer_bloc_32_compression(client_path, fichiers_acceptes):
+    """
+
+
+
+# === Bloc 32 : Compression automatique des images ===
+from PIL import Image
+
+def executer_bloc_32_compression(client_path, fichiers_acceptes):
+    # Dossier ou on va sauvegarder les images compressees
+    compressed_path = os.path.join(os.getcwd(), "Exports", "Compressed")
+    os.makedirs(compressed_path, exist_ok=True)
+
+    print(f"\n📦 Compression des images vers : {compressed_path}")
+
+    for f in fichiers_acceptes:
+        if f.lower().endswith((".jpg", ".jpeg", ".png")):
+            try:
+                img = Image.open(f)
+                output_file = os.path.join(compressed_path, os.path.basename(f))
+                img.save(output_file, optimize=True, quality=80)
+                print(f"[OK] {f} compressee -> {output_file}")
+            except Exception as e:
+                print(f"[ERR] Erreur sur {f} : {e}")
+
+
+
+# === Bloc 34 : Rapport mensuel automatique (PDF + HTML) ===
+
+
+# --- G n ration PDF ---
+def generer_pdf(bloc34, client, stats):
+    dossier = bloc34.get("dossier_export", "rapports_clients/")
+    os.makedirs(dossier, exist_ok=True)
+    fichier_pdf = os.path.join(dossier, f"{client}_rapport.pdf")
+
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Arial", size=14)
+
+    pdf.cell(200, 10, f"Rapport Mensuel - {client}", ln=True, align="C")
+    pdf.ln(10)
+
+    pdf.set_font("Arial", size=12)
+    for section, contenu in stats.items():
+        pdf.multi_cell(0, 10, f"  {section.capitalize()} : {contenu}")
+        pdf.ln(5)
+
+    pdf.output(fichier_pdf)
+    print(f"  Rapport PDF g n r  : {fichier_pdf}")
+
+
+# === Bloc 36 : Controle Qualite & Alertes ===
+def executer_bloc_36(contenu):
+    """
+    Bloc 36 : Controle Qualite & Alertes
+    Verifie orthographe, hashtags, coherence et formats fichiers
+    """
+    alertes = []
+
+    # V rif texte
+    if "texte" in contenu:
+        if any(mot.isupper() for mot in contenu["texte"].split()):
+            alertes.append("  Texte contient trop de majuscules (ton agressif).")
+
+    # V rif hashtags
+    if "hashtags" in contenu:
+        hashtags = contenu["hashtags"]
+        if len(hashtags) > 12:
+            alertes.append("  Trop de hashtags (max recommand  = 10-12).")
+        if len(hashtags) != len(set(hashtags)):
+            alertes.append("  Hashtags dupliqu s d tect s.")
+
+    # V rif fichiers
+    if "fichier" in contenu:
+        if not contenu["fichier"].endswith((".png", ".jpg", ".mp4")):
+            alertes.append("Format fichier non supporte.")
+
+    # Resultat
+    if alertes:
+        print("=== Rapport Bloc 36 - Alertes IA ===")
+        for al in alertes:
+            print(al)
+        print("Controle humain recommande avant publication.")
+    else:
+        print("Bloc 36 valide - Aucun probleme detecte.")
+
+# --- Bloc 37 : Veille Concurrentielle en temps reel ---
+def executer_bloc_37(contenu_client, donnees_concurrents):
+    """
+    Bloc 37 : Veille Concurrentielle
+    Compare activite du client avec celle des concurrents.
+    """
+    print("=== Rapport Bloc 37 - Veille Concurrentielle ===")
+
+    freq_client = contenu_client.get("frequence_posts", 0)
+    eng_client = contenu_client.get("engagement", 0)
+
+    for concurrent in donnees_concurrents:
+        nom = concurrent.get("nom", "Concurrent X")
+        freq = concurrent.get("frequence_posts", 0)
+        eng = concurrent.get("engagement", 0)
+
+        # Comparatif
+        diff_freq = freq_client - freq
+        diff_eng = eng_client - eng
+
+        print(f"  Comparatif avec {nom}:")
+        print(f"     Diff rence fr quence : {diff_freq:+}")
+        print(f"     Diff rence engagement : {diff_eng:+.1f}%")
+
+    print("  Bloc 37 valid  - Analyse concurrentielle effectu e.")
+
+
+# --- Bloc 38 : Gestion des erreurs & logs ---
+import logging
+
+logging.basicConfig(
+    filename="logs/universalpy.log",
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s"
+)
+
+def executer_bloc_38(message="Test log Bloc 38", niveau="INFO"):
+    """
+    Bloc 38 : Gestion des erreurs & logs
+    Enregistre les  v nements dans un fichier log.
+    """
+    if niveau == "INFO":
+        logging.info(message)
+    elif niveau == "WARNING":
+        logging.warning(message)
+    elif niveau == "ERROR":
+        logging.error(message)
+    elif niveau == "CRITICAL":
+        logging.critical(message)
+    else:
+        logging.debug(message)
+
+    print(f"  Bloc 38 - Log enregistr  ({niveau}): {message}")
+
+
+# --- Bloc 39 : Automatisation des envois ---
+import smtplib
+from email.mime.multipart import MIMEMultipart
+from email.mime.base import MIMEBase
+from email import encoders
+import os
+
+def executer_bloc_39(fichiers_a_envoyer, destinataires):
+    """
+    Bloc 39 : Automatisation des envois avec confirmation logs
+    """
+    try:
+        expediteur = "no-reply@ar-project.com"   #   personnaliser
+        serveur = smtplib.SMTP("smtp.exemple.com", 587)  #   Config SMTP   adapter
+        serveur.starttls()
+        serveur.login(expediteur, "motdepasse")  #   s curiser plus tard
+
+        for dest in destinataires.values():
+            msg = MIMEMultipart()
+            msg["From"] = expediteur
+            msg["To"] = dest
+            msg["Subject"] = "Envoi automatique   AR Project"
+
+            # Pi ces jointes
+            for fichier in fichiers_a_envoyer:
+                if os.path.exists(fichier):
+                    part = MIMEBase("application", "octet-stream")
+                    with open(fichier, "rb") as f:
+                        part.set_payload(f.read())
+                    encoders.encode_base64(part)
+                    part.add_header("Content-Disposition", f"attachment; filename={os.path.basename(fichier)}")
+                    msg.attach(part)
+
+            # Envoi
+            serveur.send_message(msg)
+
+        serveur.quit()
+
+        # Confirmation log (Bloc 38)
+        executer_bloc_38(message="Bloc 39 ex cut  avec succ s - envois r alis s.", niveau="INFO")
+
+    except Exception as e:
+        executer_bloc_38(message=f"Bloc 39 erreur lors des envois : {str(e)}", niveau="ERROR")
+
+        # === Bloc 40   Pr paration JSON & dossiers ===
+        def charger_profils():
+            try:
+                with open("profile.json", "r", encoding="utf-8") as f:
+                    profils = json.load(f)
+                with open("ism.json", "r", encoding="utf-8") as f:
+                    ism = json.load(f)
+                return profils, ism
+            except Exception as e:
+                print(f"[ERREUR] Impossible de charger les JSON : {e}")
+                return {}, {}
+
+        def preparer_dossiers(client, reseaux):
+            base = os.path.join("Clients", client, "Exports")
+            sous_dossiers = ["Post/Photos", "Post/Videos",
+                             "Story/Photos", "Story/Videos",
+                             "Carousel/Photos", "Carousel/Videos",
+                             "Reel/Photos", "Reel/Videos"]
+            for r in reseaux:
+                for s in sous_dossiers:
+                    os.makedirs(os.path.join(base, r, s), exist_ok=True)
+            return base
+
+        # === Bloc 41   Dispatch & retouche images ===
+        def traiter_images(client, reseaux, seuil, profils, ism):
+            temp_dir = os.path.join("Clients", client, "Temp")
+            for fichier in os.listdir(temp_dir):
+                if fichier.lower().endswith((".jpg", ".jpeg", ".png")):
+                    chemin = os.path.join(temp_dir, fichier)
+                    try:
+                        img = Image.open(chemin).convert("RGB")
+                        score = evaluer_image(img)  # luminosit /nettet /couleur
+
+                        if score >= seuil:
+                            img = optimiser_image(img, profils, ism)  # recadrage, contraste, flou arri re-plan
+                            for r in reseaux:
+                                for cible in ["Post/Photos", "Story/Photos", "Carousel/Photos", "Reel/Photos"]:
+                                    img.save(os.path.join("Clients", client, "Exports", r, cible, fichier))
+                        else:
+                            print(f"[REJET ] {fichier} score={score}")
+                    except Exception as e:
+                        print(f"[ERREUR IMAGE] {fichier} : {e}")
+
+        # === Bloc 42   Dispatch & d coupe vid os ===
+        def traiter_videos(client, reseaux, seuil, profils, ism):
+            temp_dir = os.path.join("Clients", client, "Temp")
+            for fichier in os.listdir(temp_dir):
+                if fichier.lower().endswith((".mp4", ".mov", ".avi")):
+                    chemin = os.path.join(temp_dir, fichier)
+                    try:
+                        clip = VideoFileClip(chemin)
+                        score = evaluer_video(clip)  # nettet , luminosit , stabilit 
+
+                        if score >= seuil:
+                            meilleurs_segments = extraire_meilleurs_segments(clip, profils, ism)
+                            for i, seg in enumerate(meilleurs_segments):
+                                for r in reseaux:
+                                    for cible in ["Post/Videos", "Story/Videos", "Carousel/Videos", "Reel/Videos"]:
+                                        export_path = os.path.join("Clients", client, "Exports", r, cible,
+                                                                   f"{i}_{fichier}")
+                                        seg.write_videofile(export_path, codec="libx264", audio_codec="aac")
+                        else:
+                            print(f"[REJET ] {fichier} score={score}")
+                    except Exception as e:
+                        print(f"[ERREUR VIDEO] {fichier} : {e}")
+
+        # === Bloc 43   G n ration hooks & hashtags ===
+        def generer_contenu(client, reseaux, profils):
+            hooks = profils.get("hooks", ["Votre contenu optimis  par AR-Project !"])
+            hashtags = profils.get("hashtags", ["#ARProject", "#IA", "#MarketingDigital"])
+            export_dir = os.path.join("Clients", client, "Exports", "Texte")
+            os.makedirs(export_dir, exist_ok=True)
+
+            with open(os.path.join(export_dir, "accroches_hashtags.txt"), "w", encoding="utf-8") as f:
+                f.write("Hooks :\n")
+                for h in hooks:
+                    f.write(f"- {h}\n")
+                f.write("\nHashtags :\n")
+                for ht in hashtags:
+                    f.write(f"{ht} ")
+
+        # === Bloc 44   Reporting automatique ===
+        def generer_reporting(client, reseaux):
+            base = os.path.join("Clients", client, "Exports")
+            report = {"client": client, "reseaux": reseaux, "exports": {}}
+
+            for r in reseaux:
+                report["exports"][r] = {}
+                for racine, _, fichiers in os.walk(os.path.join(base, r)):
+                    rel = os.path.relpath(racine, base)
+                    report["exports"][r][rel] = len(fichiers)
+
+            with open(os.path.join(base, "reporting.json"), "w", encoding="utf-8") as f:
+                json.dump(report, f, indent=4, ensure_ascii=False)
+
+        # === Bloc 45   Lancement complet ===
+        def executer_blocs(client, reseaux, seuil):
+            profils, ism = charger_profils()
+            base = preparer_dossiers(client, reseaux)
+            traiter_images(client, reseaux, seuil, profils, ism)
+            traiter_videos(client, reseaux, seuil, profils, ism)
+            generer_contenu(client, reseaux, profils)
+            generer_reporting(client, reseaux)
+            print(f"[OK] Traitement complet termin  pour {client}.")
+
+        # === Bloc 46   Appel automatique final ===
+        if __name__ == "__main__":
+            client = input("Nom du client : ").strip()
+            seuil = int(input("Seuil qualit  IA (0-100) : ").strip())
+            print("R seaux disponibles : Instagram, Facebook, TikTok, Snapchat, LinkedIn, Twitter")
+            reseaux = input("S lection des r seaux (s par s par des virgules) : ").split(",")
+
+            # Nettoyage des espaces
+            reseaux = [r.strip() for r in reseaux if r.strip()]
+
+            # Lancer la cha ne compl te
+            executer_blocs(client, reseaux, seuil)
+
+        # === Reporting final ===
+        # Ensure 'log' and 'mode_traitement' exist
+        if 'log' not in locals():
+            log = []
+        if 'mode_traitement' not in locals():
+            mode_traitement = 'default'
+
+        rapport_path = f"Clients/{client}/Exports/rapport_bloc_41_45.txt"
+        try:
+            with open(rapport_path, "w", encoding="utf-8") as r:
+                r.write("\n".join(log))
+            print(f"  Bloc 41-45 termin  pour {client} ({mode_traitement})   Rapport g n r .")
+        except Exception as e:
+            print(f"[WARN] Impossible d'ecrire le rapport final : {e}")
+
+    def executer_sequence(client_nom, profil_json):
+        try:
+            print(f"\n=== D but de la s quence compl te pour {client_nom} ===")
+
+            executer_bloc_40(client_nom, profil_json)  # Dispatch
+            executer_bloc_41(client_nom, profil_json)  # Tri & retouches IA
+            executer_bloc_42(client_nom, profil_json)  # Reporting multir seaux
+            executer_bloc_43(client_nom, profil_json)  # Statistiques IA
+            executer_bloc_44(client_nom, profil_json)  # G n ration automatique
+            executer_bloc_45(client_nom, profil_json)  # Export final
+            executer_bloc_46(client_nom, profil_json)  #   Montage IA (Carousels, Reels, Stories)
+
+            print(f"=== S quence compl te termin e avec succ s pour {client_nom} ===")
+
+        except Exception as e:
+            print(f"  Erreur dans la s quence : {e}")
+
+            # --- Appels sp cifiques pour les blocs 27 et 28 ---
+            charger_bloc(27)
+            charger_bloc(28)
+
+    # === Chemin automatique du fichier de configuration IA ===
+    CONFIG_IA_PATH = os.path.join("archives", "IA", "config_IA.json")
+
+    # === Chargement et initialisation du module IA Universal ===
+    def charger_config_IA(chemin_config=CONFIG_IA_PATH):
+        """Charge le fichier IA/config_IA.json et initialise la cle IA active."""
+        try:
+            chemin_config = os.path.join(os.getcwd(), chemin_config)
+            with open(chemin_config, "r", encoding="utf-8") as f:
+                config = json.load(f)
+
+            ia_active = config["IA_CONFIG"].get("DEFAULT_IA", "OpenAI")
+            cles_api = config["IA_CONFIG"].get("API_KEYS", {})
+            ia_active = config["IA_CONFIG"].get("DEFAULT_IA", "OpenAI")
+            cles_api = config["IA_CONFIG"].get("API_KEYS", {})
+
+            # --- Verifie si une cle API est deja definie, sinon cherche dans les variables d'environnement ---
+            # --- Verifie si une cle API est deja definie, sinon cherche dans les variables d'environnement
+            if not cles_api.get(ia_active):
+                env_api_key = os.getenv("OPENAI_API_KEY")
+                # --- Verifie si une cle API est deja definie, sinon cherche dans les variables d'environnement
+                if not cles_api.get(ia_active):
+                    env_api_key = os.getenv("OPENAI_API_KEY")
+                    if env_api_key:
+                        cles_api[ia_active] = env_api_key
+                        print(f"[OK] Cle API recuperee depuis l'environnement pour {ia_active}")
+                    else:
+                        print(f"[WARN] Aucune cle API detectee pour {ia_active} (ni fichier, ni environnement)")
+
+                print(f"\n🌸 IA active : {ia_active}")
+                if cles_api.get(ia_active):
+                    print(f"[OK] Cle API detectee pour {ia_active}")
+                    try:
+                        masked = _mask_key(cles_api.get(ia_active) or os.getenv('OPENAI_API_KEY'))
+                        print(f"🔍 Source de la cle : {masked}")
+                    except Exception:
+                        print("🔍 Source de la cle : ********")
+                else:
+                    print(f"[WARN] Aucune cle API enregistree pour {ia_active}.")
+                    print(f"👉 Veuillez renseigner la cle dans /IA/config_IA.json")
+
+            return config
+
+        except Exception as e:
+            print(f"[ERR] [ERREUR] Impossible de charger la configuration IA : {e}")
+            return None
+
+    CONFIG_IA_PATH = os.path.join(os.getcwd(), "config_IA.json")
+
+
+
+    # Exemple de donnees bloc33
+bloc33 = {
+        "secteur": "Restauration",
+        "concurrents": [
+            {"nom": "Bistrot A", "posts": 120, "engagement": "8%", "hashtags": ["#food", "#menu"]},
+            {"nom": "Restaurant B", "posts": 85, "engagement": "12%", "hashtags": ["#gourmet", "#chef"]}
+        ]
+    }
+
+    # --- Generation du fichier HTML ---
+if reseau not in reseaux_choisis:
+        rapport_html = generer_html_bloc33(base_export, client="letoile", reseau="whatsapp")
+
+        chemin_rapport = os.path.join(base_export, "letoile", "rapport_bloc33.html")
+        os.makedirs(os.path.dirname(chemin_rapport), exist_ok=True)
+
+
+
+        print(f"Rapport HTML genere avec succes dans : {chemin_rapport}")
+
+
+        # === Chargement et initialisation du module IA Universal (version securisee) ===
+        def charger_config_IA(chemin_config=CONFIG_IA_PATH):
+            """Charge la configuration IA depuis le fichier JSON ou les variables environnement."""
+            try:
+                # Lecture du fichier JSON s'il existe
+                if os.path.exists(chemin_config):
+                    with open(chemin_config, "r", encoding="utf-8") as f:
+                        config = json.load(f)
+                    print("[OK] Fichier config_IA.json trouve et charge.")
+                else:
+                    print("[STOP] Fichier config_IA.json introuvable. Creation d'une config vide.")
+                    config = {"IA_CONFIG": {"API_KEYS": {}}}
+
+                # Detection de l'IA active
+                ia_active = config["IA_CONFIG"].get("DEFAULT_IA", "OpenAI")
+                cles_api = config["IA_CONFIG"].get("API_KEYS", {})
+
+                # Lecture de la cle via JSON ou variable d'environnement
+                env_key = os.getenv("OPENAI_API_KEY")
+                if cles_api.get(ia_active):
+                    print(f"[KEY] Cle API detectee pour {ia_active} dans config_IA.json.")
+                elif env_key:
+                    # Cle trouvee dans la variable d'environnement
+                    print(
+                        f"[KEY] Cle API detectee via variable d'environnement : {env_key[:6]}...{env_key[-4:]} (securisee)")
+                    cles_api[ia_active] = env_key
+                else:
+                    print("[STOP] Aucune cle API trouvee ni dans le JSON ni dans environnement.")
+
+                # Retour de la configuration complete
+                return config
+
+            except Exception as e:
+                print(f"[ERREUR] Impossible de charger la configuration IA : {e}")
+                return None
+
+
+        # === UNIVERSAL SECURE LOADER v1.0 - AR-Project ===
+        # Gestion professionnelle du chargement IA avec securite et ordonnancement
+
+
+
+
+        def charger_config_IA(chemin_config=None):
+            """
+            Charge le fichier de configuration IA (config_IA.json)
+            et recupere automatiquement la cle API via variable environnement.
+            """
+
+            try:
+                # Definition du chemin par defaut si non fourni
+                if not chemin_config:
+                    chemin_config = os.path.join("IA", "config_IA.json")
+
+                print(f"[DEBUG] Chemin du fichier de config IA : {os.path.abspath(chemin_config)}")
+
+                # Lecture du JSON
+                with open(chemin_config, "r", encoding="utf-8") as f:
+                    config = json.load(f)
+
+                # IA par defaut
+                ia_active = config["IA_CONFIG"].get("DEFAULT_IA", "OpenAI")
+
+                # Recuperation securisee de la cle API
+                env_key = os.getenv("OPENAI_API_KEY")
+                if env_key:
+                    print("[KEY] Cle API detectee via variable d'environnement (securisee)")
+                    config["IA_CONFIG"]["API_KEYS"][ia_active] = env_key
+                else:
+                    print("[WARN] Aucune cle API trouvee dans les variables d'environnement")
+                    print("-> Veuillez verifier la configuration PyCharm ou le systeme Windows.")
+
+                return config
+
+            except Exception as e:
+                print(f"[ERREUR] Impossible de charger la configuration IA : {e}")
+                return None
+
+
+        # === POINT D'ENTREE STABLE UNIVERSAL ===
+        def initialiser_universal():
+            """
+            Initialise le module IA Universal en toute securite,
+            meme si l'ordre d'execution change dans le projet.
+            """
+            try:
+                if "charger_config_IA" in globals():
+                    config_IA = charger_config_IA()
+                    if config_IA:
+                        print("[INFO] Universal Secure Loader initialise avec succes.")
+                        return config_IA
+                    else:
+                        print("[ERREUR] Universal Secure Loader : config IA non chargee.")
+                        return None
+                else:
+                    print("[ERREUR] Fonction charger_config_IA non encore disponible.")
+                    return None
+            except Exception as e:
+                print(f"[ERREUR] Initialisation Universal echouee : {e}")
+                return None
+
+
+        # === UNIVERSAL FALLBACK INTELLIGENT v1.0 - AR-Project ===
+        # Ce module detecte automatiquement les profils clients, meme sans fichier dedie.
+        # Il recherche dans Clients/, puis dans ism_profiles.json, puis dans ultraComplet.json,
+        # et si rien n'est trouve, il applique les parametres globaux de config_IA.json.
+
+        import os
+        import json
+
+
+        def charger_profil_client(nom_client, dossier_clients="Clients"):
+            """
+            Recherche et charge le profil client.
+            1. Cherche abord un fichier Clients/{nom_client}.json
+            2. Si absent, cherche dans ism_profiles.json
+            3. Si absent, cherche dans ultraComplet.json
+            4. Sinon, renvoie un profil generique
+            """
+
+            profil = {}
+            try:
+                # 1. Cherche un fichier client individuel
+                chemin_fichier = os.path.join(dossier_clients, f"{nom_client}.json")
+                if os.path.exists(chemin_fichier):
+                    with open(chemin_fichier, "r", encoding="utf-8") as f:
+                        profil = json.load(f)
+                    print(f"[INFO] Profil client trouve dans {chemin_fichier}")
+                    return profil
+
+                # 2. Sinon, cherche dans ism_profiles.json
+                if os.path.exists("ism_profiles.json"):
+                    with open("ism_profiles.json", "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                    if nom_client in data:
+                        profil = data[nom_client]
+                        print(f"[INFO] Profil '{nom_client}' trouve dans ism_profiles.json")
+                        return profil
+
+                # 3. Sinon, cherche dans ultraComplet.json
+                if os.path.exists("ultraComplet.json"):
+                    with open("ultraComplet.json", "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                    if nom_client in data:
+                        profil = data[nom_client]
+                        print(f"[INFO] Profil '{nom_client}' trouve dans ultraComplet.json")
+                        return profil
+
+                # 4. Si aucun resultat, profil generique
+                print(f"[ATTENTION] Aucun profil dedie trouve pour '{nom_client}'.")
+                print("[INFO] Utilisation des parametres globaux de config_IA.json.")
+                profil = {
+                    "nom": nom_client,
+                    "secteur": "Generique",
+                    "reseaux": ["instagram", "facebook", "tiktok"],
+                    "langue": "fr",
+                    "personnalisation": "globale"
+                }
+                return profil
+
+            except Exception as e:
+                print(f"[ERREUR] Impossible de charger le profil pour {nom_client} : {e}")
+                return {
+                    "nom": nom_client,
+                    "secteur": "Erreur",
+                    "reseaux": [],
+                    "langue": "fr"
+                }
+
+
+        # === UNIVERSAL AUTO-LINK IA v1.0 - AR-Project ===
+        # Fusion automatique du profil client avec la configuration IA globale
+
+        def fusionner_config_IA_et_profil(config_IA, profil_client):
+            """
+            Fusionne la configuration IA globale avec le profil client.
+            Les informations du profil remplacent ou completent celles de la config IA.
+            """
+
+            if not config_IA or "IA_CONFIG" not in config_IA:
+                print("[ERREUR] Configuration IA globale invalide ou absente.")
+                return profil_client
+
+            try:
+                ia_active = config_IA["IA_CONFIG"].get("DEFAULT_IA", "OpenAI")
+
+                config_personnalisee = {
+                    "client": profil_client.get("nom", "Inconnu"),
+                    "secteur": profil_client.get("secteur", "Generique"),
+                    "langue": profil_client.get("langue", "fr"),
+                    "reseaux": profil_client.get("reseaux", []),
+                    "IA_active": ia_active,
+                    "cle_API": config_IA["IA_CONFIG"]["API_KEYS"].get(ia_active, "Non definie")
+                }
+
+                print(f"[INFO] Configuration IA personnalisee pour '{config_personnalisee['client']}' prete.")
+                return config_personnalisee
+
+            except Exception as e:
+                print(f"[ERREUR] Fusion configuration IA / profil echouee : {e}")
+                return profil_client
+
+
+        # === LANCEMENT AUTO IA PERSONNALISEE ===
+        if __name__ == "__main__":
+            # 1. Initialise la configuration IA globale
+            config_IA = initialiser_universal()
+
+            # 2. Saisit ou definit le nom du client (tu peux aussi le passer automatiquement plus tard)
+            nom_client = input("Nom du client a charger (ex: restoPro) : ").strip()
+
+            # 3. Charge le profil du client (avec fallback intelligent)
+            profil_client = charger_profil_client(nom_client)
+
+            # 4. Fusionne la configuration IA et le profil client
+            config_personnalisee = fusionner_config_IA_et_profil(config_IA, profil_client)
+
+            # 5. Affiche le resultat final dans la console
+            print("\n=== CONFIGURATION IA PERSONNALISEE ===")
+            print(json.dumps(config_personnalisee, indent=4, ensure_ascii=False))
+            print("========================================\n")
+
+        # === UNIVERSAL PROXY AUTO-READER v1.0 - AR-Project ===
+        # Ce module lit automatiquement les proxys des clients et enrichit la configuration IA.
+
+        import os, json
+
+
+        def charger_proxy_client(nom_client):
+            """
+            Recherche un proxy dans Clients/Proxy correspondant au client.
+            Si trouve, renvoie les donnees enrichies (categories, sous-categories, ton, langue...).
+            """
+            proxy_dir = os.path.join("Clients", "Proxy")
+            proxy_path = os.path.join(proxy_dir, f"{nom_client}_proxy.json")
+
+            if not os.path.exists(proxy_path):
+                print(f"[INFO] Aucun proxy trouve pour {nom_client}. Utilisation du fallback standard.")
+                return {}
+
+            try:
+                with open(proxy_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    print(f"[INFO] Proxy detecte et charge pour {nom_client}.")
+                    return data
+            except Exception as e:
+                print(f"[ERREUR] Impossible de charger le proxy pour {nom_client} : {e}")
+                return {}
+
+
+        def enrichir_config_avec_proxy(config_personnalisee, proxy_data):
+            """
+            Fusionne les donnees du proxy avec la configuration IA personnalisee.
+            """
+            if not proxy_data:
+                return config_personnalisee
+
+            try:
+                for cle, valeur in proxy_data.items():
+                    # si la cle existe deja, on la met a jour, sinon on l'ajoute
+                    config_personnalisee[cle] = valeur
+                print("[INFO] Configuration IA enrichie avec les donnees du proxy.")
+                return config_personnalisee
+            except Exception as e:
+                print(f"[ERREUR] Fusion proxy/config echouee : {e}")
+                return config_personnalisee
+
+
+        # === UNIVERSAL PROXY LOADER v3.0 - AR-Project ===
+        # Chargement automatique des fichiers proxy (categories et sous-categories) pour chaque profil client
+
+        import json, os
+
+
+        def charger_proxy_client(nom_client):
+            """
+            Charge automatiquement le fichier proxy du client dans /Clients/Proxy/
+            Si le fichier n'existe pas, il est cree vide pour eviter toute erreur d'execution.
+            """
+
+            dossier_proxy = os.path.join("Clients", "Proxy")
+            os.makedirs(dossier_proxy, exist_ok=True)
+
+            # Nom du fichier proxy correspondant au profil (ex: restoPro_proxy.json)
+            nom_fichier = f"{nom_client.lower()}_proxy.json"
+            chemin_proxy = os.path.join(dossier_proxy, nom_fichier)
+
+            # Si le fichier proxy n'existe pas, creation automatique
+            if not os.path.exists(chemin_proxy):
+                print(f"[[WARN]] Aucun fichier proxy trouve pour {nom_client}, creation automatique...")
+                contenu_vide = {
+                    "profil": nom_client,
+                    "categorie_principale": "",
+                    "sous_categories": [],
+                    "description": "Proxy vide genere automatiquement par Universal IA."
+                }
+                with open(chemin_proxy, "w", encoding="utf-8") as f:
+                    json.dump(contenu_vide, f, ensure_ascii=False, indent=4)
+            else:
+                print(f"[INFO] Fichier proxy trouve pour {nom_client}")
+
+            # Lecture du contenu proxy
+            try:
+                with open(chemin_proxy, "r", encoding="utf-8") as f:
+                    proxy_data = json.load(f)
+                    print(
+                        f"[[OK]] Proxy charge pour {nom_client} - categorie : {proxy_data.get('categorie_principale', 'non definie')}")
+                    if proxy_data.get("sous_categories"):
+                        print(f"     Sous-categories : {', '.join(proxy_data['sous_categories'])}")
+                    else:
+                        print("     Aucune sous-categorie enregistree pour ce profil.")
+                    return proxy_data
+            except Exception as e:
+                print(f"[ERREUR] Impossible de lire le fichier proxy {nom_client}: {e}")
+                return {}
+
+
+        # Exemple d'appel automatique apres la configuration IA personnalisee
+        proxy_client = charger_proxy_client(nom_client)
+        print("\n--- VALIDATION PROXY ---")
+        print(json.dumps(proxy_client, indent=4, ensure_ascii=False))
+        print("=========================\n")
+
+
+
+
+# === Fonction de traduction automatique (version stable avec deep-translator) ===
+from deep_translator import GoogleTranslator
+
+def traduire_texte(texte, langue_cible="fr"):
+    """
+    Traduit automatiquement un texte vers la langue cible (par defaut le francais)
+    Utilise deep-translator pour eviter les erreurs de dependances GoogleTrans.
+    """
+    try:
+        traduction = GoogleTranslator(source='auto', target=langue_cible).translate(texte)
+        return traduction
+    except Exception as e:
+        print(f"[ERREUR] Traduction impossible : {e}")
+        return texte
+
+
+
+# === EXPORT ACCROCHES CLIENT ===
+def export_accroches_client(client_name, mode, tonalite, reseau, format_type, 
+                            phrase_accroche, hashtags, export_dir):
+    """
+    Exporte automatiquement un fichier texte avec les phrases IA et hashtags
+    dans le meme dossier que les exports photos/videos.
+    
+    Args:
+        client_name: Nom du client
+        mode: Mode de prestation ('superieur' ou 'prestige')
+        tonalite: Tonalite IA utilisee
+        reseau: Reseau social (Instagram, TikTok, etc.)
+        format_type: Type de format (Post, Story, Reel, etc.)
+        phrase_accroche: Phrase accroche generee par IA
+        hashtags: Liste ou string des hashtags IA
+        export_dir: Chemin du dossier d'export final
+    
+    Returns:
+        str: Chemin du fichier cree, ou None si erreur
+    """
+    try:
+        # Creer le dossier si necessaire
+        os.makedirs(export_dir, exist_ok=True)
+        
+        # Chemin du fichier phrases_IA.txt
+        fichier_path = os.path.join(export_dir, "phrases_IA.txt")
+        
+        # Date et heure actuelles
+        maintenant = datetime.datetime.now()
+        date_str = maintenant.strftime("%Y-%m-%d %H:%M:%S")
+        
+        # Formater les hashtags
+        if isinstance(hashtags, list):
+            hashtags_str = " ".join(f"#{tag}" if not tag.startswith("#") else tag for tag in hashtags)
+        else:
+            hashtags_str = str(hashtags) if hashtags else ""
+        
+        # Formater la phrase d'accroche
+        phrase_str = str(phrase_accroche) if phrase_accroche else "(Aucune phrase generee)"
+        
+        # Contenu du fichier
+        contenu = f"""Client : {client_name}
+Mode : {mode}
+Tonalite : {tonalite}
+Reseau : {reseau}
+Format : {format_type}
+Date : {date_str}
+
+Phrase d'accroche : "{phrase_str}"
+
+Hashtags : {hashtags_str}
+
+---
+Genere automatiquement par le systeme IA
+"""
+        
+        # Ecrire le fichier
+        with open(fichier_path, 'w', encoding='utf-8') as f:
+            f.write(contenu)
+        
+        print(f"[EXPORT CLIENT] Fichier phrases_IA.txt ajoute dans le dossier d'export final.")
+        print(f"[EXPORT CLIENT] Emplacement : {fichier_path}")
+        
+        return fichier_path
+        
+    except Exception as e:
+        print(f"[ERREUR] Impossible de creer phrases_IA.txt : {e}")
+        return None
+
+
+def export_accroches_client_from_session(session_data, export_dir):
+    """
+    Variante qui extrait les donnees depuis un dictionnaire de session/log JSON.
+    
+    Args:
+        session_data: Dictionnaire contenant les donnees de session
+            Exemple: {
+                'client': 'mon_client',
+                'mode': 'superieur',
+                'tonalite': 'emotionnel',
+                'reseau': 'Instagram',
+                'format': 'Post',
+                'phrase_ia': 'Decouvrez notre nouveau...',
+                'hashtags': ['cuisine', 'gastronomie', 'restaurant']
+            }
+        export_dir: Chemin du dossier d'export final
+    
+    Returns:
+        str: Chemin du fichier cree, ou None si erreur
+    """
+    try:
+        # Extraire les donnees de la session
+        client_name = session_data.get('client', 'Client inconnu')
+        mode = session_data.get('mode', 'standard')
+        tonalite = session_data.get('tonalite', 'neutre')
+        reseau = session_data.get('reseau', 'Reseau non specifie')
+        format_type = session_data.get('format', 'Format non specifie')
+        phrase_accroche = session_data.get('phrase_ia', session_data.get('accroche', ''))
+        hashtags = session_data.get('hashtags', [])
+        
+        # Appeler la fonction principale
+        return export_accroches_client(
+            client_name=client_name,
+            mode=mode,
+            tonalite=tonalite,
+            reseau=reseau,
+            format_type=format_type,
+            phrase_accroche=phrase_accroche,
+            hashtags=hashtags,
+            export_dir=export_dir
+        )
+        
+    except Exception as e:
+        print(f"[ERREUR] Impossible d'extraire les donnees de session : {e}")
+        return None
+
+
+# === Exemple d'utilisation ===
+"""
+# Exemple 1 : Appel direct avec parametres
+export_accroches_client(
+    client_name="Restaurant Vitalisoire",
+    mode="superieur",
+    tonalite="emotionnel",
+    reseau="Instagram",
+    format_type="Post",
+    phrase_accroche="Decouvrez une experience culinaire unique dans un cadre exceptionnel",
+    hashtags=["cuisine", "gastronomie", "restaurant", "foodlover"],
+    export_dir="C:/AR-Project/vitalisoire/exports/instagram/post"
+)
+
+# Exemple 2 : Depuis donnees de session/log JSON
+session_data = {
+    'client': 'Restaurant Vitalisoire',
+    'mode': 'prestige',
+    'tonalite': 'inspirationnel',
+    'reseau': 'TikTok',
+    'format': 'Reel',
+    'phrase_ia': 'Une cuisine qui raconte une histoire...',
+    'hashtags': ['tiktokfood', 'restaurant', 'gastronomie']
+}
+
+export_accroches_client_from_session(
+    session_data=session_data,
+    export_dir="C:/AR-Project/vitalisoire/exports/tiktok/reel"
+)
+"""
+
+
+   
+# === TEST CONNEXION OPENAI (UNIVERSAL SECURE) ===
+try:
+    from openai import OpenAI
+    client = OpenAI()
+
+    # Test simple : liste des modeles disponibles
+    response = client.models.list()
+    print("[OK] Connexion reussie a OpenAI !")
+    print(f"Nombre de modeles disponibles : {len(response.data)}")
+
+except Exception as e:
+    print("[ERR] Erreur de connexion a OpenAI :", repr(e))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,769 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}API Keys Admin - Universal Pro Admin{% endblock %}
+
+{% block content %}
+<div class="admin-content">
+    <div class="page-header">
+        <div>
+            <h1>🔐 API Keys Admin</h1>
+            <p>Gestion sécurisée des clés API externes (Chiffrement AES-256)</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn-primary" onclick="location.reload()">🔄 Actualiser</button>
+        </div>
+    </div>
+
+    <!-- Statut Sécurité -->
+    <div class="security-status-card">
+        <div class="security-icon">🔒</div>
+        <div class="security-info">
+            <h3>Chiffrement AES-256 Actif</h3>
+            <p>Toutes les clés API sont stockées sous chiffrement AES-256 via Secure AI Fortress</p>
+            <div class="security-badges">
+                <span class="badge badge-success">✓ Hardware Fingerprinting</span>
+                <span class="badge badge-success">✓ Anti-Partage Actif</span>
+                <span class="badge badge-success">✓ Stockage Chiffré</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des API Keys -->
+    <div class="api-keys-grid">
+        <!-- OpenAI -->
+        <div class="api-key-card" data-provider="openai">
+            <div class="api-key-header">
+                <div class="provider-info">
+                    <div class="provider-icon">🤖</div>
+                    <div>
+                        <h3>OpenAI</h3>
+                        <p class="provider-desc">GPT-4, DALL-E, Whisper</p>
+                    </div>
+                </div>
+                <div class="key-status" id="status-openai">
+                    <span class="status-badge status-unknown">⏳ Chargement...</span>
+                </div>
+            </div>
+            <div class="api-key-body">
+                <div class="key-display" id="display-openai">
+                    <span class="key-masked">••••••••••••••••</span>
+                </div>
+                <div class="key-meta" id="meta-openai">
+                    <small>Dernière mise à jour: Non configuré</small>
+                </div>
+            </div>
+            <div class="api-key-actions">
+                <button class="btn-secondary" onclick="editApiKey('openai')">✏️ Modifier</button>
+                <button class="btn-danger" onclick="revokeApiKey('openai')" id="revoke-openai" style="display:none;">🗑️ Révoquer</button>
+            </div>
+        </div>
+
+        <!-- Anthropic -->
+        <div class="api-key-card" data-provider="anthropic">
+            <div class="api-key-header">
+                <div class="provider-info">
+                    <div class="provider-icon">🧠</div>
+                    <div>
+                        <h3>Anthropic</h3>
+                        <p class="provider-desc">Claude 3 Opus, Sonnet</p>
+                    </div>
+                </div>
+                <div class="key-status" id="status-anthropic">
+                    <span class="status-badge status-unknown">⏳ Chargement...</span>
+                </div>
+            </div>
+            <div class="api-key-body">
+                <div class="key-display" id="display-anthropic">
+                    <span class="key-masked">••••••••••••••••</span>
+                </div>
+                <div class="key-meta" id="meta-anthropic">
+                    <small>Dernière mise à jour: Non configuré</small>
+                </div>
+            </div>
+            <div class="api-key-actions">
+                <button class="btn-secondary" onclick="editApiKey('anthropic')">✏️ Modifier</button>
+                <button class="btn-danger" onclick="revokeApiKey('anthropic')" id="revoke-anthropic" style="display:none;">🗑️ Révoquer</button>
+            </div>
+        </div>
+
+        <!-- Google AI -->
+        <div class="api-key-card" data-provider="google">
+            <div class="api-key-header">
+                <div class="provider-info">
+                    <div class="provider-icon">🔍</div>
+                    <div>
+                        <h3>Google AI</h3>
+                        <p class="provider-desc">Gemini Pro, PaLM 2</p>
+                    </div>
+                </div>
+                <div class="key-status" id="status-google">
+                    <span class="status-badge status-unknown">⏳ Chargement...</span>
+                </div>
+            </div>
+            <div class="api-key-body">
+                <div class="key-display" id="display-google">
+                    <span class="key-masked">••••••••••••••••</span>
+                </div>
+                <div class="key-meta" id="meta-google">
+                    <small>Dernière mise à jour: Non configuré</small>
+                </div>
+            </div>
+            <div class="api-key-actions">
+                <button class="btn-secondary" onclick="editApiKey('google')">✏️ Modifier</button>
+                <button class="btn-danger" onclick="revokeApiKey('google')" id="revoke-google" style="display:none;">🗑️ Révoquer</button>
+            </div>
+        </div>
+
+        <!-- Azure OpenAI -->
+        <div class="api-key-card" data-provider="azure">
+            <div class="api-key-header">
+                <div class="provider-info">
+                    <div class="provider-icon">☁️</div>
+                    <div>
+                        <h3>Azure OpenAI</h3>
+                        <p class="provider-desc">GPT-4 Enterprise</p>
+                    </div>
+                </div>
+                <div class="key-status" id="status-azure">
+                    <span class="status-badge status-unknown">⏳ Chargement...</span>
+                </div>
+            </div>
+            <div class="api-key-body">
+                <div class="key-display" id="display-azure">
+                    <span class="key-masked">••••••••••••••••</span>
+                </div>
+                <div class="key-meta" id="meta-azure">
+                    <small>Dernière mise à jour: Non configuré</small>
+                </div>
+            </div>
+            <div class="api-key-actions">
+                <button class="btn-secondary" onclick="editApiKey('azure')">✏️ Modifier</button>
+                <button class="btn-danger" onclick="revokeApiKey('azure')" id="revoke-azure" style="display:none;">🗑️ Révoquer</button>
+            </div>
+        </div>
+
+        <!-- ElevenLabs -->
+        <div class="api-key-card" data-provider="elevenlabs">
+            <div class="api-key-header">
+                <div class="provider-info">
+                    <div class="provider-icon">🎙️</div>
+                    <div>
+                        <h3>ElevenLabs</h3>
+                        <p class="provider-desc">Voice AI, Text-to-Speech</p>
+                    </div>
+                </div>
+                <div class="key-status" id="status-elevenlabs">
+                    <span class="status-badge status-unknown">⏳ Chargement...</span>
+                </div>
+            </div>
+            <div class="api-key-body">
+                <div class="key-display" id="display-elevenlabs">
+                    <span class="key-masked">••••••••••••••••</span>
+                </div>
+                <div class="key-meta" id="meta-elevenlabs">
+                    <small>Dernière mise à jour: Non configuré</small>
+                </div>
+            </div>
+            <div class="api-key-actions">
+                <button class="btn-secondary" onclick="editApiKey('elevenlabs')">✏️ Modifier</button>
+                <button class="btn-danger" onclick="revokeApiKey('elevenlabs')" id="revoke-elevenlabs" style="display:none;">🗑️ Révoquer</button>
+            </div>
+        </div>
+
+        <!-- Stability AI -->
+        <div class="api-key-card" data-provider="stability">
+            <div class="api-key-header">
+                <div class="provider-info">
+                    <div class="provider-icon">🎨</div>
+                    <div>
+                        <h3>Stability AI</h3>
+                        <p class="provider-desc">Stable Diffusion XL</p>
+                    </div>
+                </div>
+                <div class="key-status" id="status-stability">
+                    <span class="status-badge status-unknown">⏳ Chargement...</span>
+                </div>
+            </div>
+            <div class="api-key-body">
+                <div class="key-display" id="display-stability">
+                    <span class="key-masked">••••••••••••••••</span>
+                </div>
+                <div class="key-meta" id="meta-stability">
+                    <small>Dernière mise à jour: Non configuré</small>
+                </div>
+            </div>
+            <div class="api-key-actions">
+                <button class="btn-secondary" onclick="editApiKey('stability')">✏️ Modifier</button>
+                <button class="btn-danger" onclick="revokeApiKey('stability')" id="revoke-stability" style="display:none;">🗑️ Révoquer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Technique -->
+    <div class="info-card">
+        <h2>ℹ️ Informations Techniques</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <strong>Stockage:</strong> <code>data/integrations.json</code>
+            </div>
+            <div class="info-item">
+                <strong>Chiffrement:</strong> AES-256 via <code>secure_ai_fortress.py</code>
+            </div>
+            <div class="info-item">
+                <strong>Backend:</strong> <code>core/api_key_manager.py</code> + Fernet
+            </div>
+            <div class="info-item">
+                <strong>Sécurité:</strong> Hardware fingerprinting + Anti-partage
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Édition -->
+<div id="editModal" class="modal">
+    <div class="modal-content modal-large">
+        <h3 id="modalTitle">Configurer la clé API</h3>
+        <form id="editForm" onsubmit="saveApiKey(event)">
+            <div class="form-group">
+                <label for="provider">Provider</label>
+                <input type="text" id="provider" readonly class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="apiKeyInput">Clé API</label>
+                <input type="password" id="apiKeyInput" class="form-control" required 
+                       placeholder="sk-...ou votre clé API">
+                <small class="form-text">🔒 Stockée sous chiffrement AES-256</small>
+            </div>
+
+            <div class="security-warning">
+                <div class="warning-icon">⚠️</div>
+                <div class="warning-text">
+                    <strong>Important:</strong> Cette clé sera chiffrée avec AES-256 et liée au hardware de cette machine. 
+                    Le partage de clés est techniquement impossible grâce au fingerprinting.
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeEditModal()">Annuler</button>
+                <button type="submit" class="btn-primary">💾 Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Révocation -->
+<div id="revokeModal" class="modal">
+    <div class="modal-content">
+        <h3>⚠️ Confirmer la révocation</h3>
+        <div class="modal-message">
+            <p>Êtes-vous sûr de vouloir révoquer la clé API <strong id="revokeProviderName"></strong> ?</p>
+            <p style="margin-top: 12px;">
+                <strong>Cette action:</strong>
+            </p>
+            <ul style="margin-top: 8px;">
+                <li>Supprimera définitivement la clé chiffrée</li>
+                <li>Désactivera les modules dépendants</li>
+                <li>Nécessitera une nouvelle configuration</li>
+            </ul>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeRevokeModal()">Annuler</button>
+            <button class="btn-danger" onclick="confirmRevoke()">🗑️ Révoquer</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.security-status-card {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    color: white;
+}
+
+.security-icon {
+    font-size: 64px;
+}
+
+.security-info h3 {
+    margin: 0 0 8px 0;
+    font-size: 20px;
+}
+
+.security-info p {
+    margin: 0 0 12px 0;
+    opacity: 0.9;
+}
+
+.security-badges {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.badge {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-success {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+.api-keys-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.api-key-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.3s;
+}
+
+.api-key-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transform: translateY(-2px);
+}
+
+.api-key-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+}
+
+.provider-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.provider-icon {
+    font-size: 32px;
+}
+
+.provider-info h3 {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+    color: var(--text-primary);
+}
+
+.provider-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.key-status {
+    flex-shrink: 0;
+}
+
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-configured {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+}
+
+.status-not-configured {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+.status-unknown {
+    background: rgba(156, 163, 175, 0.15);
+    color: #9ca3af;
+}
+
+.api-key-body {
+    margin-bottom: 16px;
+}
+
+.key-display {
+    padding: 12px;
+    background: var(--bg-dark);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-family: 'Courier New', monospace;
+    text-align: center;
+}
+
+.key-masked {
+    color: var(--text-secondary);
+    font-size: 18px;
+    letter-spacing: 2px;
+}
+
+.key-meta small {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.api-key-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.api-key-actions button {
+    flex: 1;
+}
+
+.info-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.info-card h2 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    color: var(--text-primary);
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.info-item {
+    padding: 16px;
+    background: var(--bg-dark);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.info-item strong {
+    color: var(--text-primary);
+    display: block;
+    margin-bottom: 4px;
+}
+
+.info-item code {
+    background: rgba(59, 130, 246, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    color: var(--primary-color);
+    font-size: 12px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 32px;
+    max-width: 500px;
+    width: 90%;
+}
+
+.modal-large {
+    max-width: 600px;
+}
+
+.modal-content h3 {
+    margin-bottom: 24px;
+    color: var(--text-primary);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px;
+    background: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.form-text {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.security-warning {
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+.warning-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.warning-text {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.warning-text strong {
+    color: var(--text-primary);
+}
+
+.modal-message {
+    margin-bottom: 24px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.modal-message strong {
+    color: var(--text-primary);
+}
+
+.modal-message ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.modal-message li {
+    margin: 4px 0;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+@media (max-width: 1200px) {
+    .api-keys-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+let apiKeysData = {};
+let currentProvider = '';
+let pendingRevokeProvider = '';
+
+async function loadApiKeys() {
+    try {
+        const response = await fetch('/api/admin/api-keys');
+        const data = await response.json();
+
+        if (data.success) {
+            apiKeysData = data.keys;
+            updateUI();
+        } else {
+            console.error('Erreur chargement API Keys:', data.message);
+        }
+    } catch (error) {
+        console.error('Erreur:', error);
+    }
+}
+
+function updateUI() {
+    const providers = ['openai', 'anthropic', 'google', 'azure', 'elevenlabs', 'stability'];
+    
+    providers.forEach(provider => {
+        const keyData = apiKeysData[provider];
+        const isConfigured = keyData && keyData.key_encrypted && keyData.key_encrypted.length > 0;
+        
+        // Status badge
+        const statusEl = document.getElementById(`status-${provider}`);
+        if (isConfigured) {
+            statusEl.innerHTML = '<span class="status-badge status-configured">✓ Configuré</span>';
+        } else {
+            statusEl.innerHTML = '<span class="status-badge status-not-configured">✗ Non configuré</span>';
+        }
+        
+        // Key display
+        const displayEl = document.getElementById(`display-${provider}`);
+        if (isConfigured) {
+            displayEl.innerHTML = '<span class="key-masked">•••••••••••• ' + keyData.key_encrypted.slice(-4) + '</span>';
+        } else {
+            displayEl.innerHTML = '<span class="key-masked">Aucune clé configurée</span>';
+        }
+        
+        // Meta info
+        const metaEl = document.getElementById(`meta-${provider}`);
+        if (keyData && keyData.last_updated) {
+            const date = new Date(keyData.last_updated);
+            metaEl.innerHTML = `<small>Dernière mise à jour: ${date.toLocaleDateString('fr-FR')} à ${date.toLocaleTimeString('fr-FR')}</small>`;
+        } else {
+            metaEl.innerHTML = '<small>Dernière mise à jour: Non configuré</small>';
+        }
+        
+        // Revoke button
+        const revokeBtn = document.getElementById(`revoke-${provider}`);
+        if (revokeBtn) {
+            revokeBtn.style.display = isConfigured ? 'block' : 'none';
+        }
+    });
+}
+
+function editApiKey(provider) {
+    currentProvider = provider;
+    
+    const providerNames = {
+        'openai': 'OpenAI',
+        'anthropic': 'Anthropic',
+        'google': 'Google AI',
+        'azure': 'Azure OpenAI',
+        'elevenlabs': 'ElevenLabs',
+        'stability': 'Stability AI'
+    };
+    
+    document.getElementById('modalTitle').textContent = `Configurer ${providerNames[provider]}`;
+    document.getElementById('provider').value = providerNames[provider];
+    document.getElementById('apiKeyInput').value = '';
+    
+    document.getElementById('editModal').classList.add('active');
+}
+
+function closeEditModal() {
+    document.getElementById('editModal').classList.remove('active');
+    currentProvider = '';
+}
+
+async function saveApiKey(event) {
+    event.preventDefault();
+    
+    const apiKey = document.getElementById('apiKeyInput').value;
+    
+    if (!apiKey || !currentProvider) {
+        alert('❌ Veuillez renseigner une clé API valide');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/admin/api-keys/set', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                provider: currentProvider,
+                api_key: apiKey
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert(`✅ Clé ${currentProvider.toUpperCase()} enregistrée et chiffrée avec succès`);
+            closeEditModal();
+            loadApiKeys();
+        } else {
+            alert(`❌ Erreur: ${data.message}`);
+        }
+    } catch (error) {
+        alert(`❌ Erreur réseau: ${error.message}`);
+    }
+}
+
+function revokeApiKey(provider) {
+    pendingRevokeProvider = provider;
+    
+    const providerNames = {
+        'openai': 'OpenAI',
+        'anthropic': 'Anthropic',
+        'google': 'Google AI',
+        'azure': 'Azure OpenAI',
+        'elevenlabs': 'ElevenLabs',
+        'stability': 'Stability AI'
+    };
+    
+    document.getElementById('revokeProviderName').textContent = providerNames[provider];
+    document.getElementById('revokeModal').classList.add('active');
+}
+
+function closeRevokeModal() {
+    document.getElementById('revokeModal').classList.remove('active');
+    pendingRevokeProvider = '';
+}
+
+async function confirmRevoke() {
+    if (!pendingRevokeProvider) return;
+    
+    try {
+        const response = await fetch('/api/admin/api-keys/revoke', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                provider: pendingRevokeProvider
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert(`✅ Clé ${pendingRevokeProvider.toUpperCase()} révoquée avec succès`);
+            closeRevokeModal();
+            loadApiKeys();
+        } else {
+            alert(`❌ Erreur: ${data.message}`);
+        }
+    } catch (error) {
+        alert(`❌ Erreur réseau: ${error.message}`);
+    }
+}
+
+// Chargement initial
+loadApiKeys();
+</script>
+{% endblock %}

@@ -1,0 +1,270 @@
+{
+  "app": {
+    "title": "UNIVERSAL PRO",
+    "tagline": "Машина, наделённая человеческим разумом"
+  },
+  "menu": {
+    "dashboard": "Панель управления",
+    "new_project": "Новый проект",
+    "my_projects": "Мои проекты",
+    "history": "История",
+    "training": "Обучение и уроки",
+    "support": "Помощь и поддержка",
+    "settings": "Настройки",
+    "integrations": "Интеграции и API",
+    "activation": "Активировать лицензию"
+  },
+  "header": {
+    "version": "Версия",
+    "license": "Лицензия",
+    "valid_until": "Действительна до"
+  },
+  "client": {
+    "license": {
+      "status": "Статус вашей лицензии",
+      "type": "Тип лицензии",
+      "renewal": "Продление",
+      "devices": "Используемые устройства",
+      "client_name": "Клиент",
+      "manage_devices": "Управлять моими устройствами",
+      "status_active": "АКТИВНА",
+      "status_expired": "ИСТЕКЛА",
+      "status_suspended": "ПРИОСТАНОВЛЕНА"
+    },
+    "modes": {
+      "title": "Режим Universal",
+      "superior": "Превосходный",
+      "superior_desc": "Высокое качество, оптимизированное время обработки",
+      "prestige": "Престиж",
+      "prestige_desc": "Максимальное качество, продвинутая обработка",
+      "lite": "Лёгкий",
+      "lite_desc": "Быстрый и эффективный для тестирования",
+      "tip": "Совет",
+      "tip_text": "Вы можете изменить режим в любое время. Некоторые режимы могут быть доступны только для определённых лицензий.",
+      "current_mode": "Текущий режим"
+    },
+    "activity": {
+      "title": "Активность и обновления",
+      "recent_activity": "Недавняя активность",
+      "projects_processed": "Обработано проектов",
+      "total_exports": "Всего экспортов",
+      "avg_time": "Среднее время / проект",
+      "last_export": "Последний экспорт",
+      "updates": "Обновления",
+      "installed_version": "Установленная версия",
+      "status": "Статус",
+      "check_updates": "Проверить обновления",
+      "system_up_to_date": "Система обновлена",
+      "update_available": "Доступно обновление",
+      "checking": "Проверка..."
+    },
+    "modules": {
+      "name": "Модуль",
+      "status": "Статус",
+      "loading": "Загрузка..."
+    }
+  },
+  "integrations": {
+    "title": "Интеграции и API",
+    "subtitle": "Управление вашими API-ключами и дополнительными модулями",
+    "openai_key": "API-ключ OpenAI / ChatGPT",
+    "openai_key_placeholder": "sk-...",
+    "openai_key_required": "Требуется для функций ИИ",
+    "secondary_key": "Дополнительный API-ключ",
+    "secondary_key_placeholder": "Необязательный ключ",
+    "secondary_key_optional": "Необязательно (Anthropic, Google AI Studio и др.)",
+    "provider_name": "Имя провайдера",
+    "provider_name_placeholder": "Например: Anthropic, Google AI Studio",
+    "save_keys": "Сохранить мои API-ключи",
+    "keys_saved": "API-ключи успешно сохранены (шифрование AES-256)",
+    "keys_error": "Ошибка сохранения API-ключей",
+    "openai_key_invalid": "Ключ OpenAI должен начинаться с 'sk-'",
+    "encryption_notice": "🔒 Все ключи зашифрованы с помощью AES-256 и хранятся локально",
+    "no_cloud": "Ключи никогда не отправляются на внешнее облако"
+  },
+  "modules": {
+    "title": "Дополнительные модули",
+    "subtitle": "Доступные премиум API-интеграции",
+    "status": {
+      "locked": "Заблокирован",
+      "active": "Активен",
+      "available": "Доступен"
+    },
+    "button": {
+      "unlock": "Разблокировать",
+      "configure": "Настроить",
+      "active": "Активен"
+    },
+    "unlock": {
+      "modal_title": "Премиум модуль",
+      "modal_message": "Пожалуйста, свяжитесь с AR-Project для активации этого модуля.",
+      "contact_info": "📧 Email: contact@ar-project.fr",
+      "close": "Закрыть"
+    },
+    "list": {
+      "anthropic": "Anthropic Claude API",
+      "anthropic_desc": "Доступ к моделям Claude (3.5 Sonnet, Opus)",
+      "google_ai": "Google AI (Gemini)",
+      "google_ai_desc": "API Gemini Pro и Ultra",
+      "azure_openai": "Azure OpenAI",
+      "azure_openai_desc": "OpenAI через инфраструктуру Azure",
+      "elevenlabs": "ElevenLabs Voice AI",
+      "elevenlabs_desc": "Ультрареалистичный синтез речи",
+      "huggingface": "HuggingFace Inference API",
+      "huggingface_desc": "Доступ к тысячам моделей с открытым исходным кодом",
+      "stability_ai": "Stability AI (Stable Diffusion)",
+      "stability_ai_desc": "Генерация изображений с помощью ИИ",
+      "aws_bedrock": "AWS Bedrock",
+      "aws_bedrock_desc": "Модели ИИ через AWS",
+      "ibm_watson": "IBM Watson X",
+      "ibm_watson_desc": "Корпоративный набор ИИ от IBM"
+    }
+  },
+  "footer": {
+    "need_help": "Нужна помощь?",
+    "quick_start": "Руководство по быстрому запуску",
+    "faq": "Часто задаваемые вопросы Universal",
+    "contact_support": "Связаться с поддержкой"
+  },
+  "modal": {
+    "coming_soon": "Функция в разработке",
+    "coming_soon_message": "Эта функция скоро будет доступна.",
+    "close": "Закрыть"
+  },
+  "notifications": {
+    "mode_changed": "Режим успешно изменён",
+    "error_changing_mode": "Ошибка изменения режима",
+    "error_loading_data": "Ошибка загрузки данных",
+    "update_check_error": "Не удалось проверить обновления"
+  },
+  "language": {
+    "select": "Язык"
+  },
+  "premium_modules": {
+    "music_ai": {
+      "name": "Music AI",
+      "description": "Генерация и применение музыки ИИ, адаптированной к настроению"
+    },
+    "warm_glow_luxe": {
+      "name": "Warm Glow Luxe",
+      "description": "Профессиональный эффект теплого свечения для уютной атмосферы"
+    },
+    "hotel_atmosphere_ai": {
+      "name": "Hotel Atmosphere AI",
+      "description": "Интеллектуальное определение атмосферы отеля и автоматическая настройка"
+    },
+    "cinematone_depth_plus": {
+      "name": "CinemaTone Depth Plus",
+      "description": "Кинематографическая цветокоррекция с продвинутым управлением глубиной"
+    },
+    "premium_sharpness_3d": {
+      "name": "Premium Sharpness 3D",
+      "description": "Профессиональная 3D резкость с анализом глубины"
+    },
+    "slow_motion_reconstruct_ai": {
+      "name": "Slow Motion Reconstruct AI",
+      "description": "Интеллектуальная реконструкция ультраплавных замедленных съёмок с помощью ИИ"
+    }
+  },
+  "history": {
+    "table": {
+      "project": "Проект",
+      "last_run": "Последний запуск",
+      "status": "Статус",
+      "exports": "Экспорт",
+      "never": "Никогда",
+      "done": "Завершено",
+      "pending": "В процессе"
+    }
+  },
+  "status": {
+    "error": "Ошибка загрузки"
+  },
+  "projects": {
+    "empty": "Нет проектов",
+    "create": "Создать проект",
+    "no_description": "Нет описания",
+    "created": "Создан:",
+    "status": "Статус:",
+    "done": "Завершено",
+    "pending": "В процессе",
+    "exports": "Экспорт:",
+    "view": "Просмотр",
+    "process": "Обработать"
+  },
+  "new_project": {
+    "name_label": "Название проекта *",
+    "name_placeholder": "Напр.: Видео с дрона Париж 2025",
+    "description_label": "Описание",
+    "description_placeholder": "Описание проекта (необязательно)",
+    "type_label": "Тип проекта",
+    "type_video": "Видео",
+    "type_image": "Изображение",
+    "type_drone": "Дрон",
+    "type_candlelight": "Candlelight",
+    "cancel": "Отмена",
+    "create": "Создать проект",
+    "success": "Проект успешно создан!",
+    "unknown_error": "Неизвестная ошибка",
+    "create_error": "Ошибка при создании проекта"
+  },
+  "project_detail": {
+    "title": "Проект",
+    "back": "← Назад к проектам",
+    "status": "Статус",
+    "exports": "Экспорт",
+    "created": "Создан",
+    "process_file": "📤 Обработать файл",
+    "drop_here": "Перетащите файл сюда",
+    "or_click": "или нажмите для выбора",
+    "selected_file": "Выбранный файл",
+    "done": "✅ Обработка завершена",
+    "process_another": "Обработать другой файл",
+    "process_image": "🖼️ Обработать изображение",
+    "process_video": "🎬 Обработать видео",
+    "process_candlelight": "🕯️ Candlelight",
+    "process_drone": "🚁 Drone Vision AI",
+    "no_description": "Нет описания",
+    "status_done": "Завершено",
+    "status_pending": "В процессе",
+    "select_file": "Пожалуйста, выберите файл",
+    "unknown_error": "Неизвестная ошибка",
+    "process_error": "Ошибка обработки"
+  },
+  "training": {
+    "welcome": "Добро пожаловать в ваш центр обучения Universal Pro",
+    "intro": "Узнайте, как использовать всю мощь Universal Pro с помощью пошаговых обучающих модулей. Каждый модуль разработан для быстрой самостоятельной работы, будь вы новичок или опытный пользователь.",
+    "tip": "💡 Совет: начните с 'Быстрого старта', если вы впервые, затем изучите режимы Superior и Prestige по мере необходимости.",
+    "modules_title": "Доступные обучающие модули",
+    "quickstart_title": "Быстрый старт",
+    "quickstart_duration": "10 минут",
+    "level_beginner": "Новичок",
+    "superior_title": "Режим Superior",
+    "superior_duration": "15 минут",
+    "level_intermediate": "Средний уровень",
+    "prestige_title": "Режим Prestige",
+    "prestige_duration": "20 минут",
+    "level_advanced": "Продвинутый",
+    "api_title": "Интеграции API",
+    "api_duration": "12 минут",
+    "drone_title": "Drone Vision AI",
+    "drone_duration": "18 минут",
+    "candlelight_title": "Режим Candlelight",
+    "candlelight_duration": "15 минут",
+    "coming_soon": "Скоро будет",
+    "coming_color": "Продвинутая цветокоррекция",
+    "coming_color_desc": "Мастер-класс по профессиональной цветокоррекции",
+    "coming_music": "Мастерская Music AI",
+    "coming_music_desc": "Генерация и синхронизация музыки ИИ",
+    "coming_golden": "Мастерство Golden Hour",
+    "coming_golden_desc": "Создайте идеальный эффект Golden Hour",
+    "modal_learn": "Чему вы научитесь",
+    "modal_prereq": "Требования",
+    "modal_next": "Скоро будет",
+    "modal_start": "Начать обучение"
+  },
+  "action": {
+    "start": "Начать",
+    "close": "Закрыть"
+  }
+}

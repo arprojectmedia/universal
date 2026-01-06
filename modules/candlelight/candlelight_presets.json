@@ -1,0 +1,32 @@
+{
+    "classic": {
+        "intensity": 0.62,
+        "glow_radius": 65,
+        "warmth": 0.82,
+        "dimming": 0.14
+    },
+    "concert": {
+        "intensity": 0.75,
+        "glow_radius": 90,
+        "warmth": 1.0,
+        "dimming": 0.17
+    },
+    "glow_soft": {
+        "intensity": 0.55,
+        "glow_radius": 55,
+        "warmth": 0.7,
+        "dimming": 0.11
+    },
+    "vignette_plus": {
+        "intensity": 0.68,
+        "glow_radius": 70,
+        "warmth": 0.9,
+        "dimming": 0.16
+    },
+    "tiktok_candle": {
+        "intensity": 0.8,
+        "glow_radius": 100,
+        "warmth": 1.1,
+        "dimming": 0.19
+    }
+}

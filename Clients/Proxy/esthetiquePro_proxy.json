@@ -1,0 +1,33 @@
+{
+  "profil": "esthetiquePro",
+  "categorie": "Beauté et bien-être",
+  "sous_categories": [
+    "Salon de coiffure",
+    "Coiffure à domicile",
+    "Institut de beauté",
+    "Spa",
+    "Bar à ongles",
+    "Bar à sourcils",
+    "Maquillage professionnel",
+    "Prothésiste ongulaire",
+    "Centre minceur",
+    "Massage et soins du corps",
+    "Épilation",
+    "Tatouage",
+    "Piercing",
+    "Barbier",
+    "Parfumerie",
+    "Coach beauté",
+    "Dermatocosmétique",
+    "Parapharmacie",
+    "Cryothérapie",
+    "Salon mixte"
+  ],
+  "reseaux": ["instagram", "facebook", "tiktok"],
+  "langue": "fr",
+  "ton": "doux, inspirant et féminin",
+  "status": "actif",
+  "derniere_maj": "2025-10-05",
+  "liaison_source": "ism_profiles.json",
+  "commentaire": "Profil destiné aux métiers de la beauté, du soin et du bien-être."
+}

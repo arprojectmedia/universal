@@ -1,0 +1,33 @@
+{
+  "profil": "adminPro",
+  "categorie": "Services administratifs et gestion",
+  "sous_categories": [
+    "Cabinet comptable",
+    "Secrétariat indépendant",
+    "Conseil RH",
+    "Bureau de gestion",
+    "Audit et finance",
+    "Formation professionnelle",
+    "Consultant administratif",
+    "Gestionnaire de paie",
+    "Agence intérim",
+    "Coach professionnel",
+    "Rédacteur administratif",
+    "Cabinet de recrutement",
+    "Conseiller en entreprise",
+    "Expert-comptable",
+    "Conseil juridique",
+    "Centre de formation",
+    "Assistant virtuel",
+    "Consultant fiscal",
+    "Gestion de patrimoine",
+    "Direction externalisée"
+  ],
+  "reseaux": ["linkedin", "facebook"],
+  "langue": "fr",
+  "ton": "clair et professionnel",
+  "status": "actif",
+  "derniere_maj": "2025-10-05",
+  "liaison_source": "profiles.json",
+  "commentaire": "Profil dédié aux structures de conseil, comptabilité et assistance administrative."
+}

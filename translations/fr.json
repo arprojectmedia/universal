@@ -1,0 +1,199 @@
+{
+  "header": {
+    "title": "UNIVERSAL PRO",
+    "tagline": "La machine au pouvoir de l'humain",
+    "version": "Version",
+    "license": "Licence",
+    "validUntil": "Valable jusqu'au"
+  },
+  "sidebar": {
+    "home": "Accueil",
+    "newProject": "Nouveau projet",
+    "myProjects": "Mes projets",
+    "history": "Historique",
+    "exports": "Exports",
+    "training": "Formation & Tutoriels",
+    "help": "Aide & Support",
+    "integrations": "Intégrations & API",
+    "activation": "Activer une licence"
+  },
+  "license": {
+    "title": "Statut de votre licence",
+    "status": "État",
+    "devicesUsed": "Appareils utilisés",
+    "renewal": "Renouvellement",
+    "client": "Client",
+    "manageDevices": "Gérer mes appareils",
+    "statusActive": "ACTIVE",
+    "statusExpired": "EXPIRÉE",
+    "statusSuspended": "SUSPENDUE",
+    "activation": {
+      "invalid_key": "Format de clé de licence invalide",
+      "success": "Licence activée avec succès",
+      "save_error": "Erreur lors de la sauvegarde de la licence"
+    }
+  },
+  "modes": {
+    "title": "Mode Universal",
+    "superior": "Supérieur",
+    "superiorDesc": "Qualité élevée, temps de traitement optimisé",
+    "prestige": "Prestige",
+    "prestigeDesc": "Qualité maximale, traitements avancés",
+    "lite": "Lite",
+    "liteDesc": "Rapide et efficace pour tests",
+    "tip": "Astuce",
+    "tipText": "Vous pouvez changer de mode à tout moment. Certains modes peuvent être réservés à des licences spécifiques.",
+    "currentMode": "Mode actuel"
+  },
+  "activity": {
+    "title": "Activité & Mises à jour",
+    "recentActivity": "Activité récente",
+    "projectsProcessed": "Projets traités",
+    "totalExports": "Total exportations",
+    "avgTime": "Temps moyen / projet",
+    "lastExport": "Dernier export",
+    "updates": "Mises à jour",
+    "installedVersion": "Version installée",
+    "status": "Statut",
+    "checkUpdates": "Vérifier les mises à jour",
+    "systemUpToDate": "Système à jour",
+    "updateAvailable": "Mise à jour disponible",
+    "checking": "Vérification..."
+  },
+  "footer": {
+    "needHelp": "Besoin d'aide ?",
+    "quickStart": "Guide de démarrage rapide",
+    "faq": "FAQ Universal",
+    "contactSupport": "Contacter le support"
+  },
+  "modal": {
+    "comingSoon": "Fonctionnalité en développement",
+    "comingSoonMessage": "Cette fonctionnalité sera disponible dans une prochaine mise à jour. Nous travaillons activement sur son développement.",
+    "close": "Fermer"
+  },
+  "notifications": {
+    "modeChanged": "Mode changé avec succès",
+    "errorChangingMode": "Erreur lors du changement de mode",
+    "errorLoadingData": "Impossible de charger les données du dashboard",
+    "updateCheckError": "Impossible de vérifier les mises à jour"
+  },
+  "action": {
+    "back_dashboard": "← Retour au dashboard",
+    "new_project": "Nouveau projet",
+    "save": "Enregistrer",
+    "start": "Commencer"
+  },
+  "menu": {
+    "dashboard": "Accueil",
+    "new_project": "Nouveau projet",
+    "projects": "Mes projets",
+    "history": "Historique",
+    "training": "Formation & Tutoriels",
+    "support": "Aide & Support",
+    "integrations": "Intégrations & API"
+  },
+  "status": {
+    "loading": "Chargement...",
+    "empty": "Aucune activité pour le moment",
+    "loading_modules": "Chargement des modules..."
+  },
+  "history": {
+    "title": "📜 Historique d'activité"
+  },
+  "projects": {
+    "title": "📁 Mes projets"
+  },
+  "new_project": {
+    "title": "➕ Créer un nouveau projet"
+  },
+  "training": {
+    "title": "Formation & Tutoriels",
+    "welcome": "🎯 Bienvenue dans votre centre de formation Universal Pro",
+    "intro": "Découvrez comment exploiter la puissance complète de Universal Pro à travers nos formations guidées pas à pas. Chaque module est conçu pour vous rendre autonome rapidement, que vous soyez débutant ou utilisateur avancé.",
+    "tip": "💡 Astuce : Commencez par le 'Démarrage rapide' si c'est votre première fois, puis explorez les modes Supérieur et Prestige selon vos besoins.",
+    "modules_title": "🎓 Modules de formation disponibles",
+    "quickstart_title": "📘 Démarrage rapide",
+    "quickstart_duration": "⏱️ 10 minutes",
+    "quickstart_desc": "Apprenez les bases essentielles de Universal Pro : création de projet, navigation dans l'interface, et réalisation de votre premier export professionnel.",
+    "superior_title": "🎬 Mode Supérieur",
+    "superior_duration": "⏱️ 15 minutes",
+    "superior_desc": "Maîtrisez les fonctionnalités avancées du mode Supérieur pour obtenir une qualité optimale tout en conservant des temps de traitement raisonnables.",
+    "level_beginner": "🟢 Débutant",
+    "level_intermediate": "🟡 Intermédiaire"
+  },
+  "support": {
+    "faq_title": "❓ Questions fréquentes"
+  },
+  "faq": {
+    "activate_license": "Comment activer ma licence Universal Pro ?",
+    "activate_license_desc": "Allez dans le menu 'Activer une licence', entrez votre clé au format UNI-XXXX-XXXX-XXXX-XXXX, et validez. Votre licence sera activée instantanément.",
+    "modes_difference": "Quelle est la différence entre les modes Lite, Supérieur et Prestige ?",
+    "modes_difference_desc": "<strong>Lite:</strong> Traitement rapide pour les tests.<br><strong>Supérieur:</strong> Qualité élevée avec temps optimisé (licence Pro requise).<br><strong>Prestige:</strong> Qualité maximale avec traitements avancés (licence Premium requise).",
+    "api_security": "Mes clés API sont-elles sécurisées ?",
+    "api_security_desc": "Oui ! Toutes les clés API sont chiffrées avec AES-256 via AI Fortress et stockées localement. Elles ne sont jamais envoyées vers un serveur externe.",
+    "devices": "Combien d'appareils puis-je utiliser avec ma licence ?",
+    "devices_desc": "Cela dépend de votre type de licence. Consultez votre dashboard pour voir le nombre d'appareils autorisés.",
+    "export_projects": "Comment exporter mes projets ?"
+  },
+  "form": {
+    "required": "Obligatoire",
+    "optional": "Optionnelle"
+  },
+  "modules": {
+    "title": "Modules complémentaires",
+    "subtitle": "Intégrations API premium disponibles"
+  },
+    "change": {
+      "invalid": "Mode invalide",
+      "no_license": "Aucune licence trouvée",
+      "forbidden": {
+        "prestige": "Le mode Prestige nécessite une licence Premium",
+        "superior": "Le mode Supérieur nécessite une licence Pro ou Premium"
+      },
+      "success": {
+        "lite": "Mode changé vers Lite avec succès",
+        "superior": "Mode changé vers Supérieur avec succès",
+        "prestige": "Mode changé vers Prestige avec succès"
+      },
+      "save_error": "Erreur lors de la sauvegarde du mode"
+    }
+  },
+  "integrations": {
+    "save": {
+      "success": "Intégrations sauvegardées avec succès",
+      "error": "Erreur lors de la sauvegarde des intégrations"
+    }
+  },
+  "projects": {
+    "create": {
+      "success": "Projet créé avec succès",
+      "error": "Erreur lors de la création du projet"
+    }
+  },
+  "language": {
+    "select": "Langue"
+  },
+  "menu": {
+    "dashboard": "Accueil",
+    "projects": "Projets",
+    "training": "Formation",
+    "support": "Support",
+    "history": "Historique",
+    "exports": "Exports",
+    "integrations": "Intégrations"
+  },
+  "client": {
+    "license": {
+      "status": "Statut de votre licence"
+    },
+      "change": "Changer de mode"
+    },
+    "activity": {
+      "title": "Activité & Mises à jour IA"
+    },
+    "modules": {
+    "modules": {
+      "title": "Modules Premium Actifs"
+    }
+  }
+}

@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNIVERSAL PRO - Tableau de bord</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0D0F17;
+            color: #E0E6ED;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1a1d2e 0%, #0D0F17 100%);
+            border-bottom: 2px solid rgba(0, 207, 232, 0.3);
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(0, 207, 232, 0.1);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logo {
+            width: auto;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem;
+            border-radius: 12px;
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 30px rgba(0, 207, 232, 0.6));
+        }
+
+        .logo img {
+            height: 56px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 0 20px rgba(0, 207, 232, 0.4));
+            animation: pulse-glow 3s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 30px rgba(0, 207, 232, 0.5); }
+            50% { box-shadow: 0 0 50px rgba(0, 207, 232, 0.8); }
+        }
+
+        .header-text h1 {
+            font-size: 28px;
+            background: linear-gradient(90deg, #00CFE8 0%, #F99C20 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .header-text p {
+            color: #8A92A6;
+            font-size: 14px;
+            font-style: italic;
+            margin-top: 4px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .version-badge {
+            background: rgba(0, 207, 232, 0.1);
+            border: 1px solid #00CFE8;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #00CFE8;
+            font-weight: 600;
+            box-shadow: 0 0 15px rgba(0, 207, 232, 0.3);
+        }
+
+        /* Container */
+        .container {
+            display: flex;
+            min-height: calc(100vh - 120px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1a1d2e 0%, #0D0F17 100%);
+            border-right: 2px solid rgba(0, 207, 232, 0.2);
+            padding: 2rem 1rem;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            text-decoration: none;
+            color: #8A92A6;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: linear-gradient(90deg, rgba(0, 207, 232, 0.15) 0%, rgba(249, 156, 32, 0.1) 100%);
+            color: #00CFE8;
+            transform: translateX(5px);
+            box-shadow: 0 0 20px rgba(0, 207, 232, 0.2);
+        }
+
+        .sidebar-menu a.active {
+            border-left: 3px solid #00CFE8;
+        }
+
+        .sidebar-menu .icon {
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 32px;
+            margin-bottom: 2rem;
+            color: #E0E6ED;
+            font-weight: 700;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Card Styles */
+        .card {
+            background: linear-gradient(135deg, #1a1d2e 0%, #151823 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(0, 207, 232, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00CFE8 0%, #F99C20 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 207, 232, 0.3);
+            border-color: #00CFE8;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 16px;
+            color: #8A92A6;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, rgba(0, 207, 232, 0.2) 0%, rgba(249, 156, 32, 0.2) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #00CFE8;
+            box-shadow: 0 0 20px rgba(0, 207, 232, 0.3);
+        }
+
+        .card-value {
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00CFE8 0%, #F99C20 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            color: #5A6178;
+            font-size: 14px;
+        }
+
+        /* License Stats Card */
+        .license-stats {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+            padding: 1rem;
+            background: rgba(0, 207, 232, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 207, 232, 0.1);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value.active { 
+            color: #00CFE8; 
+        }
+        .stat-value.expired { 
+            color: #F99C20; 
+        }
+        .stat-value.suspended { 
+            color: #E85D75; 
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #8A92A6;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, rgba(0, 207, 232, 0.1) 0%, rgba(249, 156, 32, 0.1) 100%);
+            border: 1px solid rgba(0, 207, 232, 0.3);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #E0E6ED;
+            text-decoration: none;
+            display: block;
+        }
+
+        .action-btn:hover {
+            background: linear-gradient(135deg, rgba(0, 207, 232, 0.2) 0%, rgba(249, 156, 32, 0.2) 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 207, 232, 0.4);
+            border-color: #00CFE8;
+        }
+
+        .action-btn-icon {
+            font-size: 32px;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .action-btn-text {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Update Card */
+        .update-card {
+            background: linear-gradient(135deg, rgba(0, 207, 232, 0.1) 0%, rgba(249, 156, 32, 0.05) 100%);
+            border: 2px solid rgba(0, 207, 232, 0.3);
+        }
+
+        .update-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .update-icon {
+            font-size: 40px;
+            color: #00CFE8;
+        }
+
+        .update-text h4 {
+            color: #00CFE8;
+            margin-bottom: 0.5rem;
+            font-size: 18px;
+        }
+
+        .update-text p {
+            color: #8A92A6;
+            font-size: 14px;
+        }
+
+        .update-btn {
+            margin-top: 1rem;
+            background: linear-gradient(90deg, #00CFE8 0%, #F99C20 100%);
+            color: #0D0F17;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .update-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 207, 232, 0.6);
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, #1a1d2e 0%, #0D0F17 100%);
+            border-top: 2px solid rgba(0, 207, 232, 0.3);
+            padding: 1.5rem 2rem;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-left {
+            color: #8A92A6;
+            font-size: 14px;
+        }
+
+        .footer-left strong {
+            background: linear-gradient(90deg, #00CFE8 0%, #F99C20 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .footer-right {
+            color: #5A6178;
+            font-size: 13px;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+                padding: 1rem 0.5rem;
+            }
+
+            .sidebar-menu a span {
+                display: none;
+            }
+
+            .header-text h1 {
+                font-size: 20px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-section">
+            <div class="logo">
+                <img src="images/arproject-logo.png" alt="AR-Project - L'intelligence créative" title="AR-Project">
+            </div>
+            <div class="header-text">
+                <h1>UNIVERSAL PRO – Tableau de bord</h1>
+                <p>La machine au pouvoir de l'humain</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="version-badge">Version 8.1.0</div>
+        </div>
+    </div>
+
+    <!-- Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="#dashboard" class="active">
+                        <span class="icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#create-license">
+                        <span class="icon">➕</span>
+                        <span>Création de licence</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#manage-licenses">
+                        <span class="icon">📋</span>
+                        <span>Gestion licences</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/admin/modules">
+                        <span class="icon">🧩</span>
+                        <span>Modules Clients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#billing">
+                        <span class="icon">💳</span>
+                        <span>Facturation clients</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#help">
+                        <span class="icon">❓</span>
+                        <span>Aide & FAQ</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#settings">
+                        <span class="icon">⚙️</span>
+                        <span>Paramètres</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <h2 class="page-title">Vue d'ensemble</h2>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Card 1: Total Licenses -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Nombre total de licences</div>
+                        <div class="card-icon">🔑</div>
+                    </div>
+                    <div class="card-value">29</div>
+                    <div class="card-subtitle">Toutes les licences du système</div>
+                </div>
+
+                <!-- Card 2: License Stats -->
+                <div class="card" style="grid-column: span 2;">
+                    <div class="card-header">
+                        <div class="card-title">Statut des licences</div>
+                        <div class="card-icon">📈</div>
+                    </div>
+                    <div class="license-stats">
+                        <div class="stat-item">
+                            <div class="stat-value active">28</div>
+                            <div class="stat-label">Actives</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value expired">0</div>
+                            <div class="stat-label">Expirées</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value suspended">1</div>
+                            <div class="stat-label">Suspendues</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Update Available -->
+                <div class="card update-card" style="grid-column: span 2;">
+                    <div class="card-header">
+                        <div class="card-title">Mise à jour système</div>
+                        <div class="card-icon">🚀</div>
+                    </div>
+                    <div class="update-info">
+                        <div class="update-icon">✓</div>
+                        <div class="update-text">
+                            <h4>Système à jour</h4>
+                            <p>Universal 8.1.0 – Dernière vérification : Aujourd'hui à 14:32</p>
+                        </div>
+                    </div>
+                    <button class="update-btn">Vérifier les mises à jour</button>
+                </div>
+
+                <!-- Card 4: Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Accès rapide</div>
+                        <div class="card-icon">⚡</div>
+                    </div>
+                    <div class="quick-actions">
+                        <a href="#create" class="action-btn">
+                            <span class="action-btn-icon">➕</span>
+                            <span class="action-btn-text">Créer une licence</span>
+                        </a>
+                        <a href="#test" class="action-btn">
+                            <span class="action-btn-icon">🔍</span>
+                            <span class="action-btn-text">Tester une licence</span>
+                        </a>
+                        <a href="#generate" class="action-btn">
+                            <span class="action-btn-icon">🔑</span>
+                            <span class="action-btn-text">Générer une clé</span>
+                        </a>
+                        <a href="#backup" class="action-btn">
+                            <span class="action-btn-icon">💾</span>
+                            <span class="action-btn-text">Sauvegarde</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-left">
+            <strong>AR-Project</strong> – L'intelligence créative
+        </div>
+        <div class="footer-right">
+            Universal – Version <span id="current-version">8.1.0</span> – Option A (Local-First)
+        </div>
+    </footer>
+
+    <!-- JavaScript - Connexion API -->
+    <script>
+        // ═══════════════════════════════════════════════════════════════════
+        // CONFIGURATION
+        // ═══════════════════════════════════════════════════════════════════
+        
+        const API_BASE = window.location.origin;
+        
+        // ═══════════════════════════════════════════════════════════════════
+        // FONCTIONS UTILITAIRES
+        // ═══════════════════════════════════════════════════════════════════
+        
+        async function fetchAPI(endpoint, method = 'GET', body = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+                
+                if (body && method !== 'GET') {
+                    options.body = JSON.stringify(body);
+                }
+                
+                const response = await fetch(`${API_BASE}${endpoint}`, options);
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Erreur API');
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error(`Erreur API ${endpoint}:`, error);
+                throw error;
+            }
+        }
+        
+        function showNotification(message, type = 'info') {
+            // Notification simple (peut être amélioré avec une lib)
+            console.log(`[${type.toUpperCase()}] ${message}`);
+            alert(message);
+        }
+        
+        // ═══════════════════════════════════════════════════════════════════
+        // CHARGEMENT DES DONNÉES
+        // ═══════════════════════════════════════════════════════════════════
+        
+        async function loadDashboardData() {
+            try {
+                // Charger statistiques licences
+                const licenseStats = await fetchAPI('/api/stats/licenses');
+                updateLicenseStats(licenseStats);
+                
+                // Charger statut mise à jour
+                const updateStatus = await fetchAPI('/api/stats/update');
+                updateUpdateStatus(updateStatus);
+                
+                // Charger statistiques billing (optionnel)
+                try {
+                    const billingStats = await fetchAPI('/api/stats/billing');
+                    console.log('Billing stats:', billingStats);
+                } catch (e) {
+                    console.warn('Billing stats non disponible');
+                }
+                
+            } catch (error) {
+                console.error('Erreur chargement dashboard:', error);
+                showNotification('Erreur lors du chargement des données', 'error');
+            }
+        }
+        
+        function updateLicenseStats(stats) {
+            // Mettre à jour le nombre total
+            const totalElement = document.querySelector('.card-value');
+            if (totalElement) {
+                totalElement.textContent = stats.total || 0;
+            }
+            
+            // Mettre à jour les statuts
+            const activeElement = document.querySelector('.stat-value.active');
+            const expiredElement = document.querySelector('.stat-value.expired');
+            const suspendedElement = document.querySelector('.stat-value.suspended');
+            
+            if (activeElement) activeElement.textContent = stats.active || 0;
+            if (expiredElement) expiredElement.textContent = stats.expired || 0;
+            if (suspendedElement) suspendedElement.textContent = stats.suspended || 0;
+        }
+        
+        function updateUpdateStatus(status) {
+            const updateCard = document.querySelector('.update-card');
+            const updateIcon = updateCard.querySelector('.update-icon');
+            const updateTitle = updateCard.querySelector('.update-text h4');
+            const updateDesc = updateCard.querySelector('.update-text p');
+            const versionSpan = document.getElementById('current-version');
+            const versionBadge = document.querySelector('.version-badge');
+            
+            // Mettre à jour version affichée
+            if (versionSpan) {
+                versionSpan.textContent = status.current_version;
+            }
+            if (versionBadge) {
+                versionBadge.textContent = `Version ${status.current_version}`;
+            }
+            
+            if (status.status === 'update_available') {
+                // Mise à jour disponible
+                updateIcon.textContent = '🔄';
+                updateIcon.style.background = 'linear-gradient(135deg, #F99C20 0%, #FF6B35 100%)';
+                updateTitle.textContent = 'Mise à jour disponible !';
+                updateDesc.innerHTML = `Version ${status.server_version} disponible<br>`;
+                if (status.changelog && status.changelog.length > 0) {
+                    updateDesc.innerHTML += `<small>${status.changelog[0]}</small>`;
+                }
+                updateCard.style.borderColor = 'rgba(249, 156, 32, 0.5)';
+            } else if (status.status === 'up_to_date') {
+                // À jour
+                updateIcon.textContent = '✓';
+                updateTitle.textContent = 'Système à jour';
+                updateDesc.textContent = `Universal ${status.current_version} – Dernière vérification : Aujourd'hui`;
+            } else if (status.status === 'no_connection') {
+                // Pas de connexion
+                updateIcon.textContent = '⚠';
+                updateIcon.style.background = 'linear-gradient(135deg, #8A92A6 0%, #5A6270 100%)';
+                updateTitle.textContent = 'Vérification impossible';
+                updateDesc.textContent = 'Impossible de contacter le serveur de mise à jour';
+            }
+        }
+        
+        // ═══════════════════════════════════════════════════════════════════
+        // ACTIONS BOUTONS
+        // ═══════════════════════════════════════════════════════════════════
+        
+        async function checkForUpdates() {
+            const updateBtn = document.querySelector('.update-btn');
+            const originalText = updateBtn.textContent;
+            
+            try {
+                updateBtn.textContent = 'Vérification en cours...';
+                updateBtn.disabled = true;
+                
+                const updateStatus = await fetchAPI('/api/stats/update');
+                updateUpdateStatus(updateStatus);
+                
+                if (updateStatus.status === 'update_available') {
+                    showNotification(
+                        `Nouvelle version disponible : ${updateStatus.server_version}\n` +
+                        `Taille : ${updateStatus.size_mb} MB`,
+                        'info'
+                    );
+                } else if (updateStatus.status === 'up_to_date') {
+                    showNotification('Votre version est à jour !', 'success');
+                }
+                
+            } catch (error) {
+                showNotification('Erreur lors de la vérification', 'error');
+            } finally {
+                updateBtn.textContent = originalText;
+                updateBtn.disabled = false;
+            }
+        }
+        
+        async function createLicense() {
+            // Formulaire simple pour démo
+            const clientName = prompt('Nom du client :');
+            if (!clientName) return;
+            
+            const maxDevices = parseInt(prompt('Nombre de postes autorisés :', '5'));
+            if (isNaN(maxDevices) || maxDevices < 1) {
+                showNotification('Nombre de postes invalide', 'error');
+                return;
+            }
+            
+            const billingPlan = prompt('Plan de facturation :', 'Mensuel 149€');
+            
+            try {
+                const result = await fetchAPI('/api/licenses/create', 'POST', {
+                    client_name: clientName,
+                    max_devices: maxDevices,
+                    billing_plan: billingPlan,
+                    billing_status: 'paid'
+                });
+                
+                showNotification(
+                    `Licence créée avec succès !\n\n` +
+                    `Client : ${result.client_name}\n` +
+                    `Clé : ${result.license_key}\n` +
+                    `Postes : ${result.max_devices}`,
+                    'success'
+                );
+                
+                // Recharger stats
+                loadDashboardData();
+                
+            } catch (error) {
+                showNotification(`Erreur création licence : ${error.message}`, 'error');
+            }
+        }
+        
+        async function testLicense() {
+            const licenseKey = prompt('Entrez la clé de licence à tester :');
+            if (!licenseKey) return;
+            
+            try {
+                const result = await fetchAPI('/api/licenses/test', 'POST', {
+                    license_key: licenseKey
+                });
+                
+                let message = `Test de licence\n\n`;
+                message += `Clé : ${licenseKey}\n`;
+                message += `Statut : ${result.status}\n`;
+                message += `Valide : ${result.valid ? 'OUI' : 'NON'}\n`;
+                message += `Client : ${result.client_name}\n`;
+                message += `Appareils : ${result.devices_count}/${result.max_devices}\n`;
+                message += `Facturation : ${result.billing_status}`;
+                
+                if (result.expired) {
+                    message += `\n\n⚠ Licence EXPIRÉE`;
+                }
+                
+                showNotification(message, result.valid ? 'success' : 'warning');
+                
+            } catch (error) {
+                showNotification(`Erreur test licence : ${error.message}`, 'error');
+            }
+        }
+        
+        // ═══════════════════════════════════════════════════════════════════
+        // EVENT LISTENERS
+        // ═══════════════════════════════════════════════════════════════════
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Charger données au démarrage
+            loadDashboardData();
+            
+            // Auto-refresh toutes les 30 secondes
+            setInterval(loadDashboardData, 30000);
+            
+            // Bouton vérifier mises à jour
+            const updateBtn = document.querySelector('.update-btn');
+            if (updateBtn) {
+                updateBtn.addEventListener('click', checkForUpdates);
+            }
+            
+            // Boutons accès rapide
+            const actionButtons = document.querySelectorAll('.action-btn');
+            actionButtons.forEach((btn, index) => {
+                const href = btn.getAttribute('href');
+                
+                if (href === '#create') {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        createLicense();
+                    });
+                } else if (href === '#test') {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        testLicense();
+                    });
+                } else if (href === '#generate') {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        createLicense(); // Même action que créer
+                    });
+                } else if (href === '#backup') {
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        showNotification('Fonction de sauvegarde à implémenter', 'info');
+                    });
+                }
+            });
+            
+            console.log('[DASHBOARD] Interface chargée et connectée aux API');
+        });
+    </script>
+</body>
+</html>

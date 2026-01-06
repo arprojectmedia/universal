@@ -84,3 +84,53 @@ exports/
 output/
 outputs/
 logs/
+# Temp files
+tmp_*
+*.tmp
+
+# Local tests outputs
+tests/output/
+tests/__pycache__/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Env
+.env
+.env.*
+
+# Logs
+*.log
+# Env / local secrets
+.env
+.env.*
+.emv
+
+# Secure vaults / runtime secure stores
+.fortress_secure/
+.social_vault_secure/
+
+# Runtime queues / temporary state
+.publication_queue/
+
+# Protection state (likely local)
+.mode_superieur_protection
+# =========================
+# Environnements & secrets
+# =========================
+.env
+.env.*
+.emv
+
+# =========================
+# Secure vaults / protection
+# =========================
+.fortress_secure/
+.social_vault_secure/
+.mode_superieur_protection
+
+# =========================
+# Runtime / queues / temp
+# =========================
+.publication_queue/

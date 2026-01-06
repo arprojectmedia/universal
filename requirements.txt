@@ -1,0 +1,56 @@
+# ====================================
+# AR-PROJECT DEPENDENCIES
+# ====================================
+
+# === Core Image/Video Processing ===
+Pillow>=10.0.0          # Image manipulation (PIL)
+opencv-python>=4.8.0    # Computer vision (cv2)
+numpy>=1.24.0           # Numerical computing
+moviepy>=1.0.3          # Video editing
+
+# === AI & ML ===
+mediapipe>=0.10.0       # Hand detection, pose estimation
+# TODO: Add tensorflow/pytorch if needed for custom models
+
+# === Translation & Language ===
+deep-translator>=1.11.0 # Google Translator
+langdetect>=1.0.9       # Language detection
+
+# === OpenAI API ===
+openai>=1.0.0           # GPT integration
+
+# === Geolocation ===
+geopy>=2.4.0            # Geocoding services
+
+# === Audio Processing ===
+pydub>=0.25.1           # Audio manipulation
+scipy>=1.11.0           # Signal processing (spectrograms)
+
+# === Data Visualization ===
+matplotlib>=3.8.0       # Plotting & 3D visualization
+
+# === 3D Rendering & Terrain (PHASE 3 - DroneLike World Engine) ===
+pyvista>=0.43.0         # 3D visualization & mesh rendering
+vtk>=9.2.0              # Visualization Toolkit (PyVista dependency)
+
+# === Environment & Config ===
+python-dotenv>=1.0.0    # .env file support
+
+# === Admin UI Backend (PHASE UI - Option A) ===
+fastapi>=0.104.0        # Modern web framework for APIs
+uvicorn[standard]>=0.24.0  # ASGI server for FastAPI
+pydantic>=2.0.0         # Data validation
+
+# === Security & Cryptography ===
+cryptography>=41.0.0    # AES encryption for licenses
+
+# === Optional: Text-to-Speech ===
+# gTTS>=2.4.0           # Google Text-to-Speech (uncomment if needed)
+
+# ====================================
+# NOTES:
+# - opencv-python-headless can replace opencv-python on servers
+# - moviepy requires ffmpeg installed on system
+# - scipy is used in prestige_intro.py for audio effects
+# - FastAPI/Uvicorn : Backend local pour dashboard admin
+# ====================================

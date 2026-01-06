@@ -1,0 +1,12 @@
+{
+  "mode": "prestige",
+  "project_path": "C:/Users/alexa/PyCharmMiscProject/temp/test_project",
+  "location": { "lat": 48.8584, "lng": 2.2945 },
+  "output": {
+    "fps": 30,
+    "duration_sec": 60,
+    "resolution": "1080p",
+    "aspect_ratio": "16:9",
+    "format": "mp4"
+  }
+}

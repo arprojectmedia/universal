@@ -1,0 +1,952 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Détails Client - Universal Pro Admin{% endblock %}
+
+{% block content %}
+<div class="admin-content">
+    <div class="page-header">
+        <div>
+            <button class="btn-back" onclick="window.location.href='/admin/clients'">← Retour</button>
+            <h1 id="clientName">Détails Client</h1>
+            <p id="licenseKey" class="license-subtitle"></p>
+        </div>
+        <div class="header-actions" id="headerActions"></div>
+    </div>
+
+    <div class="detail-grid">
+        <!-- Informations Générales -->
+        <div class="detail-card">
+            <h2>📋 Informations Générales</h2>
+            <div class="info-grid" id="generalInfo">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+
+        <!-- Statut & Facturation -->
+        <div class="detail-card">
+            <h2>💳 Statut & Facturation</h2>
+            <div class="info-grid" id="billingInfo">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+
+        <!-- Appareils -->
+        <div class="detail-card full-width">
+            <h2>📱 Appareils Activés</h2>
+            <div id="devicesSection">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+
+        <!-- Actions Rapides -->
+        <div class="detail-card">
+            <h2>⚡ Actions Rapides</h2>
+            <div class="actions-grid" id="quickActions">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+
+        <!-- Historique -->
+        <div class="detail-card">
+            <h2>📜 Historique</h2>
+            <div id="historySection">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirmation -->
+<div id="confirmModal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">Confirmer l'action</h3>
+        <p id="modalMessage">Êtes-vous sûr ?</p>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeModal()">Annuler</button>
+            <button class="btn-danger" id="modalConfirmBtn" onclick="confirmAction()">Confirmer</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Code Migration -->
+<div id="migrationModal" class="modal">
+    <div class="modal-content">
+        <h3>🔄 Code de Migration Généré</h3>
+        <div class="migration-code-display">
+            <div class="code-box">
+                <code id="migrationCodeDisplay">-</code>
+                <button class="btn-copy" onclick="copyMigrationCode()" title="Copier">📋</button>
+            </div>
+            <div class="migration-info">
+                <p><strong>⏰ Validité:</strong> 24 heures</p>
+                <p><strong>📱 Ancien appareil:</strong> <span id="oldMachineId">-</span></p>
+                <p><strong>ℹ️ Instructions:</strong></p>
+                <ol>
+                    <li>Transmettez ce code au client</li>
+                    <li>Le client entre le code dans Universal Pro sur son nouvel appareil</li>
+                    <li>La licence sera automatiquement transférée</li>
+                    <li>L'ancien appareil sera désactivé</li>
+                </ol>
+                <div class="warning-box">
+                    ⚠️ Ce code ne peut être utilisé qu'une seule fois et expire dans 24h
+                </div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-primary" onclick="closeMigrationModal()">Fermer</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.btn-back {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    padding: 8px 16px;
+    border-radius: 8px;
+    color: var(--text-primary);
+    cursor: pointer;
+    margin-bottom: 12px;
+    display: inline-block;
+}
+
+.btn-back:hover {
+    background: var(--bg-dark);
+}
+
+.license-subtitle {
+    font-family: 'Courier New', monospace;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+.detail-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.detail-card.full-width {
+    grid-column: 1 / -1;
+}
+
+.detail-card h2 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    color: var(--text-primary);
+}
+
+.info-grid {
+    display: grid;
+    gap: 16px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.info-value {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-active { background: #10b98120; color: #10b981; }
+.status-suspended { background: #f59e0b20; color: #f59e0b; }
+.status-blocked { background: #ef444420; color: #ef4444; }
+.status-deleted { background: #6b728020; color: #9ca3af; }
+
+.billing-paid { background: #10b98120; color: #10b981; }
+.billing-pending { background: #3b82f620; color: #3b82f6; }
+.billing-late { background: #f59e0b20; color: #f59e0b; }
+.billing-trial { background: #8b5cf620; color: #8b5cf6; }
+.billing-canceled { background: #ef444420; color: #ef4444; }
+
+.devices-table {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.devices-table th {
+    text-align: left;
+    padding: 12px;
+    background: var(--bg-dark);
+    border-bottom: 2px solid var(--border-color);
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.devices-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.device-hostname {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.device-platform {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.actions-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.action-btn {
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s;
+    font-size: 14px;
+}
+
+.action-btn:hover {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+.action-btn.danger {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.action-btn.danger:hover {
+    background: #ef4444;
+    color: white;
+}
+
+.action-btn.warning {
+    border-color: #f59e0b;
+    color: #f59e0b;
+}
+
+.action-btn.warning:hover {
+    background: #f59e0b;
+    color: white;
+}
+
+.action-btn.success {
+    border-color: #10b981;
+    color: #10b981;
+}
+
+.action-btn.success:hover {
+    background: #10b981;
+    color: white;
+}
+
+.history-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.history-item {
+    padding: 12px;
+    background: var(--bg-dark);
+    border-left: 3px solid var(--primary-color);
+    border-radius: 4px;
+}
+
+.history-date {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.history-action {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 32px;
+    max-width: 500px;
+    width: 90%;
+}
+
+.modal-content h3 {
+    margin-bottom: 16px;
+    color: var(--text-primary);
+}
+
+.modal-content p {
+    margin-bottom: 24px;
+    color: var(--text-secondary);
+}
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.btn-danger {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+}
+
+.migration-code-display {
+    margin: 20px 0;
+}
+
+.code-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: var(--bg-dark);
+    border: 2px solid var(--primary-color);
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.code-box code {
+    flex: 1;
+    font-family: 'Courier New', monospace;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary-color);
+    letter-spacing: 2px;
+}
+
+.btn-copy {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.btn-copy:hover {
+    opacity: 0.8;
+}
+
+.migration-info {
+    background: rgba(59, 130, 246, 0.05);
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.migration-info p {
+    margin-bottom: 12px;
+    color: var(--text-primary);
+}
+
+.migration-info strong {
+    color: var(--primary-color);
+}
+
+.migration-info ol {
+    margin: 12px 0 12px 20px;
+    color: var(--text-secondary);
+}
+
+.migration-info li {
+    margin-bottom: 8px;
+}
+
+.warning-box {
+    margin-top: 16px;
+    padding: 12px;
+    background: rgba(251, 146, 60, 0.1);
+    border: 1px solid rgba(251, 146, 60, 0.3);
+    border-radius: 6px;
+    color: var(--warning-color);
+    font-weight: 600;
+    text-align: center;
+}
+</style>
+
+<script>
+let currentLicense = null;
+let pendingAction = null;
+
+async function loadClientDetail() {
+    const params = new URLSearchParams(window.location.search);
+    const licenseKey = params.get('license');
+
+    if (!licenseKey) {
+        alert('Aucune licence spécifiée');
+        window.location.href = '/admin/clients';
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/admin/client-detail?license=${encodeURIComponent(licenseKey)}`);
+        const data = await response.json();
+        
+        if (!data.success) {
+            alert('Client introuvable');
+            window.location.href = '/admin/clients';
+            return;
+        }
+
+        currentLicense = data.client;
+        renderClientDetail(data.client);
+    } catch (error) {
+        console.error('Erreur chargement client:', error);
+        alert('Erreur de chargement');
+    }
+}
+
+function renderClientDetail(client) {
+    // Header
+    document.getElementById('clientName').textContent = `👤 ${client.client_name}`;
+    document.getElementById('licenseKey').textContent = client.license_key;
+
+    // Actions header
+    const headerActions = document.getElementById('headerActions');
+    headerActions.innerHTML = `
+        <button class="btn-primary" onclick="editClientInfo()">✏️ Éditer</button>
+    `;
+
+    // Informations générales
+    const generalInfo = document.getElementById('generalInfo');
+    generalInfo.innerHTML = `
+        <div class="info-row">
+            <span class="info-label">Email</span>
+            <span class="info-value">${escapeHtml(client.email || 'N/A')}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Clé de licence</span>
+            <span class="info-value" style="font-family: monospace;">${escapeHtml(client.license_key)}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Créé le</span>
+            <span class="info-value">${formatDate(client.created_at)}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Expire le</span>
+            <span class="info-value">${formatDate(client.expires_at)}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Appareils autorisés</span>
+            <span class="info-value">${client.max_devices} appareil(s)</span>
+        </div>
+    `;
+
+    // Facturation
+    const billingInfo = document.getElementById('billingInfo');
+    billingInfo.innerHTML = `
+        <div class="info-row">
+            <span class="info-label">Statut licence</span>
+            <span class="status-badge status-${client.status}">${getStatusLabel(client.status)}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Statut paiement</span>
+            <span class="status-badge billing-${client.billing_status}">${getBillingLabel(client.billing_status)}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Plan</span>
+            <span class="info-value">${escapeHtml(client.billing_plan || 'N/A')}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Prochaine échéance</span>
+            <span class="info-value">${formatDate(client.next_due_date)}</span>
+        </div>
+        ${client.status_reason ? `
+        <div class="info-row">
+            <span class="info-label">Raison statut</span>
+            <span class="info-value">${escapeHtml(client.status_reason)}</span>
+        </div>
+        ` : ''}
+    `;
+
+    // Appareils
+    renderDevices(client.devices || []);
+
+    // Actions rapides
+    renderQuickActions(client);
+
+    // Historique
+    renderHistory(client);
+}
+
+function renderDevices(devices) {
+    const devicesSection = document.getElementById('devicesSection');
+    
+    if (devices.length === 0) {
+        devicesSection.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">Aucun appareil activé</p>';
+        return;
+    }
+
+    devicesSection.innerHTML = `
+        <table class="devices-table">
+            <thead>
+                <tr>
+                    <th>Appareil</th>
+                    <th>Plateforme</th>
+                    <th>Activé le</th>
+                    <th>Dernière activité</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${devices.map(device => `
+                    <tr>
+                        <td>
+                            <div class="device-hostname">${escapeHtml(device.hostname)}</div>
+                            <div class="device-platform" style="font-family: monospace; font-size: 10px;">${escapeHtml(device.machine_id?.substring(0, 16) || 'N/A')}...</div>
+                        </td>
+                        <td>${escapeHtml(device.platform)}</td>
+                        <td>${formatDate(device.activated_at)}</td>
+                        <td>${formatDate(device.last_seen)}</td>
+                        <td><span class="status-badge status-${device.status || 'active'}">${device.status || 'active'}</span></td>
+                        <td>
+                            <button class="btn-icon" onclick="revokeDevice('${device.machine_id}')" title="Révoquer">🚫</button>
+                        </td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+function renderQuickActions(client) {
+    const quickActions = document.getElementById('quickActions');
+    const actions = [];
+
+    if (client.status === 'active') {
+        actions.push(`
+            <button class="action-btn warning" onclick="suspendLicense()">
+                ⏸️ Suspendre la licence
+            </button>
+            <button class="action-btn danger" onclick="blockLicense()">
+                🚫 Bloquer la licence
+            </button>
+        `);
+    } else if (client.status === 'suspended' || client.status === 'blocked') {
+        actions.push(`
+            <button class="action-btn success" onclick="reactivateLicense()">
+                ✅ Réactiver la licence
+            </button>
+        `);
+    }
+
+    actions.push(`
+        <button class="action-btn" onclick="updateBilling()">
+            💳 Mettre à jour facturation
+        </button>
+        <button class="action-btn" onclick="generateMigrationCode()">
+            🔄 Générer code migration
+        </button>
+    `);
+
+    if (client.status !== 'deleted') {
+        actions.push(`
+            <button class="action-btn danger" onclick="deleteLicense()">
+                🗑️ Supprimer définitivement
+            </button>
+        `);
+    }
+
+    quickActions.innerHTML = actions.join('');
+}
+
+function renderHistory(client) {
+    const historySection = document.getElementById('historySection');
+    const events = [];
+
+    if (client.created_at) {
+        events.push({
+            date: client.created_at,
+            action: `Licence créée pour ${client.client_name}`
+        });
+    }
+
+    if (client.status_changed_at) {
+        events.push({
+            date: client.status_changed_at,
+            action: `Statut changé: ${client.status} (${client.status_reason || 'N/A'})`
+        });
+    }
+
+    if (events.length === 0) {
+        historySection.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">Aucun historique</p>';
+        return;
+    }
+
+    historySection.innerHTML = `
+        <div class="history-timeline">
+            ${events.reverse().map(event => `
+                <div class="history-item">
+                    <div class="history-date">${formatDate(event.date)}</div>
+                    <div class="history-action">${escapeHtml(event.action)}</div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
+
+async function suspendLicense() {
+    const reason = prompt('Raison de la suspension :', 'Facture impayée');
+    if (!reason) return;
+
+    showConfirmModal(
+        'Suspendre la licence',
+        `Confirmer la suspension de ${currentLicense.client_name} ?`,
+        async () => {
+            try {
+                const response = await fetch('/api/licenses/suspend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        license_key: currentLicense.license_key,
+                        reason: reason
+                    })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('✅ Licence suspendue');
+                    loadClientDetail();
+                } else {
+                    alert('❌ ' + data.message);
+                }
+            } catch (error) {
+                alert('❌ Erreur: ' + error.message);
+            }
+        }
+    );
+}
+
+async function blockLicense() {
+    const reason = prompt('Raison du blocage :', 'Fraude détectée');
+    if (!reason) return;
+
+    showConfirmModal(
+        'Bloquer la licence',
+        `Confirmer le blocage de ${currentLicense.client_name} ?`,
+        async () => {
+            try {
+                const response = await fetch('/api/licenses/block', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        license_key: currentLicense.license_key,
+                        reason: reason
+                    })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('✅ Licence bloquée');
+                    loadClientDetail();
+                } else {
+                    alert('❌ ' + data.message);
+                }
+            } catch (error) {
+                alert('❌ Erreur: ' + error.message);
+            }
+        }
+    );
+}
+
+async function reactivateLicense() {
+    const note = prompt('Note de réactivation :', 'Compte régularisé');
+    if (!note) return;
+
+    try {
+        const response = await fetch('/api/licenses/reactivate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                license_key: currentLicense.license_key,
+                reason: note
+            })
+        });
+        const data = await response.json();
+        if (data.success) {
+            alert('✅ Licence réactivée');
+            loadClientDetail();
+        } else {
+            alert('❌ ' + data.message);
+        }
+    } catch (error) {
+        alert('❌ Erreur: ' + error.message);
+    }
+}
+
+async function deleteLicense() {
+    showConfirmModal(
+        '⚠️ Supprimer définitivement',
+        `ATTENTION: Cette action est IRRÉVERSIBLE. Supprimer ${currentLicense.client_name} ?`,
+        async () => {
+            try {
+                const response = await fetch('/api/admin/client-delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        license_key: currentLicense.license_key,
+                        reason: 'Suppression admin'
+                    })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('✅ Licence supprimée');
+                    window.location.href = '/admin/clients';
+                } else {
+                    alert('❌ ' + data.message);
+                }
+            } catch (error) {
+                alert('❌ Erreur: ' + error.message);
+            }
+        }
+    );
+}
+
+function updateBilling() {
+    alert('🚧 Interface de mise à jour facturation en cours de développement');
+}
+
+async function generateMigrationCode() {
+    // Vérifier qu'il y a au moins un appareil activé
+    if (!currentLicense.devices || currentLicense.devices.length === 0) {
+        alert('❌ Aucun appareil activé. La migration nécessite au moins un appareil source.');
+        return;
+    }
+
+    // Si plusieurs appareils, demander lequel migrer
+    let machineId;
+    if (currentLicense.devices.length === 1) {
+        machineId = currentLicense.devices[0].machine_id;
+    } else {
+        const deviceList = currentLicense.devices.map((d, i) => 
+            `${i + 1}. ${d.machine_id.substring(0, 20)}... (${d.activated_at ? new Date(d.activated_at).toLocaleDateString() : 'N/A'})`
+        ).join('\n');
+        
+        const choice = prompt(
+            `⚠️ Plusieurs appareils activés. Choisir l'appareil SOURCE à migrer:\n\n${deviceList}\n\nEntrez le numéro:`,
+            '1'
+        );
+        
+        if (!choice) return;
+        
+        const index = parseInt(choice) - 1;
+        if (index < 0 || index >= currentLicense.devices.length) {
+            alert('❌ Choix invalide');
+            return;
+        }
+        
+        machineId = currentLicense.devices[index].machine_id;
+    }
+
+    // Confirmation
+    if (!confirm(`🔄 Générer un code de migration pour:\n\nLicence: ${currentLicense.client_name}\nAppareil: ${machineId.substring(0, 30)}...\n\n⚠️ L'appareil sera marqué "en attente de migration".\nValidité du code: 24 heures.\n\nConfirmer?`)) {
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/admin/migration/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                license_key: currentLicense.license_key,
+                old_machine_id: machineId
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Afficher le code dans la modal
+            document.getElementById('migrationCodeDisplay').textContent = data.migration_code;
+            document.getElementById('oldMachineId').textContent = machineId.substring(0, 30) + '...';
+            document.getElementById('migrationModal').classList.add('active');
+            
+            // Recharger les détails pour voir l'appareil marqué
+            setTimeout(() => loadClientDetail(), 1000);
+        } else {
+            alert('❌ Erreur: ' + data.message);
+        }
+    } catch (error) {
+        alert('❌ Erreur: ' + error.message);
+    }
+}
+
+function closeMigrationModal() {
+    document.getElementById('migrationModal').classList.remove('active');
+}
+
+function copyMigrationCode() {
+    const code = document.getElementById('migrationCodeDisplay').textContent;
+    navigator.clipboard.writeText(code).then(() => {
+        alert('📋 Code copié dans le presse-papiers:\n' + code);
+    }).catch(err => {
+        console.error('Erreur copie:', err);
+        alert('❌ Erreur lors de la copie');
+    });
+}
+
+function revokeDevice(machineId) {
+    showConfirmModal(
+        'Révoquer l\'appareil',
+        'Confirmer la révocation de cet appareil ?',
+        async () => {
+            try {
+                const response = await fetch('/api/admin/device-revoke', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        license_key: currentLicense.license_key,
+                        machine_id: machineId
+                    })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('✅ Appareil révoqué');
+                    loadClientDetail();
+                } else {
+                    alert('❌ ' + data.message);
+                }
+            } catch (error) {
+                alert('❌ Erreur: ' + error.message);
+            }
+        }
+    );
+}
+
+function editClientInfo() {
+    alert('🚧 Interface d\'édition en cours de développement');
+}
+
+function showConfirmModal(title, message, onConfirm) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalMessage').textContent = message;
+    pendingAction = onConfirm;
+    document.getElementById('confirmModal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('confirmModal').classList.remove('active');
+    pendingAction = null;
+}
+
+function confirmAction() {
+    if (pendingAction) {
+        pendingAction();
+        closeModal();
+    }
+}
+
+function getStatusLabel(status) {
+    const labels = {
+        'active': '✅ Actif',
+        'suspended': '⏸️ Suspendu',
+        'blocked': '🚫 Bloqué',
+        'deleted': '🗑️ Supprimé'
+    };
+    return labels[status] || status;
+}
+
+function getBillingLabel(billing) {
+    const labels = {
+        'paid': '✅ Payé',
+        'pending': '⏳ En attente',
+        'late': '⚠️ Retard',
+        'trial': '🆓 Essai',
+        'canceled': '❌ Annulé'
+    };
+    return labels[billing] || billing;
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return 'N/A';
+    try {
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('fr-FR', { 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+    } catch {
+        return dateStr;
+    }
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Chargement initial
+loadClientDetail();
+</script>
+{% endblock %}

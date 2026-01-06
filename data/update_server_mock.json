@@ -1,0 +1,14 @@
+{
+  "latest_version": "1.0.1",
+  "release_date": "2025-11-26",
+  "changelog": [
+    "Amélioration du thème Premium pour le dashboard client",
+    "Corrections mineures du moteur Universal Engine",
+    "Optimisation du panneau d'administration",
+    "Ajout du système de gestion des modules",
+    "Amélioration des performances globales"
+  ],
+  "download_url": "file://local/path/to/universal_update_1.0.1.zip",
+  "min_version_required": "1.0.0",
+  "critical": false
+}

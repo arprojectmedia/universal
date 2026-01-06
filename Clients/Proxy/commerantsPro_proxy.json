@@ -1,0 +1,33 @@
+{
+  "profil": "commerantsPro",
+  "categorie": "Commerce local",
+  "sous_categories": [
+    "Épicerie fine",
+    "Boulangerie",
+    "Boucherie",
+    "Fleuriste",
+    "Librairie",
+    "Boutique de vêtements",
+    "Magasin bio",
+    "Concept store",
+    "Caviste",
+    "Bijouterie",
+    "Magasin de sport",
+    "Animalerie",
+    "Boutique déco",
+    "Marché local",
+    "Superette",
+    "Magasin de jouets",
+    "Boutique artisanale",
+    "Opticien",
+    "Magasin de musique",
+    "Commerçant ambulant"
+  ],
+  "reseaux": ["instagram", "facebook", "google business"],
+  "langue": "fr",
+  "ton": "chaleureux et local",
+  "status": "actif",
+  "derniere_maj": "2025-10-05",
+  "liaison_source": "profiles.json",
+  "commentaire": "Profil destiné aux commerçants et indépendants de proximité."
+}

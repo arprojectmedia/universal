@@ -1,0 +1,20 @@
+{
+  "clean": {
+    "intensity": 0.7,
+    "contrast": 1.12,
+    "denoise": 7,
+    "vignette": 0.12
+  },
+  "studio": {
+    "intensity": 0.9,
+    "contrast": 1.18,
+    "denoise": 9,
+    "vignette": 0.16
+  },
+  "cinematic": {
+    "intensity": 1.1,
+    "contrast": 1.22,
+    "denoise": 11,
+    "vignette": 0.18
+  }
+}

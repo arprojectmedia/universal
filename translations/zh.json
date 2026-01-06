@@ -1,0 +1,202 @@
+{
+  "header": {
+    "title": "UNIVERSAL PRO",
+    "tagline": "机器由人类赋能",
+    "version": "版本",
+    "license": "许可证",
+    "validUntil": "有效期至"
+  },
+  "sidebar": {
+    "home": "首页",
+    "newProject": "新项目",
+    "myProjects": "我的项目",
+    "history": "历史记录",
+    "exports": "导出",
+    "training": "培训与教程",
+    "help": "帮助与支持",
+    "integrations": "集成与API",
+    "activation": "激活许可证"
+  },
+  "license": {
+    "title": "许可证状态",
+    "status": "状态",
+    "devicesUsed": "已使用设备",
+    "renewal": "续订",
+    "client": "客户",
+    "manageDevices": "管理我的设备",
+    "statusActive": "激活",
+    "statusExpired": "已过期",
+    "statusSuspended": "已暂停",
+    "activation": {
+      "invalid_key": "许可证密钥格式无效",
+      "success": "许可证激活成功",
+      "save_error": "保存许可证时出错"
+    }
+  },
+  "modes": {
+    "title": "Universal模式",
+    "superior": "高级",
+    "superiorDesc": "高质量，优化处理时间",
+    {
+    "prestigeDesc": "最高质量，高级处理",
+    "lite": "轻量",
+    "liteDesc": "快速高效的测试",
+    "tip": "提示",
+    "tipText": "您可以随时更改模式。某些模式可能保留给特定许可证。",
+    "currentMode": "当前模式"
+  },
+  "activity": {
+    "title": "活动与更新",
+    "recentActivity": "最近活动",
+    "projectsProcessed": "已处理项目",
+    "totalExports": "总导出数",
+    "avgTime": "平均时间/项目",
+    "lastExport": "最后导出",
+    "updates": "更新",
+    "installedVersion": "已安装版本",
+    "status": "状态",
+    "checkUpdates": "检查更新",
+    "systemUpToDate": "系统已是最新",
+    "updateAvailable": "有可用更新",
+    "checking": "检查中..."
+  },
+  "footer": {
+    "needHelp": "需要帮助？",
+    "quickStart": "快速入门指南",
+    "faq": "常见问题",
+    "contactSupport": "联系支持"
+  },
+  "modal": {
+    "comingSoon": "功能开发中",
+    "comingSoonMessage": "此功能将在未来的更新中提供。我们正在积极开发中。",
+    "close": "关闭"
+  },
+  "notifications": {
+    "modeChanged": "模式更改成功",
+    "errorChangingMode": "更改模式时出错",
+    "errorLoadingData": "无法加载仪表板数据",
+    "updateCheckError": "无法检查更新"
+  },
+  "action": {
+    "back_dashboard": "← 返回仪表板",
+    "new_project": "新项目",
+    "save": "保存",
+    "start": "开始"
+  },
+  "menu": {
+    "dashboard": "首页",
+    "new_project": "新项目",
+    "projects": "我的项目",
+    "history": "历史记录",
+    "training": "培训与教程",
+    "support": "帮助与支持",
+    "integrations": "集成与API"
+  },
+  "status": {
+    "loading": "加载中...",
+    "empty": "暂无活动",
+    "loading_modules": "正在加载模块..."
+  },
+  "history": {
+    "title": "📜 活动历史"
+  },
+  "projects": {
+    "title": "📁 我的项目"
+  },
+  "new_project": {
+    "title": "➕ 创建新项目"
+  },
+  "training": {
+    "title": "培训与教程",
+    "welcome": "🎯 欢迎来到Universal Pro培训中心",
+    "intro": "通过我们的分步培训，了解如何充分利用Universal Pro。每个模块都旨在让您快速自主，无论您是初学者还是高级用户。",
+    "tip": "💡 提示：如果您是第一次使用，请从“快速入门”开始，然后根据需要探索高级和尊贵模式。",
+    "modules_title": "🎓 可用培训模块",
+    "quickstart_title": "📘 快速入门",
+    "quickstart_duration": "⏱️ 10分钟",
+    "quickstart_desc": "学习Universal Pro的基本知识：项目创建、界面导航和您的第一个专业导出。",
+    "superior_title": "🎬 高级模式",
+    "superior_duration": "⏱️ 15分钟",
+    "superior_desc": "掌握高级模式的高级功能，以获得最佳质量和合理的处理时间。",
+    "level_beginner": "🟢 初学者",
+    "level_intermediate": "🟡 中级"
+  },
+  "support": {
+    "faq_title": "❓ 常见问题"
+  },
+  "faq": {
+    "activate_license": "如何激活Universal Pro许可证？",
+    "activate_license_desc": "进入“激活许可证”菜单，输入格式为UNI-XXXX-XXXX-XXXX-XXXX的密钥并验证。您的许可证将立即激活。",
+    "modes_difference": "Lite、高级和尊贵模式有什么区别？",
+    "modes_difference_desc": "<strong>Lite:</strong> 测试用的快速处理。<br><strong>高级:</strong> 高质量，优化时间（需要专业许可证）。<br><strong>尊贵:</strong> 最高质量，先进处理（需要高级许可证）。",
+    "api_security": "我的API密钥安全吗？",
+    "api_security_desc": "是的！所有API密钥都通过AI Fortress使用AES-256加密并本地存储。它们永远不会发送到外部服务器。",
+    "devices": "我的许可证可以使用多少设备？",
+    "devices_desc": "这取决于您的许可证类型。请查看您的仪表板以了解授权设备数量。",
+    "export_projects": "如何导出我的项目？"
+  },
+  "form": {
+    "required": "必填",
+    "optional": "可选"
+  },
+  "modules": {
+    "title": "附加模块",
+    "subtitle": "可用的高级API集成"
+  },
+    "change": {
+      "invalid": "无效模式",
+      "no_license": "未找到许可证",
+      "forbidden": {
+        "prestige": "尊贵模式需要Premium许可证",
+        "superior": "高级模式需要Pro或Premium许可证"
+      },
+      "success": {
+        "lite": "已成功切换到轻量模式",
+        "superior": "已成功切换到高级模式",
+        "prestige": "已成功切换到尊贵模式"
+      },
+      "save_error": "保存模式时出错"
+    }
+  },
+  "integrations": {
+    "save": {
+      "success": "集成保存成功",
+      "error": "保存集成时出错"
+    }
+  },
+  "projects": {
+    "create": {
+      "success": "项目创建成功",
+      "error": "创建项目时出错"
+    }
+  },
+  "language": {
+    "select": "语言"
+  },
+  "menu": {
+    "dashboard": "首页",
+    "projects": "项目",
+    "training": "培训",
+    "support": "支持",
+    "history": "历史记录",
+    "exports": "导出",
+    "integrations": "集成"
+  },
+  "client": {
+    "license": {
+      "status": "您的许可证状态"
+    },
+    "mode": {
+      "change": "更改模式"
+    },
+    "activity": {
+      "title": "活动与AI更新"
+    },
+    "modules": {
+      "title": "活动高级模块",
+      "name": "模块",
+      "status": "状态",
+      "loading": "加载中..."
+    }
+  }
+}

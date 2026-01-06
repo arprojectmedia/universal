@@ -1,0 +1,40 @@
+{
+  "projects": [
+    {
+      "id": "demo-project-001",
+      "name": "Projet Démo",
+      "created_at": "2025-11-20T14:30:00Z",
+      "last_run_at": "2025-11-25T16:45:00Z",
+      "status": "done",
+      "exports": 5,
+      "description": "Projet d'exemple pour tester Universal Pro"
+    },
+    {
+      "id": "019aaee6-e143-4bd3-a96e-0052df63389e",
+      "name": "candelight alex test",
+      "description": "",
+      "created_at": "2025-11-28T16:58:15.735215",
+      "last_run_at": "2025-11-29T12:07:16.727396",
+      "status": "done",
+      "exports": 45
+    },
+    {
+      "id": "12f61e6f-491a-48be-9985-4e804ffef32a",
+      "name": "alex test  mode superieur",
+      "description": "",
+      "created_at": "2025-11-29T12:16:34.454451",
+      "last_run_at": null,
+      "status": "pending",
+      "exports": 0
+    },
+    {
+      "id": "eb9f7646-be47-476e-88f2-762d9634e5f0",
+      "name": "alex superieur 2",
+      "description": "",
+      "created_at": "2025-11-29T12:45:23.723181",
+      "last_run_at": null,
+      "status": "pending",
+      "exports": 0
+    }
+  ]
+}

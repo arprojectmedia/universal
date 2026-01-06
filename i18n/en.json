@@ -1,0 +1,270 @@
+{
+  "app": {
+    "title": "UNIVERSAL PRO",
+    "tagline": "The machine empowered by humanity"
+  },
+  "menu": {
+    "dashboard": "Dashboard",
+    "new_project": "New project",
+    "my_projects": "My projects",
+    "history": "History",
+    "training": "Training & Tutorials",
+    "support": "Help & Support",
+    "settings": "Settings",
+    "integrations": "Integrations & API",
+    "activation": "Activate license"
+  },
+  "header": {
+    "version": "Version",
+    "license": "License",
+    "valid_until": "Valid until"
+  },
+  "client": {
+    "license": {
+      "status": "Your license status",
+      "type": "License type",
+      "renewal": "Renewal",
+      "devices": "Devices used",
+      "client_name": "Client",
+      "manage_devices": "Manage my devices",
+      "status_active": "ACTIVE",
+      "status_expired": "EXPIRED",
+      "status_suspended": "SUSPENDED"
+    },
+    "modes": {
+      "title": "Universal Mode",
+      "superior": "Superior",
+      "superior_desc": "High quality, optimized processing time",
+      "prestige": "Prestige",
+      "prestige_desc": "Maximum quality, advanced processing",
+      "lite": "Lite",
+      "lite_desc": "Fast and efficient for testing",
+      "tip": "Tip",
+      "tip_text": "You can change mode at any time. Some modes may be reserved for specific licenses.",
+      "current_mode": "Current mode"
+    },
+    "activity": {
+      "title": "Activity & Updates",
+      "recent_activity": "Recent activity",
+      "projects_processed": "Projects processed",
+      "total_exports": "Total exports",
+      "avg_time": "Avg time / project",
+      "last_export": "Last export",
+      "updates": "Updates",
+      "installed_version": "Installed version",
+      "status": "Status",
+      "check_updates": "Check for updates",
+      "system_up_to_date": "System up to date",
+      "update_available": "Update available",
+      "checking": "Checking..."
+    },
+    "modules": {
+      "name": "Module",
+      "status": "Status",
+      "loading": "Loading..."
+    }
+  },
+  "integrations": {
+    "title": "Integrations & API",
+    "subtitle": "Manage your API keys and add-on modules",
+    "openai_key": "OpenAI / ChatGPT API Key",
+    "openai_key_placeholder": "sk-...",
+    "openai_key_required": "Required for AI features",
+    "secondary_key": "Secondary API Key",
+    "secondary_key_placeholder": "Optional key",
+    "secondary_key_optional": "Optional (Anthropic, Google AI Studio, etc.)",
+    "provider_name": "Provider name",
+    "provider_name_placeholder": "Ex: Anthropic, Google AI Studio",
+    "save_keys": "Save my API keys",
+    "keys_saved": "API keys saved successfully (AES-256 encrypted)",
+    "keys_error": "Error saving API keys",
+    "openai_key_invalid": "OpenAI key must start with 'sk-'",
+    "encryption_notice": "🔒 All keys are encrypted with AES-256 and stored locally",
+    "no_cloud": "No keys are ever sent to an external cloud"
+  },
+  "modules": {
+    "title": "Add-on modules",
+    "subtitle": "Available premium API integrations",
+    "status": {
+      "locked": "Locked",
+      "active": "Active",
+      "available": "Available"
+    },
+    "button": {
+      "unlock": "Unlock",
+      "configure": "Configure",
+      "active": "Active"
+    },
+    "unlock": {
+      "modal_title": "Premium Module",
+      "modal_message": "Please contact AR-Project to activate this module.",
+      "contact_info": "📧 Email: contact@ar-project.fr",
+      "close": "Close"
+    },
+    "list": {
+      "anthropic": "Anthropic Claude API",
+      "anthropic_desc": "Access to Claude models (3.5 Sonnet, Opus)",
+      "google_ai": "Google AI (Gemini)",
+      "google_ai_desc": "Gemini Pro and Ultra API",
+      "azure_openai": "Azure OpenAI",
+      "azure_openai_desc": "OpenAI via Azure infrastructure",
+      "elevenlabs": "ElevenLabs Voice AI",
+      "elevenlabs_desc": "Ultra-realistic voice synthesis",
+      "huggingface": "HuggingFace Inference API",
+      "huggingface_desc": "Access to thousands of open-source models",
+      "stability_ai": "Stability AI (Stable Diffusion)",
+      "stability_ai_desc": "AI image generation",
+      "aws_bedrock": "AWS Bedrock",
+      "aws_bedrock_desc": "AI models via AWS",
+      "ibm_watson": "IBM Watson X",
+      "ibm_watson_desc": "IBM enterprise AI suite"
+    }
+  },
+  "footer": {
+    "need_help": "Need help?",
+    "quick_start": "Quick start guide",
+    "faq": "Universal FAQ",
+    "contact_support": "Contact support"
+  },
+  "modal": {
+    "coming_soon": "Feature in development",
+    "coming_soon_message": "This feature will be available soon.",
+    "close": "Close"
+  },
+  "notifications": {
+    "mode_changed": "Mode changed successfully",
+    "error_changing_mode": "Error changing mode",
+    "error_loading_data": "Error loading data",
+    "update_check_error": "Unable to check for updates"
+  },
+  "language": {
+    "select": "Language"
+  },
+  "premium_modules": {
+    "music_ai": {
+      "name": "Music AI",
+      "description": "AI music generation and application adapted to mood"
+    },
+    "warm_glow_luxe": {
+      "name": "Warm Glow Luxe",
+      "description": "Professional warm glow effect for cozy atmospheres"
+    },
+    "hotel_atmosphere_ai": {
+      "name": "Hotel Atmosphere AI",
+      "description": "Intelligent hotel atmosphere detection and automatic adjustments"
+    },
+    "cinematone_depth_plus": {
+      "name": "CinemaTone Depth Plus",
+      "description": "Cinematic grading with advanced depth management"
+    },
+    "premium_sharpness_3d": {
+      "name": "Premium Sharpness 3D",
+      "description": "Professional 3D sharpness with depth analysis"
+    },
+    "slow_motion_reconstruct_ai": {
+      "name": "Slow Motion Reconstruct AI",
+      "description": "Intelligent reconstruction of ultra-smooth slow motion by AI"
+    }
+  },
+  "history": {
+    "table": {
+      "project": "Project",
+      "last_run": "Last run",
+      "status": "Status",
+      "exports": "Exports",
+      "never": "Never",
+      "done": "Done",
+      "pending": "In progress"
+    }
+  },
+  "status": {
+    "error": "Loading error"
+  },
+  "projects": {
+    "empty": "No project yet",
+    "create": "Create a project",
+    "no_description": "No description",
+    "created": "Created:",
+    "status": "Status:",
+    "done": "Done",
+    "pending": "In progress",
+    "exports": "Exports:",
+    "view": "View",
+    "process": "Process"
+  },
+  "new_project": {
+    "name_label": "Project name *",
+    "name_placeholder": "Ex: Drone video Paris 2025",
+    "description_label": "Description",
+    "description_placeholder": "Project description (optional)",
+    "type_label": "Project type",
+    "type_video": "Video",
+    "type_image": "Image",
+    "type_drone": "Drone",
+    "type_candlelight": "Candlelight",
+    "cancel": "Cancel",
+    "create": "Create project",
+    "success": "Project created successfully!",
+    "unknown_error": "Unknown error",
+    "create_error": "Error creating project"
+  },
+  "project_detail": {
+    "title": "Project",
+    "back": "← Back to projects",
+    "status": "Status",
+    "exports": "Exports",
+    "created": "Created",
+    "process_file": "📤 Process a file",
+    "drop_here": "Drag a file here",
+    "or_click": "or click to select",
+    "selected_file": "Selected file",
+    "done": "✅ Processing complete",
+    "process_another": "Process another file",
+    "process_image": "🖼️ Process Image",
+    "process_video": "🎬 Process Video",
+    "process_candlelight": "🕯️ Candlelight",
+    "process_drone": "🚁 Drone Vision AI",
+    "no_description": "No description",
+    "status_done": "Done",
+    "status_pending": "In progress",
+    "select_file": "Please select a file",
+    "unknown_error": "Unknown error",
+    "process_error": "Processing error"
+  },
+  "training": {
+    "welcome": "Welcome to your Universal Pro training center",
+    "intro": "Discover how to harness the full power of Universal Pro with our step-by-step guided trainings. Each module is designed to make you autonomous quickly, whether you are a beginner or advanced user.",
+    "tip": "💡 Tip: Start with 'Quickstart' if it's your first time, then explore Superior and Prestige modes as needed.",
+    "modules_title": "Available training modules",
+    "quickstart_title": "Quickstart",
+    "quickstart_duration": "10 minutes",
+    "level_beginner": "Beginner",
+    "superior_title": "Superior Mode",
+    "superior_duration": "15 minutes",
+    "level_intermediate": "Intermediate",
+    "prestige_title": "Prestige Mode",
+    "prestige_duration": "20 minutes",
+    "level_advanced": "Advanced",
+    "api_title": "API Integrations",
+    "api_duration": "12 minutes",
+    "drone_title": "Drone Vision AI",
+    "drone_duration": "18 minutes",
+    "candlelight_title": "Candlelight Mode",
+    "candlelight_duration": "15 minutes",
+    "coming_soon": "Coming soon",
+    "coming_color": "Advanced Color Grading",
+    "coming_color_desc": "Masterclass in professional color grading",
+    "coming_music": "Music AI Workshop",
+    "coming_music_desc": "Generate and sync AI music",
+    "coming_golden": "Golden Hour Mastery",
+    "coming_golden_desc": "Create the perfect Golden Hour effect",
+    "modal_learn": "What you will learn",
+    "modal_prereq": "Prerequisites",
+    "modal_next": "Coming soon",
+    "modal_start": "Start this training"
+  },
+  "action": {
+    "start": "Start",
+    "close": "Close"
+  }
+}

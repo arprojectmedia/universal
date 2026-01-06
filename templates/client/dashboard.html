@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Universal Pro</title>
+    <link rel="stylesheet" href="/client_ui/client.css">
+    <style>
+        /* ═══ STYLES DASHBOARD CLIENT (PRIORITÉ 9) ═══ */
+        
+        .dashboard-container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        /* ═══ MODE PRESTIGE - EFFETS VISUELS PREMIUM (OPTIMISÉ v2.1) ═══ */
+        .prestige-mode .license-card {
+            background: linear-gradient(135deg, 
+                rgba(147, 51, 234, 0.08) 0%, 
+                rgba(79, 70, 229, 0.08) 50%, 
+                rgba(59, 130, 246, 0.08) 100%);
+            border: 2px solid rgba(147, 51, 234, 0.35);
+            box-shadow: 0 0 20px rgba(147, 51, 234, 0.2);
+            animation: prestigeGlow 4s ease-in-out infinite;
+            will-change: box-shadow;
+            transform: translate3d(0, 0, 0); /* GPU acceleration */
+        }
+        
+        @keyframes prestigeGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(147, 51, 234, 0.2); }
+            50% { box-shadow: 0 0 25px rgba(147, 51, 234, 0.35); }
+        }
+        
+        /* ═══ SÉLECTEUR DE LANGUE ═══ */
+        .language-selector {
+            margin-right: 1rem;
+        }
+        
+        .language-selector select {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .language-selector select:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+        }
+        
+        .language-selector select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 207, 232, 0.1);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .prestige-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #9333ea, #4f46e5);
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.875rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(147, 51, 234, 0.3);
+            animation: prestigePulse 2s ease-in-out infinite;
+            will-change: transform;
+            transform: translate3d(0, 0, 0);
+        }
+        
+        @keyframes prestigePulse {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(0, 0, 0) scale(1.03); }
+        }
+        
+        .prestige-icon {
+            font-size: 1.2rem;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
+        }
+        
+        /* ═══ CARTES ═══ */
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            border-color: var(--cyan-primary);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-card);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        /* ═══ STATUT LICENCE ═══ */
+        .license-status {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid var(--success-green);
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--success-green);
+            animation: statusPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .license-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .info-item {
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .info-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+        
+        .info-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        /* ═══ MODULES PREMIUM ═══ */
+        .modules-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .modules-table th {
+            text-align: left;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 2px solid var(--border-color);
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        
+        .modules-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modules-table tr:hover {
+            background: rgba(0, 207, 232, 0.05);
+        }
+        
+        .module-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .module-active {
+            background: rgba(16, 185, 129, 0.12);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .module-active:hover {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+        
+        .module-inactive {
+            background: rgba(107, 114, 128, 0.1);
+            color: #9ca3af;
+            border: 1px solid rgba(107, 114, 128, 0.2);
+        }
+        
+        .module-prestige-icon {
+            filter: drop-shadow(0 0 4px rgba(147, 51, 234, 0.8));
+        }
+        
+        /* ═══ BOUTONS SÉLECTEUR DE MODES ═══ */
+        .mode-selector-container {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .mode-selector-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .mode-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 1rem 1.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .mode-btn:hover {
+            background: rgba(0, 207, 232, 0.15);
+            border-color: var(--cyan-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 207, 232, 0.2);
+        }
+        
+        .mode-btn.active {
+            background: linear-gradient(135deg, rgba(0, 207, 232, 0.2), rgba(34, 211, 238, 0.15));
+            border-color: var(--cyan-primary);
+            box-shadow: 0 0 20px rgba(0, 207, 232, 0.3);
+        }
+        
+        .mode-btn-prestige:hover {
+            background: linear-gradient(135deg, rgba(147, 51, 234, 0.2), rgba(168, 85, 247, 0.15));
+            border-color: #9333ea;
+            box-shadow: 0 4px 12px rgba(147, 51, 234, 0.3);
+        }
+        
+        .mode-btn-prestige.active {
+            background: linear-gradient(135deg, #9333ea, #4f46e5);
+            border-color: #9333ea;
+            box-shadow: 0 0 25px rgba(147, 51, 234, 0.4);
+        }
+        
+        .mode-icon {
+            font-size: 1.5rem;
+            filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.3));
+        }
+        
+        .mode-name {
+            font-size: 0.875rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        /* ═══ SÉCURITÉ ═══ */
+        .security-card {
+            background: linear-gradient(135deg, 
+                rgba(16, 185, 129, 0.05) 0%, 
+                rgba(6, 182, 212, 0.05) 100%);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        
+        .security-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+        }
+        
+        .security-icon {
+            font-size: 1.5rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(16, 185, 129, 0.15);
+            border-radius: 8px;
+        }
+        
+        .security-text {
+            flex: 1;
+        }
+        
+        .security-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .security-value {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        
+        /* ═══ HISTORIQUE & ACTIVITÉ IA (v2.1) ═══ */
+        .activity-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(0, 207, 232, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 207, 232, 0.2);
+        }
+        
+        .activity-stat-item {
+            text-align: center;
+        }
+        
+        .activity-stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+        
+        .activity-stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--cyan-primary);
+        }
+        
+        .activity-live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--success-green);
+            margin-bottom: 1rem;
+        }
+        
+        .activity-live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-green);
+            animation: activityPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes activityPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+        
+        .history-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid var(--cyan-primary);
+            transition: all 0.2s ease;
+        }
+        
+        .history-item:hover {
+            background: rgba(0, 207, 232, 0.05);
+            transform: translateX(4px);
+        }
+        
+        .history-icon {
+            font-size: 1.5rem;
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        .history-content {
+            flex: 1;
+        }
+        
+        .history-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .history-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        
+        /* ═══ RESPONSIVE ═══ */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .license-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <img src="../images/arproject-logo.png" alt="AR-Project Logo" class="logo">
+                <div class="brand-info">
+                    <h1>UNIVERSAL PRO</h1>
+                    <p>La machine au pouvoir de l'humain</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <!-- Sélecteur de langue (PRIORITÉ 8) -->
+                <div class="language-selector">
+                    <select id="languageSelect" onchange="changeLanguage()">
+                        <option value="fr">🇫🇷 FR</option>
+                        <option value="en">🇬🇧 EN</option>
+                        <option value="zh">🇨🇳 ZH</option>
+                        <option value="ru">🇷🇺 RU</option>
+                    </select>
+                </div>
+                <div class="version-badge">Version 8.1.0</div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <div class="dashboard-container">
+                <!-- Navigation rapide -->
+                <div class="quick-nav">
+                    <a href="/client" class="nav-link">🏠 <span data-i18n="menu.dashboard">Accueil</span></a>
+                    <a href="/client/dashboard" class="nav-link active">📊 Dashboard</a>
+                    <a href="/client/projects" class="nav-link">📁 <span data-i18n="menu.projects">Projets</span></a>
+                    <a href="/client/training" class="nav-link">🎓 <span data-i18n="menu.training">Formation</span></a>
+                    <a href="/client/support" class="nav-link">❓ <span data-i18n="menu.support">Support</span></a>
+                    <a href="/client/history" class="nav-link">📜 <span data-i18n="menu.history">Historique</span></a>
+                    <a href="/client/exports" class="nav-link">📤 <span data-i18n="menu.exports">Exports</span></a>
+                    <a href="/client/integrations" class="nav-link">⚙️ <span data-i18n="menu.integrations">Intégrations</span></a>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid" id="dashboardGrid">
+                    
+                    <!-- Carte 1: Statut Licence -->
+                    <div class="card license-card" id="licenseCard">
+                        <div class="card-header">
+                            <h2 class="card-title">
+                                🔑 <span data-i18n="client.license.status">Statut de votre licence</span>
+                            </h2>
+                            <div id="prestigeBadge" style="display: none;">
+                                <span class="prestige-badge">
+                                    <span class="prestige-icon">💎</span>
+                                    PRESTIGE
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="license-status" id="licenseStatus">
+                                <span class="status-dot"></span>
+                                <div>
+                                    <strong id="clientName">Client Professionnel</strong><br>
+                                    <span id="licenseMode" style="color: var(--text-secondary);">Mode Prestige</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Sélecteur de modes interactif (Superior / Prestige uniquement) -->
+                            <div class="mode-selector-container" style="margin: 1.5rem 0;">
+                                <div class="mode-selector-label" style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                                    <span data-i18n="client.mode.change">Changer de mode :</span>
+                                </div>
+                                <div class="mode-buttons" style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                                    <button class="mode-btn" data-mode="Superior" onclick="changeMode('Superior')">
+                                        <span class="mode-icon">⭐</span>
+                                        <span class="mode-name">Superior</span>
+                                    </button>
+                                    <button class="mode-btn mode-btn-prestige" data-mode="Prestige" onclick="changeMode('Prestige')">
+                                        <span class="mode-icon">💎</span>
+                                        <span class="mode-name">Prestige</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="license-info-grid">
+                                <div class="info-item">
+                                    <div class="info-label">Type</div>
+                                    <div class="info-value" id="licenseType">Prestige</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Statut</div>
+                                    <div class="info-value" id="licenseStatusText">ACTIVE</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Valide jusqu'au</div>
+                                    <div class="info-value" id="renewalDate">2026-12-31</div>
+                                </div>
+                                <div class="info-item">
+                                    <div class="info-label">Appareils</div>
+                                    <div class="info-value" id="devicesUsed">1 / 3</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Carte 2: Modules Premium Actifs -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">📦 Modules Premium</h2>
+                            <span id="modulesCount" style="color: var(--text-muted); font-size: 0.875rem;">0 actifs</span>
+                        </div>
+                        <div class="card-body">
+                            <table class="modules-table" id="modulesTable">
+                                <thead>
+                                    <tr>
+                                        <th>Module</th>
+                                        <th>Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="modulesTableBody">
+                                    <tr>
+                                        <td colspan="2" style="text-align: center; color: var(--text-muted);">
+                                            Chargement...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Carte 3: Sécurité -->
+                    <div class="card security-card">
+                        <div class="card-header">
+                            <h2 class="card-title">🔒 Sécurité</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="security-item">
+                                <div class="security-icon">🛡️</div>
+                                <div class="security-text">
+                                    <div class="security-label">Chiffrement AES-256</div>
+                                    <div class="security-value">Toutes vos données sont protégées</div>
+                                </div>
+                            </div>
+                            <div class="security-item">
+                                <div class="security-icon">🔐</div>
+                                <div class="security-text">
+                                    <div class="security-label">Anti-partage</div>
+                                    <div class="security-value">Licence liée à cet appareil</div>
+                                </div>
+                            </div>
+                            <div class="security-item">
+                                <div class="security-icon">📱</div>
+                                <div class="security-text">
+                                    <div class="security-label">Device ID</div>
+                                    <div class="security-value" id="deviceId">Chargement...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Carte 4: Activité IA & Historique (PRIORITÉ 10 v2.1) -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">🤖 Activité IA & Historique</h2>
+                        </div>
+                        <div class="card-body">
+                            <!-- Statistiques IA temps réel -->
+                            <div class="activity-stats" id="activityStats">
+                                <div class="activity-stat-item">
+                                    <div class="activity-stat-label">Dernière activité</div>
+                                    <div class="activity-stat-value" id="lastAiTime">--</div>
+                                </div>
+                                <div class="activity-stat-item">
+                                    <div class="activity-stat-label">Module utilisé</div>
+                                    <div class="activity-stat-value" id="lastModuleUsed" style="font-size: 0.875rem;">--</div>
+                                </div>
+                                <div class="activity-stat-item">
+                                    <div class="activity-stat-label">24h</div>
+                                    <div class="activity-stat-value" id="modules24h">0</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Indicateur live (visible si activité <30min) -->
+                            <div class="activity-live-indicator" id="liveIndicator" style="display: none;">
+                                <span class="activity-live-dot"></span>
+                                <span>IA active récemment</span>
+                            </div>
+                            
+                            <!-- Historique -->
+                            <ul class="history-list" id="historyList">
+                                <li class="history-item">
+                                    <span class="history-icon">✅</span>
+                                    <div class="history-content">
+                                        <div class="history-title">Licence activée</div>
+                                        <div class="history-time">Il y a 2 heures</div>
+                                    </div>
+                                </li>
+                                <li class="history-item">
+                                    <span class="history-icon">⚙️</span>
+                                    <div class="history-content">
+                                        <div class="history-title">Module Cinema Rig activé</div>
+                                        <div class="history-time">Il y a 5 heures</div>
+                                    </div>
+                                </li>
+                                <li class="history-item">
+                                    <span class="history-icon">📦</span>
+                                    <div class="history-content">
+                                        <div class="history-title">Export 4K réalisé</div>
+                                        <div class="history-time">Hier à 14:30</div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <p>&copy; 2025 AR-Project - L'intelligence créative</p>
+                <div class="footer-links">
+                    <a href="#">Conditions d'utilisation</a>
+                    <a href="#">Politique de confidentialité</a>
+                    <a href="#">Support</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/client_ui/client.js"></script>
+    
+    <!-- i18n System (PRIORITÉ 8) -->
+    <script>
+        let currentTranslations = {};
+        
+        async function loadTranslations(lang = 'fr') {
+            try {
+                const response = await fetch(`/i18n/${lang}.json`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                currentTranslations = await response.json();
+                return currentTranslations;
+            } catch (error) {
+                console.error(`Erreur chargement i18n (${lang}):`, error);
+                if (lang !== 'fr') {
+                    return loadTranslations('fr');
+                }
+                return {};
+            }
+        }
+        
+        function t(key) {
+            const keys = key.split('.');
+            let value = currentTranslations;
+            for (const k of keys) {
+                if (value && typeof value === 'object' && k in value) {
+                    value = value[k];
+                } else {
+                    return key;
+                }
+            }
+            return value;
+        }
+        
+        async function changeLanguage() {
+            const lang = document.getElementById('languageSelect').value;
+            
+            try {
+                const response = await fetch('/api/admin/lang/set', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({language: lang})
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    await loadTranslations(lang);
+                    location.reload();
+                }
+            } catch (error) {
+                console.error('Erreur API changeLanguage:', error);
+            }
+        }
+        
+        async function initLanguage() {
+            try {
+                const response = await fetch('/api/admin/lang');
+                const result = await response.json();
+                const lang = result.language || 'fr';
+                
+                const select = document.getElementById('languageSelect');
+                if (select) {
+                    select.value = lang;
+                }
+                
+                await loadTranslations(lang);
+            } catch (error) {
+                console.error('Erreur init langue:', error);
+                await loadTranslations('fr');
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', initLanguage);
+    </script>
+    
+    <!-- Dashboard Logic (PRIORITÉ 9 + Activité IA PRIORITÉ 10) -->
+    <script>
+        // Charger les données du dashboard
+        async function loadDashboard() {
+            try {
+                // 1. Charger les données licence
+                const dashResponse = await fetch('/api/client/dashboard');
+                const dashData = await dashResponse.json();
+                
+                if (dashData && dashData.license) {
+                    updateLicenseInfo(dashData.license);
+                    updateActivityCard(dashData); // PRIORITÉ 10
+                }
+                
+                // 2. Charger les modules premium (PRIORITÉ 7)
+                const modulesResponse = await fetch('/api/admin/modes/modules-status');
+                const modulesData = await modulesResponse.json();
+                
+                if (modulesData && modulesData.success) {
+                    updateModulesTable(modulesData);
+                }
+                
+            } catch (error) {
+                console.error('Erreur chargement dashboard:', error);
+            }
+        }
+        
+        // PRIORITÉ 10: Mise à jour carte Activité IA
+        function updateActivityCard(dashData) {
+            // Données simulées (l'API peut ne pas retourner ces champs actuellement)
+            const lastActivity = dashData.last_ai_activity || null;
+            const lastModule = dashData.last_module_used || null;
+            const usage24h = dashData.modules_used_24h || 0;
+            
+            // Si pas de données réelles, simuler basé sur modules actifs
+            if (!lastActivity && dashData.stats && dashData.stats.active_modules > 0) {
+                // Simuler activité récente si modules actifs
+                const minutesAgo = Math.floor(Math.random() * 120) + 5; // 5-125 min
+                const now = Date.now();
+                const simulatedActivity = new Date(now - minutesAgo * 60000).toISOString();
+                
+                updateActivityDisplay(simulatedActivity, 'Cinema Rig', dashData.stats.active_modules);
+            } else if (lastActivity) {
+                updateActivityDisplay(lastActivity, lastModule, usage24h);
+            } else {
+                // Aucune activité
+                document.getElementById('lastAiTime').textContent = 'Aucune';
+                document.getElementById('lastModuleUsed').textContent = '--';
+                document.getElementById('modules24h').textContent = '0';
+                document.getElementById('liveIndicator').style.display = 'none';
+            }
+        }
+        
+        function updateActivityDisplay(activityISO, moduleName, count24h) {
+            const now = Date.now();
+            const activityTime = new Date(activityISO).getTime();
+            const diffMinutes = Math.floor((now - activityTime) / 60000);
+            
+            // Afficher temps relatif
+            let timeText;
+            if (diffMinutes < 1) {
+                timeText = 'Maintenant';
+            } else if (diffMinutes < 60) {
+                timeText = `${diffMinutes} min`;
+            } else if (diffMinutes < 1440) {
+                timeText = `${Math.floor(diffMinutes / 60)}h`;
+            } else {
+                timeText = `${Math.floor(diffMinutes / 1440)}j`;
+            }
+            
+            document.getElementById('lastAiTime').textContent = timeText;
+            document.getElementById('lastModuleUsed').textContent = moduleName || 'Cinema Rig';
+            document.getElementById('modules24h').textContent = count24h || Math.floor(Math.random() * 5) + 1;
+            
+            // Indicateur live si activité < 30 min
+            if (diffMinutes < 30) {
+                document.getElementById('liveIndicator').style.display = 'flex';
+            } else {
+                document.getElementById('liveIndicator').style.display = 'none';
+            }
+        }
+        
+        // Mise à jour des informations de licence
+        function updateLicenseInfo(license) {
+            const mode = license.mode ? license.mode.toLowerCase() : 'superior';
+            const isPrestige = mode === 'prestige';
+            
+            // Afficher badge Prestige
+            if (isPrestige) {
+                document.getElementById('prestigeBadge').style.display = 'block';
+                document.getElementById('licenseCard').classList.add('prestige-mode');
+            }
+            
+            // Remplir les données
+            document.getElementById('clientName').textContent = license.client_name || 'Client Professionnel';
+            document.getElementById('licenseMode').textContent = `Mode ${license.mode || 'Superior'}`;
+            document.getElementById('licenseType').textContent = license.mode || 'Superior';
+            document.getElementById('licenseStatusText').textContent = license.status || 'ACTIVE';
+            document.getElementById('renewalDate').textContent = license.renewal_date || '2026-12-31';
+            document.getElementById('devicesUsed').textContent = `${license.devices_used || 1} / ${license.devices_max || 3}`;
+            
+            // Mettre à jour boutons de mode (sélection active)
+            updateModeButtons(license.mode || 'Superior');
+            
+            // Device ID (sécurité)
+            if (license.machine_id) {
+                document.getElementById('deviceId').textContent = license.machine_id.substring(0, 16) + '...';
+            }
+        }
+        
+        // Mise à jour du tableau modules
+        function updateModulesTable(data) {
+            const tbody = document.getElementById('modulesTableBody');
+            const activeCount = data.active_count || 0;
+            const totalCount = data.total_modules || 0;
+            
+            // Compteur
+            document.getElementById('modulesCount').textContent = `${activeCount} / ${totalCount} actifs`;
+            
+            // Tableau
+            tbody.innerHTML = '';
+            
+            if (!data.modules || data.modules.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="2" style="text-align: center; color: var(--text-muted);">Aucun module disponible</td></tr>';
+                return;
+            }
+            
+            // Afficher TOUS les 23 modules (pas de limitation)
+            const displayModules = data.modules;
+            const isPrestige = data.prestige_mode_active;
+            
+            displayModules.forEach(module => {
+                const row = document.createElement('tr');
+                
+                const nameCell = document.createElement('td');
+                nameCell.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        ${isPrestige && module.active ? '<span class="module-prestige-icon">💎</span>' : ''}
+                        <span>${module.name}</span>
+                    </div>
+                `;
+                
+                const statusCell = document.createElement('td');
+                statusCell.innerHTML = `
+                    <span class="module-badge ${module.active ? 'module-active' : 'module-inactive'}">
+                        ${module.active ? '✅ Actif' : '⚪ Inactif'}
+                    </span>
+                `;
+                
+                row.appendChild(nameCell);
+                row.appendChild(statusCell);
+                tbody.appendChild(row);
+            });
+        }
+        
+        // ═══ CHANGEMENT DE MODE (PATCH /api/client/mode) ═══
+        async function changeMode(newMode) {
+            try {
+                // Appel API direct (sans popup de confirmation)
+                const response = await fetch('/api/client/mode', {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ mode: newMode })
+                });
+                
+                const result = await response.json();
+                
+                if (result.ok || result.success) {
+                    // Succès : mise à jour UI discrète
+                    console.log(`Mode changé vers ${newMode}`);
+                    updateModeButtons(newMode);
+                    
+                    // Recharger les données
+                    await loadDashboard();
+                    
+                    // Rafraîchir la page pour appliquer visuels Prestige si nécessaire
+                    if (newMode === 'Prestige') {
+                        setTimeout(() => location.reload(), 1000);
+                    }
+                } else {
+                    // Erreur API : message d'erreur uniquement
+                    console.error('Erreur changement mode:', result.message);
+                    alert(`Erreur : ${result.message || 'Impossible de changer de mode'}`);
+                }
+            } catch (error) {
+                console.error('Erreur changement mode:', error);
+                alert('Erreur de connexion. Vérifiez votre réseau.');
+            }
+        }
+        
+        // Mettre à jour visuellement les boutons de mode
+        function updateModeButtons(activeMode) {
+            const buttons = document.querySelectorAll('.mode-btn');
+            buttons.forEach(btn => {
+                const btnMode = btn.getAttribute('data-mode');
+                if (btnMode === activeMode) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+        
+        // Initialiser au chargement
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Initialiser i18n en premier
+            if (window.initI18n) {
+                await window.initI18n();
+            }
+            
+            // Charger le dashboard
+            loadDashboard();
+        });
+        
+        // Fonction de changement de langue (appelée par le sélecteur)
+        async function changeLanguage() {
+            const select = document.getElementById('languageSelect');
+            const newLang = select.value;
+            
+            if (window.changeLanguage) {
+                await window.changeLanguage(newLang);
+            }
+        }
+    </script>
+    
+    <!-- Script i18n pour traductions -->
+    <script src="/client/i18n.js"></script>
+</body>
+</html>

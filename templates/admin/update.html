@@ -1,0 +1,161 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Mises à jour - Admin Universal Pro{% endblock %}
+{% block page_title %}Mises à jour système{% endblock %}
+
+{% block content %}
+<!-- VERSION ACTUELLE -->
+<section class="admin-section">
+    <h3 class="section-title">📦 Version installée</h3>
+    <div class="version-card">
+        <div class="version-main">
+            <div class="version-icon">🚀</div>
+            <div class="version-info">
+                <h4>Universal Pro</h4>
+                <p class="version-number" id="currentVersionDisplay">v1.0.0</p>
+                <p class="version-channel">Canal : <strong id="updateChannel">stable</strong></p>
+            </div>
+        </div>
+        <div class="version-actions">
+            <button class="btn-primary" onclick="checkForUpdates()">🔍 Vérifier les mises à jour</button>
+        </div>
+    </div>
+</section>
+
+<!-- STATUT MIS À JOUR -->
+<section class="admin-section" id="updateStatusSection" style="display: none;">
+    <h3 class="section-title">🆕 Mise à jour disponible</h3>
+    <div class="update-available-card">
+        <div class="update-header">
+            <div class="update-badge">Nouvelle version</div>
+            <h4 id="latestVersionDisplay">v1.0.1</h4>
+        </div>
+        <div class="update-changelog">
+            <h5>📝 Nouveautés :</h5>
+            <ul id="changelogList">
+                <li>Chargement...</li>
+            </ul>
+        </div>
+        <div class="update-actions">
+            <button class="btn-success" onclick="applyUpdate()">⬇️ Installer la mise à jour</button>
+            <button class="btn-secondary" onclick="hideUpdateSection()">Plus tard</button>
+        </div>
+    </div>
+</section>
+
+<!-- AUCUNE MIS À JOUR -->
+<section class="admin-section" id="noUpdateSection" style="display: none;">
+    <div class="info-banner success">
+        <span class="info-icon">✅</span>
+        <div>
+            <strong>Système à jour</strong>
+            <p>Vous disposez de la dernière version de Universal Pro.</p>
+        </div>
+    </div>
+</section>
+
+<!-- HISTORIQUE MIS À JOUR -->
+<section class="admin-section">
+    <h3 class="section-title">📜 Historique des mises à jour</h3>
+    <div class="history-card">
+        <div class="history-item">
+            <div class="history-date">26/11/2025 15:17</div>
+            <div class="history-content">
+                <strong>v1.0.0</strong> - Installation initiale
+                <p>Déploiement de Universal Pro avec Option A (local-first)</p>
+            </div>
+            <span class="history-status success">✓ Installé</span>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let updateData = null;
+
+async function checkForUpdates() {
+    try {
+        const btn = event.target;
+        btn.textContent = '⏳ Vérification...';
+        btn.disabled = true;
+        
+        const response = await fetch('/api/admin/update/check');
+        if (!response.ok) throw new Error('Erreur vérification mises à jour');
+        
+        updateData = await response.json();
+        displayUpdateStatus(updateData);
+        
+        btn.textContent = '🔍 Vérifier les mises à jour';
+        btn.disabled = false;
+    } catch (error) {
+        console.error('[ADMIN] Erreur:', error);
+        alert('Erreur lors de la vérification des mises à jour');
+        event.target.textContent = '🔍 Vérifier les mises à jour';
+        event.target.disabled = false;
+    }
+}
+
+function displayUpdateStatus(data) {
+    document.getElementById('currentVersionDisplay').textContent = 'v' + data.current_version;
+    document.getElementById('updateChannel').textContent = data.channel || 'stable';
+    
+    if (data.update_available) {
+        // Afficher la section mise à jour disponible
+        document.getElementById('latestVersionDisplay').textContent = 'v' + data.latest_version;
+        document.getElementById('changelogList').innerHTML = data.changelog.map(item => `<li>${item}</li>`).join('');
+        document.getElementById('updateStatusSection').style.display = 'block';
+        document.getElementById('noUpdateSection').style.display = 'none';
+    } else {
+        // Système à jour
+        document.getElementById('updateStatusSection').style.display = 'none';
+        document.getElementById('noUpdateSection').style.display = 'block';
+    }
+}
+
+async function applyUpdate() {
+    if (!confirm('Voulez-vous vraiment installer la mise à jour ?')) return;
+    
+    try {
+        const btn = event.target;
+        btn.textContent = '⏳ Installation en cours...';
+        btn.disabled = true;
+        
+        const response = await fetch('/api/admin/update/apply', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({version: updateData.latest_version})
+        });
+        
+        if (!response.ok) throw new Error('Erreur installation mise à jour');
+        
+        const result = await response.json();
+        alert('✅ ' + result.message);
+        
+        // Recharger la page
+        window.location.reload();
+    } catch (error) {
+        console.error('[ADMIN] Erreur:', error);
+        alert('Erreur lors de l\'installation de la mise à jour');
+        event.target.textContent = '⬇️ Installer la mise à jour';
+        event.target.disabled = false;
+    }
+}
+
+function hideUpdateSection() {
+    document.getElementById('updateStatusSection').style.display = 'none';
+}
+
+// Charger la version actuelle au démarrage
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        const response = await fetch('/api/admin/update/check');
+        const data = await response.json();
+        document.getElementById('currentVersionDisplay').textContent = 'v' + data.current_version;
+        document.getElementById('updateChannel').textContent = data.channel || 'stable';
+    } catch (error) {
+        console.error('[ADMIN] Erreur chargement version:', error);
+    }
+});
+</script>
+{% endblock %}

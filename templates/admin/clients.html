@@ -1,0 +1,498 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Gestion Clients & Licences - Universal Pro Admin{% endblock %}
+
+{% block content %}
+<div class="admin-content">
+    <div class="page-header">
+        <div>
+            <h1>📋 Clients & Licences</h1>
+            <p>Gestion complète des clients, licences et facturation</p>
+        </div>
+        <button class="btn-primary" onclick="window.location.href='/admin/new-client'">
+            ➕ Nouveau Client
+        </button>
+    </div>
+
+    <!-- Filtres & Recherche -->
+    <div class="filters-card">
+        <div class="filters-row">
+            <input type="text" id="searchInput" class="search-input" placeholder="🔍 Rechercher (nom, email, licence...)" />
+            
+            <select id="statusFilter" class="filter-select">
+                <option value="">📊 Tous les statuts</option>
+                <option value="active">✅ Actif</option>
+                <option value="suspended">⏸️ Suspendu</option>
+                <option value="blocked">🚫 Bloqué</option>
+                <option value="deleted">🗑️ Supprimé</option>
+            </select>
+
+            <select id="billingFilter" class="filter-select">
+                <option value="">💳 Tous les paiements</option>
+                <option value="paid">✅ Payé</option>
+                <option value="pending">⏳ En attente</option>
+                <option value="late">⚠️ Retard</option>
+                <option value="trial">🆓 Essai</option>
+                <option value="canceled">❌ Annulé</option>
+            </select>
+
+            <button class="btn-secondary" onclick="resetFilters()">🔄 Réinitialiser</button>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+                <div class="stat-value" id="totalClients">-</div>
+                <div class="stat-label">Total Clients</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <div class="stat-value" id="activeClients">-</div>
+                <div class="stat-label">Licences Actives</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-info">
+                <div class="stat-value" id="paidClients">-</div>
+                <div class="stat-label">Paiements OK</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-info">
+                <div class="stat-value" id="issuesClients">-</div>
+                <div class="stat-label">À traiter</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Clients -->
+    <div class="table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Licence</th>
+                    <th>Statut</th>
+                    <th>Paiement</th>
+                    <th>Appareils</th>
+                    <th>Plan</th>
+                    <th>Échéance</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="clientsTableBody">
+                <tr>
+                    <td colspan="8" class="loading-cell">
+                        <div class="loading-spinner"></div>
+                        Chargement des clients...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="emptyState" class="empty-state" style="display: none;">
+        <div class="empty-icon">📋</div>
+        <h3>Aucun client trouvé</h3>
+        <p>Créez votre premier client pour commencer</p>
+        <button class="btn-primary" onclick="window.location.href='/admin/new-client'">
+            ➕ Créer un client
+        </button>
+    </div>
+</div>
+
+<style>
+.filters-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.filters-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.search-input {
+    flex: 1;
+    padding: 10px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+.filter-select {
+    padding: 10px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    font-size: 14px;
+    min-width: 180px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.stat-icon {
+    font-size: 32px;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.stat-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.table-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table thead {
+    background: var(--bg-dark);
+}
+
+.data-table th {
+    padding: 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 14px;
+}
+
+.data-table tbody tr:hover {
+    background: var(--bg-dark);
+}
+
+.client-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.client-name {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.client-email {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.license-key {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    padding: 4px 8px;
+    background: var(--bg-dark);
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-active { background: #10b98120; color: #10b981; }
+.status-suspended { background: #f59e0b20; color: #f59e0b; }
+.status-blocked { background: #ef444420; color: #ef4444; }
+.status-deleted { background: #6b728020; color: #9ca3af; }
+
+.billing-paid { background: #10b98120; color: #10b981; }
+.billing-pending { background: #3b82f620; color: #3b82f6; }
+.billing-late { background: #f59e0b20; color: #f59e0b; }
+.billing-trial { background: #8b5cf620; color: #8b5cf6; }
+.billing-canceled { background: #ef444420; color: #ef4444; }
+
+.devices-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.devices-count {
+    font-weight: 600;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-icon {
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.btn-icon:hover {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+}
+
+.empty-state h3 {
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.empty-state p {
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+}
+
+.loading-cell {
+    text-align: center;
+    padding: 40px;
+}
+
+.loading-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--border-color);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 12px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+</style>
+
+<script>
+let allClients = [];
+
+async function loadClients() {
+    try {
+        const response = await fetch('/api/admin/clients');
+        const data = await response.json();
+        
+        allClients = data.clients || [];
+        updateStats(allClients);
+        renderClients(allClients);
+    } catch (error) {
+        console.error('Erreur chargement clients:', error);
+        document.getElementById('clientsTableBody').innerHTML = `
+            <tr><td colspan="8" style="text-align: center; color: #ef4444; padding: 40px;">
+                ❌ Erreur de chargement. Vérifiez la connexion au serveur.
+            </td></tr>
+        `;
+    }
+}
+
+function updateStats(clients) {
+    const active = clients.filter(c => c.status === 'active').length;
+    const paid = clients.filter(c => c.billing_status === 'paid').length;
+    const issues = clients.filter(c => 
+        c.status !== 'active' || ['late', 'pending', 'canceled'].includes(c.billing_status)
+    ).length;
+
+    document.getElementById('totalClients').textContent = clients.length;
+    document.getElementById('activeClients').textContent = active;
+    document.getElementById('paidClients').textContent = paid;
+    document.getElementById('issuesClients').textContent = issues;
+}
+
+function renderClients(clients) {
+    const tbody = document.getElementById('clientsTableBody');
+    const emptyState = document.getElementById('emptyState');
+
+    if (clients.length === 0) {
+        tbody.style.display = 'none';
+        emptyState.style.display = 'block';
+        return;
+    }
+
+    tbody.style.display = '';
+    emptyState.style.display = 'none';
+
+    tbody.innerHTML = clients.map(client => `
+        <tr>
+            <td>
+                <div class="client-info">
+                    <div class="client-name">${escapeHtml(client.client_name)}</div>
+                    <div class="client-email">${escapeHtml(client.email || 'N/A')}</div>
+                </div>
+            </td>
+            <td><span class="license-key">${escapeHtml(client.license_key)}</span></td>
+            <td><span class="status-badge status-${client.status}">${getStatusLabel(client.status)}</span></td>
+            <td><span class="status-badge billing-${client.billing_status}">${getBillingLabel(client.billing_status)}</span></td>
+            <td>
+                <div class="devices-info">
+                    <span class="devices-count">${client.devices_used}/${client.max_devices}</span>
+                    📱
+                </div>
+            </td>
+            <td>${escapeHtml(client.billing_plan || 'N/A')}</td>
+            <td>${formatDate(client.next_due_date)}</td>
+            <td>
+                <div class="action-buttons">
+                    <button class="btn-icon" onclick="viewClient('${client.license_key}')" title="Voir détails">👁️</button>
+                    <button class="btn-icon" onclick="editClient('${client.license_key}')" title="Éditer">✏️</button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function applyFilters() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value;
+    const billingFilter = document.getElementById('billingFilter').value;
+
+    let filtered = allClients;
+
+    if (search) {
+        filtered = filtered.filter(c => 
+            c.client_name.toLowerCase().includes(search) ||
+            c.license_key.toLowerCase().includes(search) ||
+            (c.email && c.email.toLowerCase().includes(search))
+        );
+    }
+
+    if (statusFilter) {
+        filtered = filtered.filter(c => c.status === statusFilter);
+    }
+
+    if (billingFilter) {
+        filtered = filtered.filter(c => c.billing_status === billingFilter);
+    }
+
+    renderClients(filtered);
+}
+
+function resetFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('statusFilter').value = '';
+    document.getElementById('billingFilter').value = '';
+    renderClients(allClients);
+}
+
+function viewClient(licenseKey) {
+    window.location.href = `/admin/client-detail?license=${encodeURIComponent(licenseKey)}`;
+}
+
+function editClient(licenseKey) {
+    window.location.href = `/admin/client-detail?license=${encodeURIComponent(licenseKey)}`;
+}
+
+function getStatusLabel(status) {
+    const labels = {
+        'active': '✅ Actif',
+        'suspended': '⏸️ Suspendu',
+        'blocked': '🚫 Bloqué',
+        'deleted': '🗑️ Supprimé'
+    };
+    return labels[status] || status;
+}
+
+function getBillingLabel(billing) {
+    const labels = {
+        'paid': '✅ Payé',
+        'pending': '⏳ En attente',
+        'late': '⚠️ Retard',
+        'trial': '🆓 Essai',
+        'canceled': '❌ Annulé'
+    };
+    return labels[billing] || billing;
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return 'N/A';
+    try {
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('fr-FR');
+    } catch {
+        return dateStr;
+    }
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Event listeners
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+document.getElementById('statusFilter').addEventListener('change', applyFilters);
+document.getElementById('billingFilter').addEventListener('change', applyFilters);
+
+// Chargement initial
+loadClients();
+
+// Rafraîchissement automatique toutes les 30 secondes
+setInterval(loadClients, 30000);
+</script>
+{% endblock %}

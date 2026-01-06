@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Pro - Formation & Tutoriels</title>
+    <link rel="stylesheet" href="/client/dashboard.css">
+    <style>
+        /* Training Cards Grid */
+        .training-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
+        .training-card { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; padding: 1.5rem; transition: all 0.3s ease; position: relative; }
+        .training-card:hover { border-color: var(--accent-cyan); transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0, 255, 255, 0.1); }
+        .training-card h3 { color: var(--primary); margin-bottom: 0.5rem; }
+        .training-card .duration { color: #888; font-size: 0.875rem; margin-bottom: 1rem; }
+        .training-card .description { color: #aaa; font-size: 0.9rem; line-height: 1.5; }
+        
+        /* FIX: Garantir que les boutons sont cliquables */
+        .training-card .btn { position: relative; z-index: 10; pointer-events: auto; }
+        
+        /* Training Intro Section */
+        .training-intro { background: linear-gradient(135deg, rgba(0, 255, 255, 0.05), rgba(138, 43, 226, 0.05)); border: 1px solid rgba(0, 255, 255, 0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
+        .training-intro h3 { color: var(--accent-cyan); margin-bottom: 0.75rem; font-size: 1.25rem; }
+        .training-intro p { color: #ccc; line-height: 1.6; margin-bottom: 0.5rem; }
+        
+        /* Level Badges */
+        .level-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; margin-top: 0.5rem; }
+        .level-beginner { background: rgba(46, 204, 113, 0.2); color: #2ecc71; border: 1px solid #2ecc71; }
+        .level-intermediate { background: rgba(241, 196, 15, 0.2); color: #f1c40f; border: 1px solid #f1c40f; }
+        .level-advanced { background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; }
+        
+        /* Modal Overlay - FIX: Transition optimisée pour éviter flash blanc */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 9999; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
+        .modal-overlay.active { display: flex; opacity: 1; align-items: center; justify-content: center; pointer-events: auto; }
+        
+        /* Modal Content */
+        .modal-content { background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%); border: 2px solid var(--accent-cyan); border-radius: 16px; max-width: 700px; width: 90%; max-height: 85vh; overflow-y: auto; position: relative; box-shadow: 0 20px 60px rgba(0, 255, 255, 0.3); animation: modalSlideIn 0.4s ease; }
+        
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        /* Modal Header */
+        .modal-header { background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(138, 43, 226, 0.1)); padding: 2rem; border-bottom: 1px solid rgba(0, 255, 255, 0.3); position: relative; }
+        .modal-header h2 { color: var(--accent-cyan); margin-bottom: 0.75rem; font-size: 1.75rem; display: flex; align-items: center; gap: 0.5rem; }
+        .modal-header .meta { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .modal-header .duration-badge { background: rgba(0, 255, 255, 0.15); color: var(--accent-cyan); padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.875rem; display: flex; align-items: center; gap: 0.3rem; }
+        
+        /* Modal Close Button */
+        .modal-close { position: absolute; top: 1rem; right: 1rem; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; }
+        .modal-close:hover { background: rgba(231, 76, 60, 0.3); border-color: #e74c3c; transform: rotate(90deg); }
+        
+        /* Modal Body */
+        .modal-body { padding: 2rem; }
+        .modal-section { margin-bottom: 2rem; }
+        .modal-section h3 { color: var(--accent-violet); margin-bottom: 1rem; font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem; }
+        .modal-section ul { list-style: none; padding: 0; }
+        .modal-section li { color: #ccc; padding: 0.5rem 0; padding-left: 1.5rem; position: relative; line-height: 1.6; }
+        .modal-section li::before { content: "✓"; position: absolute; left: 0; color: var(--accent-cyan); font-weight: bold; }
+        .modal-section .prereq-item::before { content: "●"; color: var(--accent-violet); }
+        .modal-section .next-item { background: rgba(138, 43, 226, 0.1); border-left: 3px solid var(--accent-violet); padding: 1rem; border-radius: 8px; color: #ddd; font-style: italic; }
+        
+        /* Modal Footer */
+        .modal-footer { padding: 1.5rem 2rem; border-top: 1px solid rgba(0, 255, 255, 0.2); background: rgba(0, 0, 0, 0.3); display: flex; gap: 1rem; justify-content: flex-end; }
+        .modal-footer .btn { min-width: 150px; }
+        
+        /* Coming Soon Section */
+        .coming-soon-section { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(0, 255, 255, 0.2); }
+        .coming-soon-section h3 { color: var(--accent-violet); margin-bottom: 1rem; }
+        .coming-soon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+        .coming-soon-card { background: rgba(138, 43, 226, 0.05); border: 1px dashed var(--accent-violet); border-radius: 8px; padding: 1rem; text-align: center; }
+        .coming-soon-card h4 { color: var(--accent-violet); font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .coming-soon-card p { color: #888; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="logo-container">
+                    <img src="../images/arproject-logo.png" alt="AR-Project Logo" class="logo" onerror="this.style.display='none'">
+                    <div class="brand-info">
+                        <h1 data-i18n="app.title">UNIVERSAL PRO</h1>
+                        <p data-i18n="client.training.title">Formation & Tutoriels</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <a href="/client" class="btn btn-secondary" data-i18n="action.back_dashboard">← Retour au dashboard</a>
+            </div>
+        </header>
+
+        <main>
+            <!-- Introduction Section -->
+            <div class="card training-intro">
+                <h3 data-i18n="training.welcome">🎯 Bienvenue dans votre centre de formation Universal Pro</h3>
+                <p data-i18n="training.intro">Découvrez comment exploiter la puissance complète de Universal Pro à travers nos formations guidées pas à pas. Chaque module est conçu pour vous rendre autonome rapidement, que vous soyez débutant ou utilisateur avancé.</p>
+                <p data-i18n="training.tip">💡 <strong>Astuce :</strong> Commencez par le "Démarrage rapide" si c'est votre première fois, puis explorez les modes Supérieur et Prestige selon vos besoins.</p>
+            </div>
+
+            <div class="card">
+                <h2 data-i18n="training.modules_title">🎓 Modules de formation disponibles</h2>
+                <div class="training-grid">
+                    <div class="training-card">
+                        <h3 data-i18n="training.quickstart_title">📘 Démarrage rapide</h3>
+                        <p class="duration" data-i18n="training.quickstart_duration">⏱️ 10 minutes</p>
+                        <span class="level-badge level-beginner" data-i18n="training.level_beginner">🟢 Débutant</span>
+                        <button class="btn btn-primary" onclick="openTraining('quickstart')" style="width: 100%; margin-top: 1rem;" data-i18n="action.start">Commencer</button>
+                    </div>
+
+                    <div class="training-card">
+                        <h3 data-i18n="training.superior_title">🎬 Mode Supérieur</h3>
+                        <p class="duration" data-i18n="training.superior_duration">⏱️ 15 minutes</p>
+                        <span class="level-badge level-intermediate" data-i18n="training.level_intermediate">🟡 Intermédiaire</span>
+                        <button class="btn btn-primary" onclick="openTraining('superior')" style="width: 100%; margin-top: 1rem;" data-i18n="action.start">Commencer</button>
+                    </div>
+
+                    <div class="training-card">
+                        <h3 data-i18n="training.prestige_title">💎 Mode Prestige</h3>
+                        <p class="duration" data-i18n="training.prestige_duration">⏱️ 20 minutes</p>
+                        <span class="level-badge level-advanced" data-i18n="training.level_advanced">🔴 Avancé</span>
+                        <button class="btn btn-primary" onclick="openTraining('prestige')" style="width: 100%; margin-top: 1rem;" data-i18n="action.start">Commencer</button>
+                    </div>
+
+                    <div class="training-card">
+                        <h3 data-i18n="training.api_title">🔧 Intégrations API</h3>
+                        <p class="duration" data-i18n="training.api_duration">⏱️ 12 minutes</p>
+                        <span class="level-badge level-intermediate" data-i18n="training.level_intermediate">🟡 Intermédiaire</span>
+                        <button class="btn btn-primary" onclick="openTraining('api')" style="width: 100%; margin-top: 1rem;" data-i18n="action.start">Commencer</button>
+                    </div>
+
+                    <div class="training-card">
+                        <h3 data-i18n="training.drone_title">🚁 Drone Vision AI</h3>
+                        <p class="duration" data-i18n="training.drone_duration">⏱️ 18 minutes</p>
+                        <span class="level-badge level-advanced" data-i18n="training.level_advanced">🔴 Avancé</span>
+                        <button class="btn btn-primary" onclick="openTraining('drone')" style="width: 100%; margin-top: 1rem;" data-i18n="action.start">Commencer</button>
+                    </div>
+
+                    <div class="training-card">
+                        <h3 data-i18n="training.candlelight_title">🕯️ Candlelight Mode</h3>
+                        <p class="duration" data-i18n="training.candlelight_duration">⏱️ 15 minutes</p>
+                        <span class="level-badge level-intermediate" data-i18n="training.level_intermediate">🟡 Intermédiaire</span>
+                        <button class="btn btn-primary" onclick="openTraining('candlelight')" style="width: 100%; margin-top: 1rem;" data-i18n="action.start">Commencer</button>
+                    </div>
+                </div>
+
+                <!-- Coming Soon Section -->
+                <div class="coming-soon-section">
+                    <h3 data-i18n="training.coming_soon">🔮 Prochainement</h3>
+                    <div class="coming-soon-grid">
+                        <div class="coming-soon-card">
+                            <h4 data-i18n="training.coming_color">🎨 Color Grading Avancé</h4>
+                            <p data-i18n="training.coming_color_desc">Masterclass sur la colorimétrie professionnelle</p>
+                        </div>
+                        <div class="coming-soon-card">
+                            <h4 data-i18n="training.coming_music">🎵 Music AI Workshop</h4>
+                            <p data-i18n="training.coming_music_desc">Générer et synchroniser de la musique IA</p>
+                        </div>
+                        <div class="coming-soon-card">
+                            <h4 data-i18n="training.coming_golden">🌅 Golden Hour Mastery</h4>
+                            <p data-i18n="training.coming_golden_desc">Créer l'effet Golden Hour parfait</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Training Modal -->
+    <div class="modal-overlay" id="trainingModal" onclick="closeModalOnOverlay(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <button class="modal-close" onclick="closeTrainingModal()">&times;</button>
+                <h2 id="modalTitle"></h2>
+                <div class="meta">
+                    <span class="duration-badge" id="modalDuration"></span>
+                    <span id="modalLevel"></span>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h3 data-i18n="training.modal_learn">🎯 Ce que vous allez apprendre</h3>
+                    <ul id="modalLearnList"></ul>
+                </div>
+                <div class="modal-section">
+                    <h3 data-i18n="training.modal_prereq">📋 Prérequis</h3>
+                    <ul id="modalPrereqList"></ul>
+                </div>
+                <div class="modal-section">
+                    <h3 data-i18n="training.modal_next">🚀 Prochainement</h3>
+                    <div class="next-item" id="modalNext"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeTrainingModal()" data-i18n="action.close">Fermer</button>
+                <button class="btn btn-primary" onclick="startTraining()" data-i18n="training.modal_start">Commencer cette formation</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Training modules data (define immediately in global scope)
+        console.log('Training page script loading...');
+        
+        const trainings = {
+            'quickstart': {
+                title: '📘 Démarrage rapide',
+                duration: '⏱️ 10 minutes',
+                level: 'beginner',
+                levelText: '🟢 Débutant',
+                learn: [
+                    'Créer votre premier projet Universal Pro en 3 clics',
+                    'Comprendre l\'interface et naviguer entre les sections',
+                    'Choisir le bon mode de traitement (Lite, Supérieur, Prestige)',
+                    'Réaliser votre premier export professionnel',
+                    'Accéder aux paramètres essentiels et à l\'historique'
+                ],
+                prereqs: [
+                    'Aucun prérequis technique nécessaire',
+                    'Universal Pro installé et licence activée',
+                    'Une vidéo de test prête à être traitée'
+                ],
+                next: 'Bientôt disponible : une série de vidéos tutoriels interactives avec des exemples concrets et des fichiers de démo téléchargeables.'
+            },
+            'superior': {
+                title: '🎬 Mode Supérieur',
+                duration: '⏱️ 15 minutes',
+                level: 'intermediate',
+                levelText: '🟡 Intermédiaire',
+                learn: [
+                    'Activer et configurer le mode Supérieur selon votre matériel',
+                    'Optimiser le rapport qualité/temps de traitement',
+                    'Utiliser les préréglages pour différents types de vidéos (sport, portrait, paysage)',
+                    'Combiner plusieurs effets IA intelligemment',
+                    'Exporter en 4K avec les meilleurs codecs'
+                ],
+                prereqs: [
+                    'Avoir complété le module "Démarrage rapide"',
+                    'Licence Pro ou Premium activée',
+                    'GPU recommandé pour de meilleures performances'
+                ],
+                next: 'Prochainement : formation avancée sur l\'optimisation GPU et les workflows professionnels pour le mode Supérieur.'
+            },
+            'prestige': {
+                title: '💎 Mode Prestige',
+                duration: '⏱️ 20 minutes',
+                level: 'advanced',
+                levelText: '🔴 Avancé',
+                learn: [
+                    'Débloquer le plein potentiel du mode Prestige avec tous les modules premium',
+                    'Upscaler vos vidéos jusqu\'à 8K avec l\'IA avancée',
+                    'Appliquer des effets cinématographiques professionnels (film grain, color grading)',
+                    'Utiliser le motion blur et la profondeur de champ pour un rendu filmique',
+                    'Exporter avec les métadonnées HDR et Dolby Vision'
+                ],
+                prereqs: [
+                    'Licence Premium activée avec modules Prestige',
+                    'Maîtrise du mode Supérieur recommandée',
+                    'Station de travail performante (GPU NVIDIA/AMD récent, 16GB+ RAM)'
+                ],
+                next: 'En développement : masterclass sur le pipeline complet Prestige, de la capture au rendu final avec cas d\'usage Hollywood.'
+            },
+            'api': {
+                title: '🔧 Intégrations API',
+                duration: '⏱️ 12 minutes',
+                level: 'intermediate',
+                levelText: '🟡 Intermédiaire',
+                learn: [
+                    'Configurer vos clés API OpenAI, Claude, Gemini en toute sécurité',
+                    'Comprendre le chiffrement AES-256 et la sécurité de vos clés',
+                    'Activer et tester les modules complémentaires (Anthropic, Google AI, ElevenLabs)',
+                    'Utiliser les API pour des workflows automatisés',
+                    'Gérer vos crédits et surveiller votre consommation API'
+                ],
+                prereqs: [
+                    'Connaissances de base sur les API REST',
+                    'Compte OpenAI ou équivalent avec clé API valide',
+                    'Accès à la section Intégrations du dashboard'
+                ],
+                next: 'Prochainement : guide avancé sur l\'automatisation complète avec webhooks et intégrations Zapier/Make.'
+            },
+            'drone': {
+                title: '🚁 Drone Vision AI',
+                duration: '⏱️ 18 minutes',
+                level: 'advanced',
+                levelText: '🔴 Avancé',
+                learn: [
+                    'Activer le module Drone Vision AI et comprendre son fonctionnement',
+                    'Créer des mouvements de caméra cinématiques automatiques',
+                    'Utiliser la stabilisation gyroscopique avancée pour des plans fluides',
+                    'Simuler des trajectoires de drone réalistes (orbite, dolly, crane)',
+                    'Combiner Drone Vision avec d\'autres effets pour un rendu spectaculaire'
+                ],
+                prereqs: [
+                    'Module Drone Vision AI débloqué (licence Premium)',
+                    'Vidéos avec métadonnées gyroscopiques recommandées',
+                    'Compréhension des mouvements de caméra traditionnels'
+                ],
+                next: 'En préparation : formation avancée sur le pilotage manuel virtuel et la création de trajectoires 3D personnalisées.'
+            },
+            'candlelight': {
+                title: '🕯️ Candlelight Mode',
+                duration: '⏱️ 15 minutes',
+                level: 'intermediate',
+                levelText: '🟡 Intermédiaire',
+                learn: [
+                    'Comprendre la science derrière l\'effet Candlelight (température de couleur, lueur)',
+                    'Appliquer l\'ambiance Candlelight à différents types de scènes',
+                    'Ajuster l\'intensité et la teinte pour un rendu naturel ou stylisé',
+                    'Combiner Candlelight avec Golden Hour pour des ambiances magiques',
+                    'Créer des préréglages personnalisés pour vos projets récurrents'
+                ],
+                prereqs: [
+                    'Notions de base en colorimétrie recommandées',
+                    'Module Candlelight activé dans votre licence',
+                    'Scènes d\'intérieur ou ambiance chaleureuse à traiter'
+                ],
+                next: 'Bientôt : tutoriel complet sur la création d\'ambiances cinématiques complexes en combinant plusieurs modes (Candlelight + Film Grain + Depth of Field).'
+            }
+        };
+
+        let currentTrainingId = null;
+        let isOpeningModal = false; // FIX: Flag pour empêcher clics multiples
+
+        // === DEFINE ALL FUNCTIONS IMMEDIATELY (BEFORE DOM READY) ===
+        
+        // Open training modal (expose globally for onclick)
+        window.openTraining = function(moduleId) {
+            // FIX: Empêcher clics multiples pendant ouverture
+            if (isOpeningModal) {
+                console.log('Modal already opening, ignoring click');
+                return;
+            }
+            
+            isOpeningModal = true;
+            console.log('openTraining called with moduleId:', moduleId);
+            
+            if (!trainings[moduleId]) {
+                console.error('Training module not found:', moduleId);
+                alert('❌ Erreur : Module de formation non trouvé.\nModule ID: ' + moduleId);
+                return;
+            }
+
+            currentTrainingId = moduleId;
+            const training = trainings[moduleId];
+
+            try {
+                // Populate modal content
+                const modalTitle = document.getElementById('modalTitle');
+                const modalDuration = document.getElementById('modalDuration');
+                const modalLevel = document.getElementById('modalLevel');
+                
+                if (!modalTitle || !modalDuration || !modalLevel) {
+                    console.error('Modal elements not found in DOM');
+                    alert('❌ Erreur : Les éléments du modal sont introuvables.');
+                    return;
+                }
+
+                modalTitle.innerHTML = training.title;
+                modalDuration.innerHTML = training.duration;
+                
+                // Set level badge
+                modalLevel.innerHTML = training.levelText;
+                modalLevel.className = 'level-badge level-' + training.level;
+
+                // Populate learn list
+                const learnList = document.getElementById('modalLearnList');
+                if (learnList) {
+                    learnList.innerHTML = '';
+                    training.learn.forEach(item => {
+                        const li = document.createElement('li');
+                        li.textContent = item;
+                        learnList.appendChild(li);
+                    });
+                }
+
+                // Populate prereqs list
+                const prereqList = document.getElementById('modalPrereqList');
+                if (prereqList) {
+                    prereqList.innerHTML = '';
+                    training.prereqs.forEach(item => {
+                        const li = document.createElement('li');
+                        li.className = 'prereq-item';
+                        li.textContent = item;
+                        prereqList.appendChild(li);
+                    });
+                }
+
+                // Set next content
+                const modalNext = document.getElementById('modalNext');
+                if (modalNext) {
+                    modalNext.textContent = training.next;
+                }
+
+                // Show modal
+                const modal = document.getElementById('trainingModal');
+                if (modal) {
+                    modal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                    console.log('Modal opened successfully');
+                    // FIX: Réinitialiser le flag après ouverture
+                    setTimeout(() => { isOpeningModal = false; }, 300);
+                } else {
+                    console.error('Modal overlay not found');
+                    alert('❌ Erreur : Le modal est introuvable dans la page.');
+                    isOpeningModal = false; // FIX: Réinitialiser en cas d'erreur
+                }
+            } catch (error) {
+                console.error('Error opening training modal:', error);
+                alert('❌ Erreur lors de l\'ouverture du modal : ' + error.message);
+                isOpeningModal = false; // FIX: Réinitialiser en cas d'erreur
+            }
+        };
+
+        // Close training modal (expose globally)
+        window.closeTrainingModal = function() {
+            console.log('closeTrainingModal called');
+            const modal = document.getElementById('trainingModal');
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+                currentTrainingId = null;
+                console.log('Modal closed successfully');
+            }
+        };
+
+        // Close modal when clicking on overlay (expose globally)
+        window.closeModalOnOverlay = function(event) {
+            if (event.target.id === 'trainingModal') {
+                window.closeTrainingModal();
+            }
+        };
+
+        // Start training (expose globally)
+        window.startTraining = function() {
+            if (!currentTrainingId) return;
+            
+            console.log('Starting training for:', currentTrainingId);
+            
+            // For now, just close the modal
+            // Future: Launch video player, interactive tutorial, etc.
+            window.closeTrainingModal();
+            
+            // Feedback message
+            setTimeout(() => {
+                alert('🎬 La formation interactive sera bientôt disponible!\n\n' +
+                      'En attendant, explorez librement l\'interface Universal Pro.\n' +
+                      'Chaque fonctionnalité est documentée dans les tooltips (?) à côté des boutons.');
+            }, 300);
+        };
+
+        console.log('Training functions registered globally');
+        console.log('Available modules:', Object.keys(trainings));
+
+        // === DOM READY INITIALIZATION ===
+        
+        // Close modal with ESC key (requires DOM)
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Training page ready');
+            
+            // ESC key handler
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    const modal = document.getElementById('trainingModal');
+                    if (modal && modal.classList.contains('active')) {
+                        window.closeTrainingModal();
+                    }
+                }
+            });
+
+            // Load i18n after DOM is ready
+            var script = document.createElement('script');
+            script.src = '/client/i18n.js';
+            script.onload = function() {
+                console.log('i18n.js loaded');
+                if (typeof window.initI18n === 'function') {
+                    window.initI18n();
+                }
+            };
+            script.onerror = function() {
+                console.warn('i18n.js failed to load, continuing without translations');
+            };
+            document.head.appendChild(script);
+        });
+    </script>
+</body>
+</html>

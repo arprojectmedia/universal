@@ -1,0 +1,33 @@
+{
+  "profil": "btimentPro",
+  "categorie": "Bâtiment et travaux",
+  "sous_categories": [
+    "Maçon",
+    "Plombier",
+    "Peintre",
+    "Électricien",
+    "Menuisier",
+    "Carreleur",
+    "Plaquiste",
+    "Couvreur",
+    "Charpentier",
+    "Chauffagiste",
+    "Serrurier",
+    "Vitrier",
+    "Paysagiste",
+    "Entreprise générale de bâtiment",
+    "Constructeur de maisons",
+    "Architecte d'intérieur",
+    "Décorateur",
+    "Rénovation énergétique",
+    "Ferronnier",
+    "Étancheur"
+  ],
+  "reseaux": ["facebook", "instagram", "linkedin"],
+  "langue": "fr",
+  "ton": "professionnel et rassurant",
+  "status": "actif",
+  "derniere_maj": "2025-10-05",
+  "liaison_source": "profiles.json",
+  "commentaire": "Profil dédié aux artisans et entreprises du bâtiment et des travaux publics."
+}

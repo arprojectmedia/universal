@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Pro - Exports & Rapports</title>
+    <link rel="stylesheet" href="/client/dashboard.css">
+    <style>
+        .reports-section { margin-bottom: 2rem; padding: 2rem; }
+        .development-notice {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(99, 102, 241, 0.1));
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin: 2rem 0;
+        }
+        .development-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .feature-card {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="logo-container">
+                    <img src="../images/arproject-logo.png" alt="AR-Project Logo" class="logo" onerror="this.style.display='none'">
+                    <div class="brand-info">
+                        <h1>UNIVERSAL PRO</h1>
+                        <p>Exports & Rapports</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <a href="/client" class="btn btn-secondary">← Retour au dashboard</a>
+            </div>
+        </header>
+
+        <main>
+            <div class="card reports-section">
+                <div class="development-notice">
+                    <div class="development-icon">🚧</div>
+                    <h2 style="margin-bottom: 1rem; color: var(--primary);">Fonctionnalité en cours de développement</h2>
+                    <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                        La génération de rapports détaillés sera bientôt disponible.
+                    </p>
+                    <p style="color: var(--text-muted);">
+                        Vous pouvez déjà utiliser les exports disponibles depuis votre interface principale.
+                    </p>
+                </div>
+
+                <h3 style="margin: 2rem 0 1rem 0;">📋 Fonctionnalités à venir :</h3>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h4>Rapports d'activité</h4>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">
+                            Statistiques complètes de vos projets et exports
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">📈</div>
+                        <h4>Analyses détaillées</h4>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">
+                            Graphiques et tendances d'utilisation
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">💾</div>
+                        <h4>Exports multiples</h4>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">
+                            Export de rapports en PDF, CSV, Excel
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <h4>Rapports personnalisés</h4>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">
+                            Créez vos propres rapports sur mesure
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">📅</div>
+                        <h4>Historique complet</h4>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">
+                            Accédez à l'historique de tous vos exports
+                        </p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h4>Exports automatiques</h4>
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">
+                            Planifiez des exports récurrents
+                        </p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem; text-align: center;">
+                    <a href="/client" class="btn btn-primary" style="padding: 1rem 2rem;">
+                        Retour au Dashboard
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/client/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "profil": "transportPro",
+  "categorie": "Transport et logistique",
+  "sous_categories": [
+    "Taxi",
+    "VTC",
+    "Transporteur routier",
+    "Livraison express",
+    "Déménagement",
+    "Chauffeur privé",
+    "Location utilitaire",
+    "Logistique",
+    "Transport maritime",
+    "Transport frigorifique",
+    "Transport scolaire",
+    "Bus touristique",
+    "Transport médical",
+    "Service coursier",
+    "Transport événementiel",
+    "Entreprise de déménagement",
+    "Transport régional",
+    "Transport international",
+    "Convoi exceptionnel",
+    "Location avec chauffeur"
+  ],
+  "reseaux": ["facebook", "linkedin"],
+  "langue": "fr",
+  "ton": "fiable et professionnel",
+  "status": "actif",
+  "derniere_maj": "2025-10-05",
+  "liaison_source": "profiles.json",
+  "commentaire": "Profil dédié aux activités de transport, logistique et mobilité."
+}

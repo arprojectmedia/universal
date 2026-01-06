@@ -1,0 +1,436 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Notifications - Admin Universal Pro{% endblock %}
+{% block page_title %}🔔 Notifications Internes{% endblock %}
+
+{% block content %}
+<!-- RÉSUMÉ ALERTES -->
+<section class="admin-section">
+    <div class="stats-grid">
+        <div class="stat-card stat-card-critical">
+            <div class="stat-icon">🔴</div>
+            <div class="stat-content">
+                <div class="stat-value" id="criticalCount">-</div>
+                <div class="stat-label">Critiques</div>
+            </div>
+        </div>
+        <div class="stat-card stat-card-warning">
+            <div class="stat-icon">🟠</div>
+            <div class="stat-content">
+                <div class="stat-value" id="warningCount">-</div>
+                <div class="stat-label">Avertissements</div>
+            </div>
+        </div>
+        <div class="stat-card stat-card-info">
+            <div class="stat-icon">🔵</div>
+            <div class="stat-content">
+                <div class="stat-value" id="infoCount">-</div>
+                <div class="stat-label">Informations</div>
+            </div>
+        </div>
+        <div class="stat-card stat-card-success">
+            <div class="stat-icon">🟢</div>
+            <div class="stat-content">
+                <div class="stat-value" id="successCount">-</div>
+                <div class="stat-label">Tout va bien</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FILTRES -->
+<section class="admin-section">
+    <div class="filters-container">
+        <button class="filter-btn active" onclick="filterNotifications('all')" data-filter="all">
+            Tout afficher
+        </button>
+        <button class="filter-btn" onclick="filterNotifications('critical')" data-filter="critical">
+            🔴 Critiques
+        </button>
+        <button class="filter-btn" onclick="filterNotifications('warning')" data-filter="warning">
+            🟠 Avertissements
+        </button>
+        <button class="filter-btn" onclick="filterNotifications('info')" data-filter="info">
+            🔵 Informations
+        </button>
+    </div>
+</section>
+
+<!-- LISTE NOTIFICATIONS -->
+<section class="admin-section">
+    <div class="section-header">
+        <h3 class="section-title">📋 Alertes du système</h3>
+        <button class="btn-primary" onclick="refreshNotifications()">🔄 Actualiser</button>
+    </div>
+    
+    <div id="notificationsContainer">
+        <!-- Les notifications seront injectées ici -->
+        <div class="notification-placeholder">
+            <span class="loading-spinner"></span>
+            <p>Chargement des notifications...</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+/* Styles spécifiques notifications */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--admin-bg-card);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.stat-card-critical { border-left: 4px solid #ef4444; }
+.stat-card-warning { border-left: 4px solid #f59e0b; }
+.stat-card-info { border-left: 4px solid #3b82f6; }
+.stat-card-success { border-left: 4px solid #22c55e; }
+
+.stat-icon {
+    font-size: 2.5rem;
+    opacity: 0.9;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--admin-text-primary);
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: var(--admin-text-secondary);
+    font-weight: 500;
+}
+
+.filters-container {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.filter-btn {
+    padding: 0.625rem 1.25rem;
+    background: var(--admin-bg-card);
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    color: var(--admin-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+    background: var(--admin-bg-darker);
+    border-color: var(--admin-accent);
+    color: var(--admin-text-primary);
+}
+
+.filter-btn.active {
+    background: var(--admin-accent);
+    border-color: var(--admin-accent);
+    color: #fff;
+}
+
+.notification-item {
+    background: var(--admin-bg-card);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    transition: all 0.2s ease;
+}
+
+.notification-item:hover {
+    border-color: var(--admin-accent);
+    box-shadow: var(--admin-shadow);
+}
+
+.notification-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.notification-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--admin-text-primary);
+}
+
+.notification-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.badge-critical {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+}
+
+.badge-warning {
+    background: rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+}
+
+.badge-info {
+    background: rgba(59, 130, 246, 0.2);
+    color: #3b82f6;
+}
+
+.badge-success {
+    background: rgba(34, 197, 94, 0.2);
+    color: #22c55e;
+}
+
+.notification-message {
+    font-size: 0.875rem;
+    color: var(--admin-text-secondary);
+    line-height: 1.5;
+    margin-bottom: 0.75rem;
+}
+
+.notification-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.notification-timestamp {
+    font-size: 0.75rem;
+    color: var(--admin-text-muted);
+}
+
+.notification-action {
+    padding: 0.375rem 0.875rem;
+    background: transparent;
+    border: 1px solid var(--admin-border);
+    border-radius: 6px;
+    color: var(--admin-accent);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.notification-action:hover {
+    background: var(--admin-accent);
+    border-color: var(--admin-accent);
+    color: #fff;
+}
+
+.notification-placeholder {
+    text-align: center;
+    padding: 3rem;
+    color: var(--admin-text-muted);
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--admin-border);
+    border-top-color: var(--admin-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 1rem;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+}
+
+.empty-state-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+
+.empty-state-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--admin-text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.empty-state-message {
+    font-size: 0.875rem;
+    color: var(--admin-text-secondary);
+}
+</style>
+
+<script>
+let currentFilter = 'all';
+let allNotifications = [];
+
+// Charger les notifications
+async function loadNotifications() {
+    try {
+        const response = await fetch('/api/admin/notifications');
+        if (!response.ok) throw new Error('Erreur chargement notifications');
+        
+        const data = await response.json();
+        allNotifications = data.notifications || [];
+        
+        updateStats(data);
+        renderNotifications(allNotifications);
+    } catch (error) {
+        console.error('[ADMIN] Erreur:', error);
+        showError('Erreur de chargement des notifications');
+    }
+}
+
+function updateStats(data) {
+    document.getElementById('criticalCount').textContent = data.critical_count || 0;
+    document.getElementById('warningCount').textContent = data.warning_count || 0;
+    document.getElementById('infoCount').textContent = data.info_count || 0;
+    document.getElementById('successCount').textContent = data.success_count || 0;
+}
+
+function renderNotifications(notifications) {
+    const container = document.getElementById('notificationsContainer');
+    
+    if (notifications.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">🎉</div>
+                <div class="empty-state-title">Aucune notification</div>
+                <div class="empty-state-message">Tout fonctionne parfaitement !</div>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = notifications.map(notif => `
+        <div class="notification-item" data-priority="${notif.priority}">
+            <div class="notification-icon">${getIcon(notif.priority)}</div>
+            <div class="notification-content">
+                <div class="notification-header">
+                    <div class="notification-title">${notif.title}</div>
+                    <span class="notification-badge badge-${notif.priority}">${getPriorityLabel(notif.priority)}</span>
+                </div>
+                <div class="notification-message">${notif.message}</div>
+                <div class="notification-footer">
+                    <span class="notification-timestamp">📅 ${formatTimestamp(notif.timestamp)}</span>
+                    ${notif.link ? `<button class="notification-action" onclick="navigateTo('${notif.link}')">Voir détails →</button>` : ''}
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterNotifications(priority) {
+    currentFilter = priority;
+    
+    // Mettre à jour les boutons actifs
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.filter === priority) {
+            btn.classList.add('active');
+        }
+    });
+    
+    // Filtrer les notifications
+    const filtered = priority === 'all' 
+        ? allNotifications 
+        : allNotifications.filter(n => n.priority === priority);
+    
+    renderNotifications(filtered);
+}
+
+function getIcon(priority) {
+    const icons = {
+        critical: '🔴',
+        warning: '🟠',
+        info: '🔵',
+        success: '🟢'
+    };
+    return icons[priority] || '⚪';
+}
+
+function getPriorityLabel(priority) {
+    const labels = {
+        critical: 'Critique',
+        warning: 'Attention',
+        info: 'Info',
+        success: 'OK'
+    };
+    return labels[priority] || 'Inconnu';
+}
+
+function formatTimestamp(timestamp) {
+    if (!timestamp) return 'N/A';
+    const date = new Date(timestamp);
+    return date.toLocaleDateString('fr-FR', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+function navigateTo(link) {
+    if (link) {
+        window.location.href = link;
+    }
+}
+
+function refreshNotifications() {
+    loadNotifications();
+}
+
+function showError(message) {
+    const container = document.getElementById('notificationsContainer');
+    container.innerHTML = `
+        <div class="empty-state">
+            <div class="empty-state-icon">⚠️</div>
+            <div class="empty-state-title">Erreur</div>
+            <div class="empty-state-message">${message}</div>
+        </div>
+    `;
+}
+
+// Charger au démarrage
+document.addEventListener('DOMContentLoaded', loadNotifications);
+
+// Actualiser toutes les 2 minutes
+setInterval(loadNotifications, 120000);
+</script>
+{% endblock %}

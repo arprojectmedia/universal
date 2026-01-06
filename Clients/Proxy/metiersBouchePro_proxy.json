@@ -1,0 +1,33 @@
+{
+  "profil": "metiersBouchePro",
+  "categorie": "Métiers de bouche",
+  "sous_categories": [
+    "Boulanger",
+    "Pâtissier",
+    "Chocolatier",
+    "Boucher",
+    "Charcutier",
+    "Traiteur",
+    "Fromager",
+    "Poissonnier",
+    "Cuisinier à domicile",
+    "Glacier",
+    "Torréfacteur",
+    "Crémier",
+    "Sandwicherie artisanale",
+    "Producteur local",
+    "Primeur",
+    "Apiculteur",
+    "Rôtisserie artisanale",
+    "Caviste",
+    "Épicier traiteur",
+    "Chef privé"
+  ],
+  "reseaux": ["instagram", "facebook"],
+  "langue": "fr",
+  "ton": "authentique et passionné",
+  "status": "actif",
+  "derniere_maj": "2025-10-05",
+  "liaison_source": "UltraComplet.json",
+  "commentaire": "Profil pour les artisans des métiers de bouche et producteurs alimentaires."
+}

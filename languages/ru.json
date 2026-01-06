@@ -1,0 +1,523 @@
+{
+  "_meta": {
+    "language": "Русский",
+    "code": "ru",
+    "version": "1.0.0"
+  },
+  
+  "app": {
+    "title": "Universal – Машина с человеческой силой",
+    "subtitle": "Режим Престиж и Превосходный режим",
+    "welcome": "Добро пожаловать в Universal",
+    "startup": "Запуск Universal...",
+    "shutdown": "Завершение работы Universal...",
+    "version": "Версия"
+  },
+  
+  "menu": {
+    "main_title": "=== ГЛАВНОЕ МЕНЮ ===",
+    "choose_mode": "Выберите режим:",
+    "mode_superieur": "Превосходный режим (AI истории)",
+    "mode_prestige": "Режим Престиж (4K/8K дрон)",
+    "quit": "Выход",
+    "invalid_choice": "Неверный выбор. Попробуйте снова.",
+    "press_enter": "Нажмите Enter для продолжения...",
+    "back_to_menu": "Вернуться в главное меню"
+  },
+  
+  "prompts": {
+    "enter_address": "Введите адрес:",
+    "enter_client_id": "Введите ID клиента:",
+    "enter_business_type": "Тип бизнеса:",
+    "enter_filename": "Имя файла:",
+    "confirm_action": "Подтвердить действие? (y/n):",
+    "choose_option": "Выберите опцию:",
+    "enter_value": "Введите значение:"
+  },
+  
+  "mode_superieur": {
+    "title": "=== ПРЕВОСХОДНЫЙ РЕЖИМ ===",
+    "description": "Генерация AI историй",
+    "generating_story": "Генерация истории...",
+    "story_ready": "История успешно сгенерирована",
+    "applying_music": "Применение интеллектуальной музыки...",
+    "music_applied": "Музыка успешно применена",
+    "generating_caption": "Генерация AI текста...",
+    "caption_ready": "Текст успешно сгенерирован",
+    "export_complete": "Экспорт завершен"
+  },
+  
+  "mode_prestige": {
+    "title": "=== РЕЖИМ ПРЕСТИЖ ===",
+    "description": "План полета виртуального дрона 4K/8K",
+    "generating_mission": "Подготовка плана полета Престиж...",
+    "mission_ready": "План полета успешно сгенерирован",
+    "rendering_3d": "3D рендеринг в процессе...",
+    "rendering_complete": "3D рендеринг завершен",
+    "applying_effects": "Применение кинематографических эффектов...",
+    "effects_applied": "Эффекты успешно применены",
+    "exporting_4k": "Экспорт 4K...",
+    "exporting_8k": "Экспорт 8K...",
+    "export_complete": "Экспорт завершен"
+  },
+  
+  "text_ai": {
+    "generating": "AI генерация в процессе...",
+    "generating_hooks": "Генерация заголовков...",
+    "generating_hashtags": "Генерация хэштегов...",
+    "generating_slogan": "Генерация слогана...",
+    "composing_caption": "Составление итогового текста...",
+    "complete": "AI текст успешно сгенерирован",
+    "saved": "Текст сохранен в {path}"
+  },
+  
+  "music_ai": {
+    "analyzing": "Анализ контента...",
+    "suggesting": "Предложение интеллектуальной музыки...",
+    "applying": "Применение музыки...",
+    "complete": "Музыка успешно применена",
+    "track_selected": "Выбран трек: {track}"
+  },
+  
+  "client_profiles": {
+    "loading": "Загрузка профиля клиента...",
+    "loaded": "Профиль загружен: {client_id}",
+    "not_found": "Профиль не найден",
+    "creating": "Создание профиля...",
+    "created": "Профиль успешно создан",
+    "saving": "Сохранение профиля...",
+    "saved": "Профиль сохранен"
+  },
+  
+  "validation": {
+    "checking": "Проверка...",
+    "check_environment": "Проверка окружения",
+    "check_dependencies": "Проверка зависимостей",
+    "check_modules": "Проверка модулей",
+    "stable": "Система стабильна",
+    "partial": "Система частично стабильна",
+    "unstable": "Система нестабильна",
+    "module_ok": "Модуль {module}: ОК",
+    "module_missing": "Модуль {module}: ОТСУТСТВУЕТ",
+    "module_error": "Модуль {module}: ОШИБКА"
+  },
+  
+  "export": {
+    "starting": "Начало экспорта...",
+    "progress": "Прогресс: {percent}%",
+    "encoding": "Кодирование видео...",
+    "finalizing": "Завершение...",
+    "complete": "Экспорт успешно завершен",
+    "saved_to": "Сохранено в: {path}",
+    "duration": "Длительность: {duration}с"
+  },
+  
+  "errors": {
+    "general": "Произошла ошибка",
+    "invalid_input": "Неверный ввод",
+    "file_not_found": "Файл не найден: {path}",
+    "missing_dependency": "Отсутствует зависимость: {dep}",
+    "api_error": "Ошибка API: {message}",
+    "network_error": "Ошибка сети",
+    "timeout": "Превышено время ожидания",
+    "permission_denied": "Доступ запрещен",
+    "disk_full": "Недостаточно места на диске",
+    "invalid_address": "Неверный адрес",
+    "geocoding_failed": "Геокодирование не удалось"
+  },
+  
+  "warnings": {
+    "optional_module": "Опциональный модуль недоступен: {module}",
+    "deprecated": "Устаревшая функция: {function}",
+    "low_quality": "Обнаружено низкое качество изображения",
+    "performance": "Снижение производительности"
+  },
+  
+  "success": {
+    "operation_complete": "Операция успешно завершена",
+    "file_saved": "Файл сохранен",
+    "validation_passed": "Проверка пройдена",
+    "installation_complete": "Установка завершена"
+  },
+  
+  "installation": {
+    "title": "=== УСТАНОВЩИК UNIVERSAL ===",
+    "checking_python": "Проверка Python...",
+    "checking_pip": "Проверка pip...",
+    "checking_deps": "Проверка зависимостей...",
+    "installing": "Установка...",
+    "complete": "Установка завершена",
+    "restart_required": "Требуется перезапуск"
+  },
+  
+  "business_types": {
+    "palace": "Дворец",
+    "hotel": "Отель",
+    "spa": "Спа",
+    "luxe": "Люкс",
+    "resto_gastro": "Ресторан для гурманов",
+    "fast_food": "Фастфуд",
+    "salon_coiffure": "Салон красоты",
+    "coiffeur": "Парикмахер",
+    "salle_sport": "Фитнес-центр",
+    "gym": "Спортзал",
+    "tattoo": "Тату",
+    "streetwear": "Уличная одежда",
+    "garage_auto": "Автогараж",
+    "boutique": "Бутик",
+    "commerce": "Магазин",
+    "autre": "Другое"
+  },
+  
+  "fortress": {
+    "crypto_not_installed": "⚠️  cryptography не установлен - функции шифрования отключены",
+    "crypto_install_hint": "Установить: pip install cryptography",
+    "error_decrypt": "⚠️  Ошибка расшифровки",
+    "error_loading_vault": "⚠️  Ошибка загрузки хранилища",
+    "log_prefix": "КРЕПОСТЬ",
+    "test_header": "ТЕСТЫ SECURE AI FORTRESS",
+    "test_init": "Инициализация Fortress",
+    "enabled": "Включено",
+    "crypto_available": "Криптография доступна",
+    "client_token": "Токен клиента",
+    "encryption_key": "Ключ шифрования",
+    "test_token": "Уникальный токен клиента",
+    "token_generated": "Токен сгенерирован",
+    "test_encryption": "Шифрование AES-256",
+    "original": "Оригинал",
+    "encrypted": "Зашифровано",
+    "decrypted": "Расшифровано",
+    "encryption_ok": "✓ Шифрование/расшифровка OK",
+    "crypto_unavailable": "⚠️  Криптография недоступна",
+    "test_vault": "AI Хранилище",
+    "slogan": "Слоган",
+    "hooks": "Хуки",
+    "config": "Конфиг",
+    "vault_keys": "Ключи в хранилище",
+    "test_strict_mode": "Строгий режим",
+    "strict_mode_before": "Строгий режим до",
+    "strict_mode_after": "Строгий режим после",
+    "strict_mode_disabled": "Строгий режим отключен",
+    "test_sensitive_detection": "Обнаружение чувствительных данных",
+    "cleaned": "Очищено",
+    "test_secure_log": "Безопасный журнал",
+    "test_status": "Полный статус",
+    "vault_entries": "Записи хранилища",
+    "version": "Версия",
+    "all_tests_success": "[УСПЕХ] ВСЕ ТЕСТЫ ПРОЙДЕНЫ",
+    "fortress_operational": "Secure AI Fortress работает",
+    "ok_init": "[OK] Инициализация",
+    "ok_token": "[OK] Уникальный токен клиента",
+    "ok_encryption": "[OK] Шифрование AES-256",
+    "ok_vault": "[OK] AI Хранилище",
+    "ok_strict": "[OK] Строгий режим",
+    "ok_detection": "[OK] Обнаружение чувствительных данных",
+    "ok_logs": "[OK] Безопасные журналы",
+    "ok_status": "[OK] Статус системы",
+    "status_header": "📊 SECURE AI FORTRESS - СТАТУС",
+    "strict_mode": "Строгий режим",
+    "cryptography": "Криптография",
+    "show_token": "🔑 Токен клиента",
+    "unknown_command": "Неизвестная команда",
+    "available_commands": "Доступные команды",
+    "cmd_test": "Запустить тесты",
+    "cmd_status": "Показать статус",
+    "cmd_token": "Показать токен клиента"
+  },
+  
+  "bridge": {
+    "sync_strict": "✓ Строгий режим синхронизирован: Privacy → Fortress",
+    "error_sync_strict": "⚠️  Ошибка синхронизации strict_mode",
+    "log_prefix": "МОСТ",
+    "fortress_unavailable": "⚠️  Fortress недоступен - настройки не сохранены",
+    "prefs_saved": "✓ Настройки клиента сохранены (зашифрованы)",
+    "preset_saved": "✓ AI пресет '{preset_name}' сохранен (зашифрован)",
+    "test_header": "ТЕСТЫ FORTRESS-PRIVACY BRIDGE",
+    "test_integration_status": "Статус интеграции",
+    "test_anonymization": "Анонимизация + Шифрование",
+    "anonymized_encrypted": "Анонимизировано + Зашифровано",
+    "test_client_prefs": "Безопасные настройки клиента",
+    "saved": "Сохранено",
+    "reloaded": "Перезагружено",
+    "test_ai_presets": "Безопасные AI пресеты",
+    "preset_saved_test": "Пресет сохранен",
+    "preset_reloaded": "Пресет перезагружен",
+    "test_secure_log": "Безопасный журнал с шифрованием",
+    "all_tests_success": "[УСПЕХ] ВСЕ ИНТЕГРАЦИОННЫЕ ТЕСТЫ ПРОЙДЕНЫ",
+    "bridge_operational": "Fortress-Privacy Bridge работает",
+    "ok_integration": "[OK] Интеграция Fortress ↔ Privacy Manager",
+    "ok_anonymization": "[OK] Анонимизация + Шифрование",
+    "ok_client_prefs": "[OK] Безопасные настройки клиента",
+    "ok_ai_presets": "[OK] Безопасные AI пресеты",
+    "ok_logs": "[OK] Безопасные журналы"
+  },
+  
+  "privacy": {
+    "logger_error_write": "[SafeLogger] ОШИБКА записи журнала",
+    "logger_error_audit": "[SafeLogger] ОШИБКА записи аудита",
+    "logger_error_read": "[SafeLogger] ОШИБКА чтения журналов",
+    "openai_purged": "[OpenAILogManager] Удалено {count} журналов OpenAI",
+    "test_header": "ТЕСТЫ PRIVACY_MANAGER.PY",
+    "test_anonymization": "Анонимизация client_id",
+    "original": "Оригинал",
+    "anonymized": "Анонимизировано",
+    "test_sanitize": "Sanitize_dict",
+    "email_masked": "email скрыт",
+    "phone_masked": "phone скрыт",
+    "business_type_intact": "business_type не изменен",
+    "nested_name_masked": "nested.name скрыт",
+    "test_anonymize_dict": "Анонимизация словаря (anonymize_dict)",
+    "client_id_anonymized": "client_id анонимизирован",
+    "test_clean_text": "Очистка текста",
+    "cleaned": "Очищено",
+    "test_safe_logger_strict": "SafeLogger режим STRICT",
+    "logs_written_anonymized": "Журналы записаны с анонимизацией",
+    "test_safe_log": "safe_log",
+    "safe_log_functional": "safe_log работает (чувствительные данные скрыты)",
+    "test_audit_trail": "Журнал аудита",
+    "audit_recorded": "Журнал аудита записан",
+    "test_recent_logs": "Получение последних журналов",
+    "recent_logs_retrieved": "Получено {count} последних журналов",
+    "test_openai_log_strict": "OpenAI Log Manager (строгий режим)",
+    "prompt_recorded": "Промпт записан",
+    "openai_prompts_disabled": "Промпты OpenAI отключены (строгий режим) ✓",
+    "test_safe_logger_default": "SafeLogger режим DEFAULT",
+    "logs_written_no_anonymization": "Журналы записаны без анонимизации (либеральный режим)",
+    "test_logs_deleted": "Папка тестовых журналов удалена",
+    "all_tests_success": "[УСПЕХ] ВСЕ ТЕСТЫ ПРОЙДЕНЫ (9/9)",
+    "features_tested": "Протестированные функции",
+    "ok_client_id_anonymization": "[OK] Анонимизация client_id (SHA256)",
+    "ok_sanitize_dict": "[OK] sanitize_dict (очистка словарей)",
+    "ok_anonymize_dict": "[OK] Анонимизация словарей (anonymize_dict)",
+    "ok_clean_text": "[OK] Очистка текста (email, телефоны, IP, API ключи)",
+    "ok_safe_logger": "[OK] SafeLogger с автоматической фильтрацией",
+    "ok_safe_log": "[OK] safe_log с маскированием чувствительных данных",
+    "ok_audit_trail": "[OK] Журнал аудита доступа",
+    "ok_recent_logs": "[OK] Получение последних журналов",
+    "ok_openai_log_manager": "[OK] OpenAI Log Manager",
+    "ok_strict_vs_liberal": "[OK] Строгий режим vs либеральный режим"
+  },
+  
+  "exports": {
+    "tag_info": "ИНФО",
+    "tag_export": "ЭКСПОРТ",
+    "tag_image": "ИЗОБРАЖЕНИЕ",
+    "tag_pipeline": "ОБРАБОТКА",
+    "tag_rejet": "ОТКЛОНЕНО",
+    "tag_clean": "ОЧИСТКА",
+    "tag_warn": "ПРЕДУПРЕЖДЕНИЕ",
+    "tag_error": "ОШИБКА",
+    "tag_ok": "OK",
+    "tag_4k": "4K",
+    "tag_8k": "8K",
+    "tag_nettoyage": "ФИНАЛЬНАЯ ОЧИСТКА",
+    
+    "ffmpeg_available": "✓ Экспорт видео 4K Premium доступен (ffmpeg обнаружен)",
+    "ffmpeg_not_found": "⚠ ffmpeg не найден - экспорт 4K отключен",
+    
+    "async_export_started": "Асинхронный экспорт запущен: {output_path} (качество: {quality})",
+    "image_exported": "Экспортировано: {output_path} (качество: {quality})",
+    "save_error": "Ошибка сохранения: {e}",
+    
+    "pipeline_processing": "Обработка: {filename}",
+    "pipeline_ok": "OK - Изображение экспортировано без искажений",
+    "pipeline_error": "{e}",
+    
+    "export_for_network": "Экспорт для {reseau} ({format_nom}) клиента {client}",
+    "no_files_found": "Файлы не найдены в {dossier_source}",
+    
+    "rejected_quality": "{fichier} → отклонено/ (недостаточное качество)",
+    "rejected_error": "{fichier} → отклонено/ (ошибка обработки)",
+    "processing_error": "Не удается обработать {fichier}: {e}",
+    
+    "photo_exported": "{nom_fichier} → фото/",
+    "video_exported": "{fichier} → видео/",
+    "copy_error": "Не удается скопировать {fichier}: {e}",
+    
+    "files_rejected": "{count} файл(ов) отклонено из-за недостаточного качества",
+    
+    "preview_folder_not_found": "Папка для предпросмотра не найдена: {search_root}",
+    "no_images_for_collage": "Изображения для создания коллажа не найдены.",
+    "preview_image_error": "Не удается открыть {img_path}: {e}",
+    "collage_generated": "Коллаж создан: {out_path}",
+    "collage_save_error": "Не удается сохранить коллаж: {e}",
+    
+    "cleanup_header": "Удаление ненужных файлов и папок...",
+    "folder_deleted": "✓ Удалена папка: {basename} ({nb_fichiers} файлов)",
+    "folder_delete_error": "✗ Не удается удалить {dossier}: {e}",
+    "preview_deleted": "✓ Удален предпросмотр: {path} ({nb_fichiers} файлов)",
+    "preview_delete_error": "✗ Не удается удалить {path}: {e}",
+    "cache_deleted": "✓ Удален кэш Python: {path}",
+    "cache_delete_error": "✗ Не удается удалить {path}: {e}",
+    "temp_file_deleted": "✓ Удален временный файл: {f}",
+    "temp_file_delete_error": "✗ Не удается удалить {fichier_path}: {e}",
+    "cache_file_deleted": "✓ Удален файл кэша: {f}",
+    "backup_deleted": "✓ Удалена резервная копия: {f}",
+    "empty_folder_deleted": "✓ Удалена пустая папка: {path}",
+    
+    "cleanup_complete": "✓ Завершено!",
+    "cleanup_stats_folders": "- {dossiers_supprimes} папок удалено",
+    "cleanup_stats_files": "- {fichiers_supprimes} файлов удалено",
+    "folders_preserved": "Сохраненные папки:",
+    "exports_folder_preserved": "✓ {base_client}/exports/ (финальное содержимое)",
+    "archive_folder_preserved": "✓ {base_client}/archive/ (резервная копия)",
+    
+    "folder_photos": "фото",
+    "folder_videos": "видео",
+    "folder_preview": "предпросмотр",
+    "folder_rejets": "отклонено",
+    "folder_exports": "экспорты",
+    
+    "8k_opencv_required": "✗ OpenCV необходим для экспорта 8K AI",
+    "8k_pil_required": "✗ PIL/Pillow необходим для экспорта 8K AI",
+    "8k_upscaling_started": "Запуск апскейлинга 8K...",
+    "8k_upscaling_complete": "✓ Апскейлинг 8K завершен: {output_path}",
+    "8k_method_selected": "Метод апскейлинга: {method}",
+    "8k_fallback_lanczos": "Резервный Lanczos (AI модели недоступны)",
+    "8k_encoding_started": "Кодирование H.265/HEVC 8K...",
+    "8k_encoding_complete": "✓ Кодирование 8K завершено",
+    "8k_export_error": "Ошибка экспорта 8K: {e}"
+  },
+  
+  "license": {
+    "tag_info": "ИНФО",
+    "tag_ok": "ОК",
+    "tag_error": "ОШИБКА",
+    "tag_warning": "ВНИМАНИЕ",
+    "tag_license": "ЛИЦЕНЗИЯ",
+    
+    "system_initialized": "Система лицензий инициализирована",
+    "valid": "✓ Лицензия действительна",
+    "invalid": "✗ Лицензия недействительна",
+    "expired": "✗ Лицензия истекла",
+    "revoked": "✗ Лицензия отозвана",
+    
+    "duplicate_detected": "✗ Обнаружено дублирование: ключ уже используется на другой машине",
+    "machine_limit_exceeded": "✗ Превышен лимит машин: {current}/{limit} машин",
+    "activation_success": "✓ Активация успешна на этой машине",
+    "hardware_bound": "Лицензия привязана к оборудованию: {fingerprint}",
+    
+    "client_type": "Тип клиента: {type}",
+    "client_type_independent": "Независимый (1 машина)",
+    "client_type_agency": "Агентство (5 машин)",
+    
+    "machines_registered": "Зарегистрированные машины: {count}/{limit}",
+    "revocation_check_failed": "Ошибка проверки отзыва: {error}",
+    
+    "fortress_integration_ok": "Интеграция AI Fortress в порядке",
+    "fortress_not_available": "AI Fortress недоступна (резервный режим)",
+    
+    "no_license_key": "Ключ лицензии не найден",
+    "activation_required": "Требуется активация: пожалуйста, введите ключ лицензии",
+    "startup_blocked": "Запуск заблокирован: недействительная лицензия",
+    
+    "enter_license_key": "Введите ключ лицензии:",
+    "choose_client_type": "Выберите тип клиента:",
+    "activation_in_progress": "Активация...",
+    
+    "validation_success": "✓ Проверка успешна",
+    "validation_failed": "✗ Проверка не удалась: {reason}",
+    
+    "remote_check_started": "Удаленная проверка отзыва...",
+    "remote_check_success": "✓ Отзыв не обнаружен",
+    "remote_check_failed": "⚠ Удаленная проверка не удалась (используется локальный кэш)"
+  },
+  
+  "social": {
+    "vault_tag": "СОЦИАЛЬНОЕ ХРАНИЛИЩЕ",
+    "bridge_tag": "СОЦИАЛЬНЫЙ МОСТ",
+    "manual_scheduler_tag": "РУЧНОЙ ПЛАНИРОВЩИК",
+    
+    "vault_initialized": "✓ Социальное хранилище инициализировано",
+    "bridge_initialized": "✓ Социальный мост инициализирован",
+    "manual_scheduler_initialized": "✓ Ручной планировщик инициализирован",
+    
+    "simulation_mode_active": "Режим СИМУЛЯЦИИ активен (нет реальных вызовов API)",
+    
+    "account_added": "✓ Аккаунт добавлен: {platform} - {username}",
+    "account_removed": "✓ Аккаунт удален: {platform} - {username}",
+    "account_not_found": "✗ Аккаунт не найден: {platform} - {username}",
+    
+    "token_stored": "✓ Токен безопасно сохранен",
+    "token_encrypted": "Токен зашифрован через AI Fortress",
+    "token_retrieved": "Токен получен (расшифрован только в RAM)",
+    "token_revoked": "✓ Токен отозван: {platform} - {username}",
+    "token_expired": "✗ Токен истек: {platform} - {username}",
+    "token_expires_soon": "⚠ Токен скоро истекает: {platform} - {username} (через {hours}ч)",
+    "token_valid": "✓ Токен действителен: {platform} - {username}",
+    "token_missing": "✗ Токен отсутствует: {platform} - {username}",
+    
+    "choose_mode": "Выберите режим публикации",
+    "mode_manual": "РУЧНОЙ",
+    "mode_auto": "АВТО",
+    "manual_mode_no_publish": "РУЧНОЙ режим: Контент экспортирован, но НЕ опубликован на {platform}",
+    "auto_mode_publishing": "АВТО режим: Публикация на {platform}...",
+    
+    "publishing_to": "Публикация на {platform}...",
+    "publish_success": "✓ Публикация успешна на {platform}",
+    "publish_failed": "✗ Публикация не удалась на {platform}: {error}",
+    "scheduled_success": "✓ Публикация запланирована на {platform} на {datetime}",
+    
+    "multi_publish_summary": "Мультиплатформенная публикация: {success}/{total} успешно",
+    
+    "queue_empty": "Очередь пуста - Нечего публиковать",
+    "processing_queue": "Обработка {count} публикаций...",
+    
+    "rate_limit_reached": "✗ Достигнут лимит скорости для {platform}",
+    "retry_attempt": "Попытка повтора {attempt}/{max_attempts}...",
+    
+    "manual_instructions_title": "ИНСТРУКЦИИ ПО РУЧНОЙ ПУБЛИКАЦИИ",
+    "manual_instructions_step1": "ШАГ 1: Открыть приложение",
+    "manual_instructions_open_app": "Откройте приложение или сайт {platform}",
+    "manual_instructions_step2": "ШАГ 2: Загрузить медиа",
+    "manual_instructions_upload_media": "Загрузите медиафайл из этой папки",
+    "manual_instructions_step3": "ШАГ 3: Вставить текст",
+    "manual_instructions_paste_caption": "Скопируйте и вставьте текст ниже:",
+    "manual_instructions_step4": "ШАГ 4: Проверить дату",
+    "manual_instructions_verify_datetime": "Проверьте дату/время публикации: {datetime}",
+    "manual_instructions_step5": "ШАГ 5: Опубликовать",
+    "manual_instructions_publish": "Опубликуйте вручную в запланированное время",
+    "manual_instructions_important": "ВАЖНО",
+    "manual_instructions_warning": "Эта публикация должна быть выполнена ВРУЧНУЮ пользователем. Universal не будет делать автоматических вызовов API.",
+    
+    "manual_export_created": "✓ Ручной экспорт создан: {platform} → {path}",
+    "manual_schedule_success": "✓ Ручная публикация запланирована для {count} платформ на {datetime}",
+    "manual_schedule_summary": "{total} публикаций запланировано на {platforms}"
+  },
+
+  "cinema_rig": {
+    "tag": "КИНО-РИГ",
+    "title": "Профессиональный кино-риг",
+    "preset_selection": "Выбор качественного пресета",
+    "preset_eco_name": "ЭКО",
+    "preset_eco_description": "Быстрый просмотр - минимальное качество для тестов (FHD, 30 FPS)",
+    "preset_standard_name": "СТАНДАРТ",
+    "preset_standard_description": "Стандартное производство - текущее поведение режима PRESTIGE (4K, 24 FPS)",
+    "preset_cinema_name": "КИНО",
+    "preset_cinema_description": "Профессиональная съемка - полные киноэффекты (4K, все эффекты)",
+    "preset_ultra_name": "УЛЬТРА",
+    "preset_ultra_description": "Максимальное качество - кино / фестиваль (8K, все эффекты включены)",
+    "effects_activated": "АКТИВИРОВАННЫЕ ЭФФЕКТЫ",
+    "warning_eco": "Режим ЭКО: сниженное качество для быстрого просмотра",
+    "warning_cinema": "Режим КИНО: обработка ~в 4 раза медленнее, рекомендуется 16 ГБ RAM",
+    "warning_ultra": "⚠️ Режим УЛЬТРА: обработка ~в 10 раз медленнее, требуется 32 ГБ RAM + GPU!",
+    "warning_ram_insufficient": "⚠️ Недостаточно RAM: {available} ГБ доступно, {required} ГБ требуется",
+    "warning_gpu_missing": "⚠️ GPU не обнаружен (требуется для этого пресета)",
+    "confirm_preset": "Активировать пресет {preset}? (д/н)",
+    "preset_activated": "✓ Пресет {preset} успешно активирован",
+    "preset_cancelled": "Активация отменена",
+    "choose_preset": "Выберите пресет (1-4) [по умолчанию: 2=СТАНДАРТ]",
+    "ram_required": "Требуется RAM: {ram} ГБ",
+    "gpu_required": "Требуется GPU: {gpu}",
+    "time_estimate": "Расчетное время: ×{multiplier}",
+    "applying_effects": "Применение киноэффектов...",
+    "effect_gyro": "Гироскопическая стабилизация",
+    "effect_cinema_rig": "Кино-риг микровибрации",
+    "effect_golden_hour": "Золотой час",
+    "effect_lut": "Кинематографический LUT",
+    "effect_motion_blur": "Размытие движения",
+    "effect_dof": "Глубина резкости",
+    "effect_hdr_weather": "HDR погода",
+    "effect_film_grain": "Пленочное зерно"
+  }
+}

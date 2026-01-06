@@ -1,0 +1,37 @@
+{
+  "client_id": "test_palace_adaptatif",
+  "patterns": {
+    "average_horizon_tilt": 1.775,
+    "horizon_correction_frequency": 0.6153846153846154,
+    "stabilization_frequency": 0.3076923076923077,
+    "common_scenes": [
+      "exterior",
+      "interior"
+    ],
+    "most_common_scene": "exterior",
+    "lighting_patterns": [
+      "night",
+      "golden_hour",
+      "day"
+    ],
+    "most_common_lighting": "day",
+    "average_sharpness": 0.83,
+    "video_ratio": 0.6153846153846154,
+    "image_ratio": 0.38461538461538464,
+    "total_processed": 26,
+    "last_updated": "2025-11-23T20:34:44.517007"
+  },
+  "recommendations": {
+    "horizon_aggressiveness": 1.8,
+    "stabilization_level": "medium",
+    "dynamic_light": true,
+    "warm_glow": 1.0,
+    "skin_tone_protect": false,
+    "low_light_boost": 1.0,
+    "sharpness_boost": 1.1,
+    "contrast_preference": 1.05
+  },
+  "history_count": 26,
+  "learning_status": "optimized",
+  "last_updated": "2025-11-23T20:34:44.517007"
+}

@@ -1,0 +1,33 @@
+{
+  "profil": "restoPro",
+  "categorie": "Restauration",
+  "sous_categories": [
+    "Restaurant traditionnel",
+    "Brasserie",
+    "Pizzeria",
+    "Crêperie",
+    "Restaurant gastronomique",
+    "Bar à vin",
+    "Salon de thé",
+    "Café",
+    "Snack",
+    "Food-truck",
+    "Restaurant asiatique",
+    "Restaurant italien",
+    "Restaurant indien",
+    "Restaurant libanais",
+    "Restaurant marocain",
+    "Restaurant tunisien",
+    "Restaurant oriental",
+    "Restaurant turc",
+    "Traiteur oriental",
+    "Restauration rapide"
+  ],
+  "reseaux": ["instagram", "facebook", "tiktok"],
+  "langue": "fr",
+  "ton": "convivial et gourmand",
+  "status": "actif",
+  "derniere_maj": "2025-10-05",
+  "liaison_source": "ism_profiles.json",
+  "commentaire": "Profil destiné aux restaurateurs, bars, snacks et établissements de cuisine locale ou du monde."
+}

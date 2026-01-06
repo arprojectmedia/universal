@@ -1,0 +1,489 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Détails Profil - Universal Pro Admin{% endblock %}
+
+{% block content %}
+<div class="admin-content">
+    <div class="page-header">
+        <div>
+            <button class="btn-back" onclick="window.location.href='/admin/profiles'">← Retour</button>
+            <h1 id="profileTitle">Détails Profil Client</h1>
+            <p id="profileId" class="profile-subtitle"></p>
+        </div>
+        <div class="header-actions">
+            <button class="btn-primary" onclick="saveProfile()">💾 Sauvegarder</button>
+        </div>
+    </div>
+
+    <form id="profileForm" class="detail-grid">
+        <!-- Informations Générales -->
+        <div class="detail-card">
+            <h2>📋 Informations Générales</h2>
+            <div class="form-group">
+                <label for="clientId">ID Client *</label>
+                <input type="text" id="clientId" required placeholder="ex: palace_ritz">
+                <small>Identifiant unique (lettres, chiffres, underscores)</small>
+            </div>
+
+            <div class="form-group">
+                <label for="businessType">Type de Business *</label>
+                <select id="businessType" required>
+                    <option value="">Sélectionner...</option>
+                    <option value="palace">🏰 Palace</option>
+                    <option value="hotel">🏨 Hôtel</option>
+                    <option value="restaurant">🍽️ Restaurant</option>
+                    <option value="retail">🛍️ Commerce</option>
+                    <option value="agency">📢 Agence</option>
+                    <option value="other">📦 Autre</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="slogan">Slogan</label>
+                <input type="text" id="slogan" placeholder="ex: L'Excellence à la Française">
+                <small>Slogan principal du client</small>
+            </div>
+        </div>
+
+        <!-- Hooks -->
+        <div class="detail-card">
+            <h2>🎯 Accroches (Hooks)</h2>
+            
+            <div class="form-group">
+                <label for="hooksMode">Mode Hooks *</label>
+                <select id="hooksMode" required>
+                    <option value="auto">🤖 Auto - Génération automatique uniquement</option>
+                    <option value="mix">🔀 Mix - Auto + Favoris</option>
+                    <option value="manual_only">✋ Manuel - Favoris uniquement</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="favoriteHooks">Hooks Favoris</label>
+                <textarea id="favoriteHooks" rows="5" placeholder="Un hook par ligne&#10;ex: Découvrez le luxe absolu&#10;Un art de vivre unique"></textarea>
+                <small>Un hook par ligne (utilisés en mode Mix ou Manuel)</small>
+            </div>
+        </div>
+
+        <!-- Hashtags -->
+        <div class="detail-card">
+            <h2>#️⃣ Hashtags</h2>
+            
+            <div class="form-group">
+                <label for="hashtagsMode">Mode Hashtags *</label>
+                <select id="hashtagsMode" required>
+                    <option value="auto">🤖 Auto - Génération automatique uniquement</option>
+                    <option value="mix">🔀 Mix - Auto + Favoris</option>
+                    <option value="manual_only">✋ Manuel - Favoris uniquement</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="favoriteHashtags">Hashtags Favoris</label>
+                <textarea id="favoriteHashtags" rows="5" placeholder="Un hashtag par ligne&#10;ex: #PalaceRitz&#10;#LuxeParis"></textarea>
+                <small>Un hashtag par ligne (utilisés en mode Mix ou Manuel)</small>
+            </div>
+        </div>
+
+        <!-- Préférences Musicales -->
+        <div class="detail-card">
+            <h2>🎵 Préférences Musicales</h2>
+            
+            <div class="form-group">
+                <label for="preferredStyles">Styles Préférés</label>
+                <textarea id="preferredStyles" rows="4" placeholder="Un style par ligne&#10;ex: cinematic_soft&#10;piano_luxury&#10;classical"></textarea>
+                <small>Styles musicaux recommandés pour ce client</small>
+            </div>
+
+            <div class="form-group">
+                <label for="forbiddenStyles">Styles Interdits</label>
+                <textarea id="forbiddenStyles" rows="4" placeholder="Un style par ligne&#10;ex: rap&#10;trap&#10;metal"></textarea>
+                <small>Styles musicaux à éviter absolument</small>
+            </div>
+
+            <div class="form-group">
+                <label for="musicIntensity">Intensité Musicale</label>
+                <select id="musicIntensity">
+                    <option value="">Non défini</option>
+                    <option value="soft">🔉 Douce</option>
+                    <option value="medium">🔊 Moyenne</option>
+                    <option value="high">🔊🔊 Élevée</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Réseaux Sociaux (optionnel) -->
+        <div class="detail-card">
+            <h2>📱 Réseaux Sociaux (Optionnel)</h2>
+            
+            <div class="form-group">
+                <label for="socialAccounts">Comptes Actifs</label>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" id="social_instagram" value="instagram"> Instagram</label>
+                    <label><input type="checkbox" id="social_facebook" value="facebook"> Facebook</label>
+                    <label><input type="checkbox" id="social_tiktok" value="tiktok"> TikTok</label>
+                    <label><input type="checkbox" id="social_youtube" value="youtube"> YouTube</label>
+                    <label><input type="checkbox" id="social_linkedin" value="linkedin"> LinkedIn</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="defaultPlatform">Plateforme par Défaut</label>
+                <select id="defaultPlatform">
+                    <option value="">Aucune</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="facebook">Facebook</option>
+                    <option value="tiktok">TikTok</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="linkedin">LinkedIn</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Licence Associée -->
+        <div class="detail-card">
+            <h2>🔗 Licence Associée</h2>
+            <div class="info-box">
+                <p id="linkedLicenseInfo" style="color: var(--text-secondary);">
+                    Aucune licence associée automatiquement.<br>
+                    Les profils sont liés via le paramètre <code>client_id</code> dans le code Universal.
+                </p>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+.btn-back {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    padding: 8px 16px;
+    border-radius: 8px;
+    color: var(--text-primary);
+    cursor: pointer;
+    margin-bottom: 12px;
+    display: inline-block;
+}
+
+.btn-back:hover {
+    background: var(--bg-dark);
+}
+
+.profile-subtitle {
+    font-family: 'Courier New', monospace;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+.detail-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.detail-card h2 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    color: var(--text-primary);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-group small {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: auto;
+    cursor: pointer;
+}
+
+.info-box {
+    padding: 16px;
+    background: var(--bg-dark);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.info-box p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.info-box code {
+    background: rgba(59, 130, 246, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    color: var(--primary-color);
+}
+
+@media (max-width: 1200px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+let currentProfileId = null;
+let isNewProfile = false;
+
+async function loadProfile() {
+    const params = new URLSearchParams(window.location.search);
+    const profileId = params.get('id');
+
+    if (!profileId || profileId === 'new') {
+        // Nouveau profil
+        isNewProfile = true;
+        document.getElementById('profileTitle').textContent = '➕ Nouveau Profil Client';
+        document.getElementById('profileId').textContent = 'Création d\'un nouveau profil';
+        document.getElementById('clientId').disabled = false;
+        
+        // Valeurs par défaut
+        document.getElementById('hooksMode').value = 'mix';
+        document.getElementById('hashtagsMode').value = 'mix';
+        return;
+    }
+
+    // Profil existant
+    currentProfileId = profileId;
+    isNewProfile = false;
+    document.getElementById('profileTitle').textContent = `✏️ Éditer Profil`;
+    document.getElementById('profileId').textContent = profileId;
+    document.getElementById('clientId').value = profileId;
+    document.getElementById('clientId').disabled = true;
+
+    try {
+        const response = await fetch(`/api/admin/profile/${encodeURIComponent(profileId)}`);
+        const data = await response.json();
+
+        if (!data.success) {
+            alert('❌ Profil introuvable');
+            window.location.href = '/admin/profiles';
+            return;
+        }
+
+        const profile = data.profile;
+        
+        // Remplir le formulaire
+        document.getElementById('businessType').value = profile.business_type || '';
+        document.getElementById('slogan').value = profile.slogan || '';
+        document.getElementById('hooksMode').value = profile.hooks_mode || 'mix';
+        document.getElementById('hashtagsMode').value = profile.hashtags_mode || 'mix';
+        
+        // Hooks
+        if (profile.favorite_hooks && Array.isArray(profile.favorite_hooks)) {
+            document.getElementById('favoriteHooks').value = profile.favorite_hooks.join('\n');
+        }
+        
+        // Hashtags
+        if (profile.favorite_hashtags && Array.isArray(profile.favorite_hashtags)) {
+            document.getElementById('favoriteHashtags').value = profile.favorite_hashtags.join('\n');
+        }
+        
+        // Musique
+        if (profile.music_preferences) {
+            const music = profile.music_preferences;
+            
+            if (music.preferred_styles && Array.isArray(music.preferred_styles)) {
+                document.getElementById('preferredStyles').value = music.preferred_styles.join('\n');
+            }
+            
+            if (music.forbidden_styles && Array.isArray(music.forbidden_styles)) {
+                document.getElementById('forbiddenStyles').value = music.forbidden_styles.join('\n');
+            }
+            
+            document.getElementById('musicIntensity').value = music.intensity || '';
+        }
+
+        // Réseaux sociaux (si présents)
+        if (profile.social_accounts && Array.isArray(profile.social_accounts)) {
+            profile.social_accounts.forEach(account => {
+                const checkbox = document.getElementById(`social_${account}`);
+                if (checkbox) checkbox.checked = true;
+            });
+        }
+
+        if (profile.default_platform) {
+            document.getElementById('defaultPlatform').value = profile.default_platform;
+        }
+
+    } catch (error) {
+        console.error('Erreur chargement profil:', error);
+        alert('❌ Erreur de chargement');
+    }
+}
+
+async function saveProfile() {
+    const clientId = document.getElementById('clientId').value.trim();
+    const businessType = document.getElementById('businessType').value;
+    const slogan = document.getElementById('slogan').value.trim();
+    const hooksMode = document.getElementById('hooksMode').value;
+    const hashtagsMode = document.getElementById('hashtagsMode').value;
+
+    // Validation
+    if (!clientId) {
+        alert('❌ L\'ID client est obligatoire');
+        return;
+    }
+
+    if (!businessType) {
+        alert('❌ Le type de business est obligatoire');
+        return;
+    }
+
+    if (!/^[a-z0-9_]+$/.test(clientId)) {
+        alert('❌ L\'ID client ne peut contenir que des lettres minuscules, chiffres et underscores');
+        return;
+    }
+
+    // Construire l'objet profil
+    const profile = {
+        client_id: clientId,
+        business_type: businessType,
+        slogan: slogan,
+        hooks_mode: hooksMode,
+        hashtags_mode: hashtagsMode,
+        favorite_hooks: document.getElementById('favoriteHooks').value
+            .split('\n')
+            .map(h => h.trim())
+            .filter(h => h.length > 0),
+        favorite_hashtags: document.getElementById('favoriteHashtags').value
+            .split('\n')
+            .map(h => h.trim())
+            .filter(h => h.length > 0),
+        music_preferences: {
+            preferred_styles: document.getElementById('preferredStyles').value
+                .split('\n')
+                .map(s => s.trim())
+                .filter(s => s.length > 0),
+            forbidden_styles: document.getElementById('forbiddenStyles').value
+                .split('\n')
+                .map(s => s.trim())
+                .filter(s => s.length > 0),
+            intensity: document.getElementById('musicIntensity').value || 'medium'
+        }
+    };
+
+    // Réseaux sociaux (optionnel)
+    const socialAccounts = [];
+    ['instagram', 'facebook', 'tiktok', 'youtube', 'linkedin'].forEach(platform => {
+        if (document.getElementById(`social_${platform}`).checked) {
+            socialAccounts.push(platform);
+        }
+    });
+    if (socialAccounts.length > 0) {
+        profile.social_accounts = socialAccounts;
+    }
+
+    const defaultPlatform = document.getElementById('defaultPlatform').value;
+    if (defaultPlatform) {
+        profile.default_platform = defaultPlatform;
+    }
+
+    try {
+        let response;
+        if (isNewProfile) {
+            // Création
+            response = await fetch('/api/admin/profile/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(profile)
+            });
+        } else {
+            // Modification
+            response = await fetch(`/api/admin/profile/${encodeURIComponent(currentProfileId)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(profile)
+            });
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+            alert(`✅ Profil ${isNewProfile ? 'créé' : 'modifié'} avec succès`);
+            window.location.href = '/admin/profiles';
+        } else {
+            alert('❌ Erreur: ' + data.message);
+        }
+    } catch (error) {
+        console.error('Erreur sauvegarde profil:', error);
+        alert('❌ Erreur lors de la sauvegarde: ' + error.message);
+    }
+}
+
+// Chargement initial
+loadProfile();
+</script>
+{% endblock %}

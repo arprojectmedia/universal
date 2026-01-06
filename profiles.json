@@ -1,0 +1,1130 @@
+{
+  "restopro": {
+    "brand": "Restaurant Pro",
+    "watermark": "RestoPro",
+    "colors": {
+      "accent1": "#8bd3ff",
+      "accent2": "#a78bfa",
+      "bg1": "#0b0f14",
+      "bg2": "#121826",
+      "text": "#e8eef7",
+      "muted": "#9aa7b2"
+    },
+    "aliases": [
+      "restaurant",
+      "bar",
+      "sushi",
+      "buffet",
+      "à volonté",
+      "traiteur asiatique",
+      "brasserie",
+      "pizzeria"
+    ],
+    "background_options": [
+      "ardoise",
+      "clair",
+      "bois",
+      "marbre",
+      "original"
+    ],
+    "borders": [
+      "none",
+      "rounded",
+      "shadow",
+      "glow"
+    ],
+    "hashtags": [
+      "#restaurant",
+      "#instafood",
+      "#foodie",
+      "#gastronomie",
+      "#sushi",
+      "#ramen",
+      "#streetfood",
+      "#worldcuisine",
+      "#foodporn",
+      "#chef"
+    ],
+    "local_tags": [],
+    "ctas": [
+      "Réservez votre table en ligne.",
+      "Disponible sur place ou à emporter.",
+      "Menu du jour à prix spécial.",
+      "Scannez le QR pour commander.",
+      "Offre spéciale ce week-end."
+    ],
+    "hooks": [
+      "Préparé minute par le chef",
+      "Saveurs authentiques",
+      "Fraîcheur garantie",
+      "Une expérience culinaire unique",
+      "Recette secrète du chef"
+    ],
+    "dishes": [
+      "Sushi saumon",
+      "Pad thaï poulet",
+      "Bo bun bœuf",
+      "Gyoza grillés",
+      "Ramen veggie"
+    ],
+    "image_styles": {
+      "supports": [
+        "ardoise",
+        "bois",
+        "marbre",
+        "fond clair",
+        "fond sombre chic"
+      ],
+      "placement": "auto-center",
+      "resize": [
+        "1080x1080",
+        "1080x1920",
+        "1200x628"
+      ],
+      "watermark": "bottom-right",
+      "variants": [
+        "fond ardoise avec contraste élevé",
+        "fond bois rustique pour ambiance chaleureuse",
+        "fond marbre luxe pour plats haut de gamme",
+        "fond clair minimaliste pour stories",
+        "fond sombre chic pour posts premium"
+      ]
+    },
+    "ai_prompts": {
+      "image": [
+        "photo réaliste d’un plat {dish} sur une table élégante, lumière naturelle, style gastronomique",
+        "photo macro d’un sushi frais, mise au point sur le saumon, fond flou artistique",
+        "ambiance cosy de restaurant avec {dish} au premier plan, bokeh en arrière-plan"
+      ],
+      "text": [
+        "Écris une légende Instagram courte et percutante pour un plat {dish}, avec un ton gourmand et accueillant",
+        "Propose 5 hashtags tendance pour un post de restaurant asiatique moderne",
+        "Rédige une description Facebook engageante pour promouvoir le menu du week-end"
+      ],
+      "video": [
+        "Storyboard pour une vidéo de 15 secondes montrant la préparation d’un {dish}, zoom sur les gestes du chef, transition vers le plat servi",
+        "Script pour une pub TikTok : intro accrocheuse + mise en valeur du menu du jour + call-to-action Réservez",
+        "Idée de Reel Instagram avec avant/après : cuisine → plat servi → client heureux"
+      ]
+    },
+    "universal": {
+      "Instagram": {
+        "carousel": [],
+        "reels": []
+      },
+      "TikTok": {
+        "story": []
+      },
+      "Facebook": {
+        "story": [],
+        "carousel": []
+      },
+      "LinkedIn": {
+        "article": []
+      },
+      "WhatsApp": {
+        "message": [],
+        "status": []
+      },
+      "YouTube": {
+        "shorts": [],
+        "video": []
+      },
+      "Pinterest": {
+        "pin": [],
+        "board": []
+      },
+      "Snapchat": {
+        "story": []
+      },
+      "X": {
+        "tweet": [],
+        "thread": []
+      }
+    }
+  },
+  "esthetiquepro": {
+    "brand": "Esthétique & Beauté",
+    "watermark": "Esthétique&Beauté",
+    "colors": {
+      "accent1": "#8bd3ff",
+      "accent2": "#a78bfa",
+      "bg1": "#0b0f14",
+      "bg2": "#121826",
+      "text": "#e8eef7",
+      "muted": "#9aa7b2"
+    },
+    "aliases": [
+      "restaurant",
+      "bar",
+      "sushi",
+      "buffet",
+      "à volonté",
+      "traiteur asiatique",
+      "brasserie",
+      "pizzeria"
+    ],
+    "background_options": [
+      "ardoise",
+      "clair",
+      "bois",
+      "marbre",
+      "original"
+    ],
+    "borders": [
+      "none",
+      "rounded",
+      "shadow",
+      "glow"
+    ],
+    "hashtags": [
+      "#restaurant",
+      "#instafood",
+      "#foodie",
+      "#gastronomie",
+      "#sushi",
+      "#ramen",
+      "#streetfood",
+      "#worldcuisine",
+      "#foodporn",
+      "#chef"
+    ],
+    "local_tags": [],
+    "ctas": [
+      "Réservez votre table en ligne.",
+      "Disponible sur place ou à emporter.",
+      "Menu du jour à prix spécial.",
+      "Scannez le QR pour commander.",
+      "Offre spéciale ce week-end."
+    ],
+    "hooks": [
+      "Préparé minute par le chef",
+      "Saveurs authentiques",
+      "Fraîcheur garantie",
+      "Une expérience culinaire unique",
+      "Recette secrète du chef"
+    ],
+    "dishes": [
+      "Sushi saumon",
+      "Pad thaï poulet",
+      "Bo bun bœuf",
+      "Gyoza grillés",
+      "Ramen veggie"
+    ],
+    "image_styles": {
+      "supports": [
+        "ardoise",
+        "bois",
+        "marbre",
+        "fond clair",
+        "fond sombre chic"
+      ],
+      "placement": "auto-center",
+      "resize": [
+        "1080x1080",
+        "1080x1920",
+        "1200x628"
+      ],
+      "watermark": "bottom-right",
+      "variants": [
+        "fond ardoise avec contraste élevé",
+        "fond bois rustique pour ambiance chaleureuse",
+        "fond marbre luxe pour plats haut de gamme",
+        "fond clair minimaliste pour stories",
+        "fond sombre chic pour posts premium"
+      ]
+    },
+    "ai_prompts": {
+      "image": [
+        "photo réaliste d’un plat {dish} sur une table élégante, lumière naturelle, style gastronomique",
+        "photo macro d’un sushi frais, mise au point sur le saumon, fond flou artistique",
+        "ambiance cosy de restaurant avec {dish} au premier plan, bokeh en arrière-plan"
+      ],
+      "text": [
+        "Écris une légende Instagram courte et percutante pour un plat {dish}, avec un ton gourmand et accueillant",
+        "Propose 5 hashtags tendance pour un post de restaurant asiatique moderne",
+        "Rédige une description Facebook engageante pour promouvoir le menu du week-end"
+      ],
+      "video": [
+        "Storyboard pour une vidéo de 15 secondes montrant la préparation d’un {dish}, zoom sur les gestes du chef, transition vers le plat servi",
+        "Script pour une pub TikTok : intro accrocheuse + mise en valeur du menu du jour + call-to-action Réservez",
+        "Idée de Reel Instagram avec avant/après : cuisine → plat servi → client heureux"
+      ]
+    },
+    "universal": {
+      "Instagram": {
+        "carousel": [],
+        "reels": []
+      },
+      "TikTok": {
+        "story": []
+      },
+      "Facebook": {
+        "story": [],
+        "carousel": []
+      },
+      "LinkedIn": {
+        "article": []
+      },
+      "WhatsApp": {
+        "message": [],
+        "status": []
+      },
+      "YouTube": {
+        "shorts": [],
+        "video": []
+      },
+      "Pinterest": {
+        "pin": [],
+        "board": []
+      },
+      "Snapchat": {
+        "story": []
+      },
+      "X": {
+        "tweet": [],
+        "thread": []
+      }
+    }
+  },
+  "batimentpro": {
+    "brand": "Bâtiment & Artisans",
+    "watermark": "Bâtiment&Artisans",
+    "colors": {
+      "accent1": "#8bd3ff",
+      "accent2": "#a78bfa",
+      "bg1": "#0b0f14",
+      "bg2": "#121826",
+      "text": "#e8eef7",
+      "muted": "#9aa7b2"
+    },
+    "aliases": [
+      "restaurant",
+      "bar",
+      "sushi",
+      "buffet",
+      "à volonté",
+      "traiteur asiatique",
+      "brasserie",
+      "pizzeria"
+    ],
+    "background_options": [
+      "ardoise",
+      "clair",
+      "bois",
+      "marbre",
+      "original"
+    ],
+    "borders": [
+      "none",
+      "rounded",
+      "shadow",
+      "glow"
+    ],
+    "hashtags": [
+      "#restaurant",
+      "#instafood",
+      "#foodie",
+      "#gastronomie",
+      "#sushi",
+      "#ramen",
+      "#streetfood",
+      "#worldcuisine",
+      "#foodporn",
+      "#chef"
+    ],
+    "local_tags": [],
+    "ctas": [
+      "Réservez votre table en ligne.",
+      "Disponible sur place ou à emporter.",
+      "Menu du jour à prix spécial.",
+      "Scannez le QR pour commander.",
+      "Offre spéciale ce week-end."
+    ],
+    "hooks": [
+      "Préparé minute par le chef",
+      "Saveurs authentiques",
+      "Fraîcheur garantie",
+      "Une expérience culinaire unique",
+      "Recette secrète du chef"
+    ],
+    "dishes": [
+      "Sushi saumon",
+      "Pad thaï poulet",
+      "Bo bun bœuf",
+      "Gyoza grillés",
+      "Ramen veggie"
+    ],
+    "image_styles": {
+      "supports": [
+        "ardoise",
+        "bois",
+        "marbre",
+        "fond clair",
+        "fond sombre chic"
+      ],
+      "placement": "auto-center",
+      "resize": [
+        "1080x1080",
+        "1080x1920",
+        "1200x628"
+      ],
+      "watermark": "bottom-right",
+      "variants": [
+        "fond ardoise avec contraste élevé",
+        "fond bois rustique pour ambiance chaleureuse",
+        "fond marbre luxe pour plats haut de gamme",
+        "fond clair minimaliste pour stories",
+        "fond sombre chic pour posts premium"
+      ]
+    },
+    "ai_prompts": {
+      "image": [
+        "photo réaliste d’un plat {dish} sur une table élégante, lumière naturelle, style gastronomique",
+        "photo macro d’un sushi frais, mise au point sur le saumon, fond flou artistique",
+        "ambiance cosy de restaurant avec {dish} au premier plan, bokeh en arrière-plan"
+      ],
+      "text": [
+        "Écris une légende Instagram courte et percutante pour un plat {dish}, avec un ton gourmand et accueillant",
+        "Propose 5 hashtags tendance pour un post de restaurant asiatique moderne",
+        "Rédige une description Facebook engageante pour promouvoir le menu du week-end"
+      ],
+      "video": [
+        "Storyboard pour une vidéo de 15 secondes montrant la préparation d’un {dish}, zoom sur les gestes du chef, transition vers le plat servi",
+        "Script pour une pub TikTok : intro accrocheuse + mise en valeur du menu du jour + call-to-action Réservez",
+        "Idée de Reel Instagram avec avant/après : cuisine → plat servi → client heureux"
+      ]
+    },
+    "universal": {
+      "Instagram": {
+        "carousel": [],
+        "reels": []
+      },
+      "TikTok": {
+        "story": []
+      },
+      "Facebook": {
+        "story": [],
+        "carousel": []
+      },
+      "LinkedIn": {
+        "article": []
+      },
+      "WhatsApp": {
+        "message": [],
+        "status": []
+      },
+      "YouTube": {
+        "shorts": [],
+        "video": []
+      },
+      "Pinterest": {
+        "pin": [],
+        "board": []
+      },
+      "Snapchat": {
+        "story": []
+      },
+      "X": {
+        "tweet": [],
+        "thread": []
+      }
+    }
+  },
+  "metiersbouchepro": {
+    "brand": "Métiers de la Bouche",
+    "watermark": "MétiersdelaBouche",
+    "colors": {
+      "accent1": "#8bd3ff",
+      "accent2": "#a78bfa",
+      "bg1": "#0b0f14",
+      "bg2": "#121826",
+      "text": "#e8eef7",
+      "muted": "#9aa7b2"
+    },
+    "aliases": [
+      "restaurant",
+      "bar",
+      "sushi",
+      "buffet",
+      "à volonté",
+      "traiteur asiatique",
+      "brasserie",
+      "pizzeria"
+    ],
+    "background_options": [
+      "ardoise",
+      "clair",
+      "bois",
+      "marbre",
+      "original"
+    ],
+    "borders": [
+      "none",
+      "rounded",
+      "shadow",
+      "glow"
+    ],
+    "hashtags": [
+      "#restaurant",
+      "#instafood",
+      "#foodie",
+      "#gastronomie",
+      "#sushi",
+      "#ramen",
+      "#streetfood",
+      "#worldcuisine",
+      "#foodporn",
+      "#chef"
+    ],
+    "local_tags": [],
+    "ctas": [
+      "Réservez votre table en ligne.",
+      "Disponible sur place ou à emporter.",
+      "Menu du jour à prix spécial.",
+      "Scannez le QR pour commander.",
+      "Offre spéciale ce week-end."
+    ],
+    "hooks": [
+      "Préparé minute par le chef",
+      "Saveurs authentiques",
+      "Fraîcheur garantie",
+      "Une expérience culinaire unique",
+      "Recette secrète du chef"
+    ],
+    "dishes": [
+      "Sushi saumon",
+      "Pad thaï poulet",
+      "Bo bun bœuf",
+      "Gyoza grillés",
+      "Ramen veggie"
+    ],
+    "image_styles": {
+      "supports": [
+        "ardoise",
+        "bois",
+        "marbre",
+        "fond clair",
+        "fond sombre chic"
+      ],
+      "placement": "auto-center",
+      "resize": [
+        "1080x1080",
+        "1080x1920",
+        "1200x628"
+      ],
+      "watermark": "bottom-right",
+      "variants": [
+        "fond ardoise avec contraste élevé",
+        "fond bois rustique pour ambiance chaleureuse",
+        "fond marbre luxe pour plats haut de gamme",
+        "fond clair minimaliste pour stories",
+        "fond sombre chic pour posts premium"
+      ]
+    },
+    "ai_prompts": {
+      "image": [
+        "photo réaliste d’un plat {dish} sur une table élégante, lumière naturelle, style gastronomique",
+        "photo macro d’un sushi frais, mise au point sur le saumon, fond flou artistique",
+        "ambiance cosy de restaurant avec {dish} au premier plan, bokeh en arrière-plan"
+      ],
+      "text": [
+        "Écris une légende Instagram courte et percutante pour un plat {dish}, avec un ton gourmand et accueillant",
+        "Propose 5 hashtags tendance pour un post de restaurant asiatique moderne",
+        "Rédige une description Facebook engageante pour promouvoir le menu du week-end"
+      ],
+      "video": [
+        "Storyboard pour une vidéo de 15 secondes montrant la préparation d’un {dish}, zoom sur les gestes du chef, transition vers le plat servi",
+        "Script pour une pub TikTok : intro accrocheuse + mise en valeur du menu du jour + call-to-action Réservez",
+        "Idée de Reel Instagram avec avant/après : cuisine → plat servi → client heureux"
+      ]
+    },
+    "universal": {
+      "Instagram": {
+        "carousel": [],
+        "reels": []
+      },
+      "TikTok": {
+        "story": []
+      },
+      "Facebook": {
+        "story": [],
+        "carousel": []
+      },
+      "LinkedIn": {
+        "article": []
+      },
+      "WhatsApp": {
+        "message": [],
+        "status": []
+      },
+      "YouTube": {
+        "shorts": [],
+        "video": []
+      },
+      "Pinterest": {
+        "pin": [],
+        "board": []
+      },
+      "Snapchat": {
+        "story": []
+      },
+      "X": {
+        "tweet": [],
+        "thread": []
+      }
+    }
+  },
+  "commercantspro": {
+    "brand": "Commerçants",
+    "watermark": "Commerçants",
+    "colors": {
+      "accent1": "#8bd3ff",
+      "accent2": "#a78bfa",
+      "bg1": "#0b0f14",
+      "bg2": "#121826",
+      "text": "#e8eef7",
+      "muted": "#9aa7b2"
+    },
+    "aliases": [
+      "restaurant",
+      "bar",
+      "sushi",
+      "buffet",
+      "à volonté",
+      "traiteur asiatique",
+      "brasserie",
+      "pizzeria"
+    ],
+    "background_options": [
+      "ardoise",
+      "clair",
+      "bois",
+      "marbre",
+      "original"
+    ],
+    "borders": [
+      "none",
+      "rounded",
+      "shadow",
+      "glow"
+    ],
+    "hashtags": [
+      "#restaurant",
+      "#instafood",
+      "#foodie",
+      "#gastronomie",
+      "#sushi",
+      "#ramen",
+      "#streetfood",
+      "#worldcuisine",
+      "#foodporn",
+      "#chef"
+    ],
+    "local_tags": [],
+    "ctas": [
+      "Réservez votre table en ligne.",
+      "Disponible sur place ou à emporter.",
+      "Menu du jour à prix spécial.",
+      "Scannez le QR pour commander.",
+      "Offre spéciale ce week-end."
+    ],
+    "hooks": [
+      "Préparé minute par le chef",
+      "Saveurs authentiques",
+      "Fraîcheur garantie",
+      "Une expérience culinaire unique",
+      "Recette secrète du chef"
+    ],
+    "dishes": [
+      "Sushi saumon",
+      "Pad thaï poulet",
+      "Bo bun bœuf",
+      "Gyoza grillés",
+      "Ramen veggie"
+    ],
+    "image_styles": {
+      "supports": [
+        "ardoise",
+        "bois",
+        "marbre",
+        "fond clair",
+        "fond sombre chic"
+      ],
+      "placement": "auto-center",
+      "resize": [
+        "1080x1080",
+        "1080x1920",
+        "1200x628"
+      ],
+      "watermark": "bottom-right",
+      "variants": [
+        "fond ardoise avec contraste élevé",
+        "fond bois rustique pour ambiance chaleureuse",
+        "fond marbre luxe pour plats haut de gamme",
+        "fond clair minimaliste pour stories",
+        "fond sombre chic pour posts premium"
+      ]
+    },
+    "ai_prompts": {
+      "image": [
+        "photo réaliste d’un plat {dish} sur une table élégante, lumière naturelle, style gastronomique",
+        "photo macro d’un sushi frais, mise au point sur le saumon, fond flou artistique",
+        "ambiance cosy de restaurant avec {dish} au premier plan, bokeh en arrière-plan"
+      ],
+      "text": [
+        "Écris une légende Instagram courte et percutante pour un plat {dish}, avec un ton gourmand et accueillant",
+        "Propose 5 hashtags tendance pour un post de restaurant asiatique moderne",
+        "Rédige une description Facebook engageante pour promouvoir le menu du week-end"
+      ],
+      "video": [
+        "Storyboard pour une vidéo de 15 secondes montrant la préparation d’un {dish}, zoom sur les gestes du chef, transition vers le plat servi",
+        "Script pour une pub TikTok : intro accrocheuse + mise en valeur du menu du jour + call-to-action Réservez",
+        "Idée de Reel Instagram avec avant/après : cuisine → plat servi → client heureux"
+      ]
+    },
+    "universal": {
+      "Instagram": {
+        "carousel": [],
+        "reels": []
+      },
+      "TikTok": {
+        "story": []
+      },
+      "Facebook": {
+        "story": [],
+        "carousel": []
+      },
+      "LinkedIn": {
+        "article": []
+      },
+      "WhatsApp": {
+        "message": [],
+        "status": []
+      },
+      "YouTube": {
+        "shorts": [],
+        "video": []
+      },
+      "Pinterest": {
+        "pin": [],
+        "board": []
+      },
+      "Snapchat": {
+        "story": []
+      },
+      "X": {
+        "tweet": [],
+        "thread": []
+      }
+    }
+  },
+  "transportpro": {
+    "brand": "Transport & Mobilité",
+    "watermark": "Transport&Mobilité",
+    "colors": {
+      "accent1": "#8bd3ff",
+      "accent2": "#a78bfa",
+      "bg1": "#0b0f14",
+      "bg2": "#121826",
+      "text": "#e8eef7",
+      "muted": "#9aa7b2"
+    },
+    "aliases": [
+      "restaurant",
+      "bar",
+      "sushi",
+      "buffet",
+      "à volonté",
+      "traiteur asiatique",
+      "brasserie",
+      "pizzeria"
+    ],
+    "background_options": [
+      "ardoise",
+      "clair",
+      "bois",
+      "marbre",
+      "original"
+    ],
+    "borders": [
+      "none",
+      "rounded",
+      "shadow",
+      "glow"
+    ],
+    "hashtags": [
+      "#restaurant",
+      "#instafood",
+      "#foodie",
+      "#gastronomie",
+      "#sushi",
+      "#ramen",
+      "#streetfood",
+      "#worldcuisine",
+      "#foodporn",
+      "#chef"
+    ],
+    "local_tags": [],
+    "ctas": [
+      "Réservez votre table en ligne.",
+      "Disponible sur place ou à emporter.",
+      "Menu du jour à prix spécial.",
+      "Scannez le QR pour commander.",
+      "Offre spéciale ce week-end."
+    ],
+    "hooks": [
+      "Préparé minute par le chef",
+      "Saveurs authentiques",
+      "Fraîcheur garantie",
+      "Une expérience culinaire unique",
+      "Recette secrète du chef"
+    ],
+    "dishes": [
+      "Sushi saumon",
+      "Pad thaï poulet",
+      "Bo bun bœuf",
+      "Gyoza grillés",
+      "Ramen veggie"
+    ],
+    "image_styles": {
+      "supports": [
+        "ardoise",
+        "bois",
+        "marbre",
+        "fond clair",
+        "fond sombre chic"
+      ],
+      "placement": "auto-center",
+      "resize": [
+        "1080x1080",
+        "1080x1920",
+        "1200x628"
+      ],
+      "watermark": "bottom-right",
+      "variants": [
+        "fond ardoise avec contraste élevé",
+        "fond bois rustique pour ambiance chaleureuse",
+        "fond marbre luxe pour plats haut de gamme",
+        "fond clair minimaliste pour stories",
+        "fond sombre chic pour posts premium"
+      ]
+    },
+    "ai_prompts": {
+      "image": [
+        "photo réaliste d’un plat {dish} sur une table élégante, lumière naturelle, style gastronomique",
+        "photo macro d’un sushi frais, mise au point sur le saumon, fond flou artistique",
+        "ambiance cosy de restaurant avec {dish} au premier plan, bokeh en arrière-plan"
+      ],
+      "text": [
+        "Écris une légende Instagram courte et percutante pour un plat {dish}, avec un ton gourmand et accueillant",
+        "Propose 5 hashtags tendance pour un post de restaurant asiatique moderne",
+        "Rédige une description Facebook engageante pour promouvoir le menu du week-end"
+      ],
+      "video": [
+        "Storyboard pour une vidéo de 15 secondes montrant la préparation d’un {dish}, zoom sur les gestes du chef, transition vers le plat servi",
+        "Script pour une pub TikTok : intro accrocheuse + mise en valeur du menu du jour + call-to-action Réservez",
+        "Idée de Reel Instagram avec avant/après : cuisine → plat servi → client heureux"
+      ]
+    },
+    "universal": {
+      "Instagram": {
+        "carousel": [],
+        "reels": []
+      },
+      "TikTok": {
+        "story": []
+      },
+      "Facebook": {
+        "story": [],
+        "carousel": []
+      },
+      "LinkedIn": {
+        "article": []
+      },
+      "WhatsApp": {
+        "message": [],
+        "status": []
+      },
+      "YouTube": {
+        "shorts": [],
+        "video": []
+      },
+      "Pinterest": {
+        "pin": [],
+        "board": []
+      },
+      "Snapchat": {
+        "story": []
+      },
+      "X": {
+        "tweet": [],
+        "thread": []
+      }
+    }
+  },
+  "loisirspro": {
+    "brand": "Loisirs & Sports",
+    "watermark": "Loisirs&Sports",
+    "colors": {
+      "accent1": "#8bd3ff",
+      "accent2": "#a78bfa",
+      "bg1": "#0b0f14",
+      "bg2": "#121826",
+      "text": "#e8eef7",
+      "muted": "#9aa7b2"
+    },
+    "aliases": [
+      "restaurant",
+      "bar",
+      "sushi",
+      "buffet",
+      "à volonté",
+      "traiteur asiatique",
+      "brasserie",
+      "pizzeria"
+    ],
+    "background_options": [
+      "ardoise",
+      "clair",
+      "bois",
+      "marbre",
+      "original"
+    ],
+    "borders": [
+      "none",
+      "rounded",
+      "shadow",
+      "glow"
+    ],
+    "hashtags": [
+      "#restaurant",
+      "#instafood",
+      "#foodie",
+      "#gastronomie",
+      "#sushi",
+      "#ramen",
+      "#streetfood",
+      "#worldcuisine",
+      "#foodporn",
+      "#chef"
+    ],
+    "local_tags": [],
+    "ctas": [
+      "Réservez votre table en ligne.",
+      "Disponible sur place ou à emporter.",
+      "Menu du jour à prix spécial.",
+      "Scannez le QR pour commander.",
+      "Offre spéciale ce week-end."
+    ],
+    "hooks": [
+      "Préparé minute par le chef",
+      "Saveurs authentiques",
+      "Fraîcheur garantie",
+      "Une expérience culinaire unique",
+      "Recette secrète du chef"
+    ],
+    "dishes": [
+      "Sushi saumon",
+      "Pad thaï poulet",
+      "Bo bun bœuf",
+      "Gyoza grillés",
+      "Ramen veggie"
+    ],
+    "image_styles": {
+      "supports": [
+        "ardoise",
+        "bois",
+        "marbre",
+        "fond clair",
+        "fond sombre chic"
+      ],
+      "placement": "auto-center",
+      "resize": [
+        "1080x1080",
+        "1080x1920",
+        "1200x628"
+      ],
+      "watermark": "bottom-right",
+      "variants": [
+        "fond ardoise avec contraste élevé",
+        "fond bois rustique pour ambiance chaleureuse",
+        "fond marbre luxe pour plats haut de gamme",
+        "fond clair minimaliste pour stories",
+        "fond sombre chic pour posts premium"
+      ]
+    },
+    "ai_prompts": {
+      "image": [
+        "photo réaliste d’un plat {dish} sur une table élégante, lumière naturelle, style gastronomique",
+        "photo macro d’un sushi frais, mise au point sur le saumon, fond flou artistique",
+        "ambiance cosy de restaurant avec {dish} au premier plan, bokeh en arrière-plan"
+      ],
+      "text": [
+        "Écris une légende Instagram courte et percutante pour un plat {dish}, avec un ton gourmand et accueillant",
+        "Propose 5 hashtags tendance pour un post de restaurant asiatique moderne",
+        "Rédige une description Facebook engageante pour promouvoir le menu du week-end"
+      ],
+      "video": [
+        "Storyboard pour une vidéo de 15 secondes montrant la préparation d’un {dish}, zoom sur les gestes du chef, transition vers le plat servi",
+        "Script pour une pub TikTok : intro accrocheuse + mise en valeur du menu du jour + call-to-action Réservez",
+        "Idée de Reel Instagram avec avant/après : cuisine → plat servi → client heureux"
+      ]
+    },
+
+
+  "bloc_16": {
+    "retouches": ["luminosité", "contraste", "recadrage"],
+    "ia": true
+  },
+  "bloc_17": {
+    "statistiques": ["likes", "commentaires", "partages"]
+  },
+  "bloc_18": {
+    "formats": ["jpg", "png", "mp4"]
+  },
+  "bloc_19": {
+    "formats": ["story", "post", "reel", "carrousel"],
+    "image_source": "input_images/",
+    "video_source": "input_videos/"
+  },
+  "bloc_20": {
+    "reponses_auto": [
+      "Merci pour votre commentaire !",
+      "On vous répond en message privé 😊"
+    ]
+  },
+  "bloc_21": {
+    "carrousels": true,
+    "max_slides": 10
+  },
+  "bloc_22": {
+    "hooks": [
+      "Découvre l’astuce !",
+      "Tu savais ça ?",
+      "Le top 3 des secrets révélés…"
+    ]
+  },
+  "bloc_23": {
+    "nettoyage_temp": true
+  },
+  "bloc_24": {
+    "export_path": "Exports/",
+    "nom_fichier": "final_output"
+  },
+  "bloc_25": {
+    "hashtags_strategiques": [
+      "#business",
+      "#digital",
+      "#socialmedia"
+    ]
+  },
+  "bloc_26": {
+    "verifications": ["PIL", "moviepy.editor"]
+  },
+  "bloc_27": {
+    "securite": true,
+    "fallback": "mode_basique"
+  },
+  "bloc_28": {
+    "backup": true,
+    "reessais": 2
+  },
+  "bloc_29": {
+    "rapport_stats": "rapport_stats.json"
+  },
+  "bloc_30": {
+    "jours_optimises": ["lundi", "mercredi", "vendredi"],
+    "heures_optimisees": ["09:00", "18:00"],
+    "formats_recommandes": {
+      "instagram": ["story", "reel"],
+      "facebook": ["post", "carrousel"]
+    },
+    "hashtags_strategiques": ["#engagement", "#viral"],
+    "conclusion": "Planification calculée"
+  },
+  "bloc_31": {
+    "preview": true,
+    "conclusion": "Prévisualisation générée"
+  },
+  "bloc_32": {
+    "dossier_archive": "archives_clients/",
+    "validation_humaine": true
+  },
+
+"RestoPro": {
+  "brand": "RestoPro",
+  "watermark": "RestoPro",
+  "identity": {
+    "dna": "Expertise culinaire et restauration professionnelle",
+    "style": ["authentique", "gourmand", "moderne"],
+    "values": ["qualité", "savoir-faire", "innovation"],
+    "objectives": ["attirer les restaurateurs", "fidéliser les clients", "mettre en avant les produits"]
+  },
+  "ai_prompts": {
+    "image": [
+      "Photo d’un plat gastronomique moderne",
+      "Ambiance chaleureuse en salle de restaurant",
+      "Portrait d’un chef en action"
+    ],
+    "text": [
+      "L’excellence culinaire au service des pros 🍴",
+      "Des saveurs qui font la différence",
+      "Un savoir-faire authentique et moderne"
+    ],
+    "video": [
+      "Reel préparation d’un plat",
+      "Interview du chef",
+      "Ambiance service en salle"
+    ]
+  },
+  "reply_templates": [
+    "Merci pour votre confiance 🙏",
+    "Votre réservation est confirmée ✅"
+  ],
+  "video_tools": {
+    "segmentation": ["Zoom sur les plats", "Vue en cuisine", "Service en salle"],
+    "enhancements": ["Couleurs chaudes", "sous-titres dynamiques", "Musique gourmande"],
+    "export_formats": ["1080x1920", "1920x1080"]
+  },
+  "conclusion": "RestoPro met la gastronomie professionnelle en lumière."
+},
+
+
+    "universal": {
+      "Instagram": {
+        "carousel": [],
+        "reels": []
+      },
+      "TikTok": {
+        "story": []
+      },
+      "Facebook": {
+        "story": [],
+        "carousel": []
+      },
+      "LinkedIn": {
+        "article": []
+      },
+      "WhatsApp": {
+        "message": [],
+        "status": []
+      },
+      "YouTube": {
+        "shorts": [],
+        "video": []
+      },
+      "Pinterest": {
+        "pin": [],
+        "board": []
+      },
+      "Snapchat": {
+        "story": []
+      },
+      "X": {
+        "tweet": [],
+        "thread": []
+      }
+    }
+  }
+}

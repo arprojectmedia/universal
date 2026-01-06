@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test i18n System</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #0f172a;
+            color: #f1f5f9;
+        }
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: #1e293b;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        .language-selector {
+            text-align: center;
+            margin: 20px 0;
+        }
+        select {
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            background: #334155;
+            color: #f1f5f9;
+            border: 1px solid #475569;
+            cursor: pointer;
+        }
+        .test-section {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .test-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 15px;
+            padding: 10px;
+            border-bottom: 1px solid #334155;
+        }
+        .test-label {
+            font-weight: 600;
+            color: #94a3b8;
+        }
+        .test-value {
+            color: #f1f5f9;
+        }
+        .success {
+            color: #22c55e;
+        }
+        .error {
+            color: #ef4444;
+        }
+        .status {
+            text-align: center;
+            padding: 10px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .status.loading {
+            background: #1e40af;
+        }
+        .status.success {
+            background: #15803d;
+        }
+        .status.error {
+            background: #991b1b;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌍 Test Système i18n - Universal Pro</h1>
+        <p>Vérification des fichiers de traduction</p>
+    </div>
+
+    <div class="language-selector">
+        <label for="langSelect">Sélectionner une langue : </label>
+        <select id="langSelect">
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="zh">🇨🇳 中文</option>
+        </select>
+    </div>
+
+    <div id="status" class="status loading">
+        ⏳ Chargement...
+    </div>
+
+    <div class="test-section">
+        <h2>📋 Header Translations</h2>
+        <div class="test-row">
+            <div class="test-label">Title:</div>
+            <div class="test-value" data-i18n="header.title">-</div>
+        </div>
+        <div class="test-row">
+            <div class="test-label">Tagline:</div>
+            <div class="test-value" data-i18n="header.tagline">-</div>
+        </div>
+        <div class="test-row">
+            <div class="test-label">Version:</div>
+            <div class="test-value" data-i18n="header.version">-</div>
+        </div>
+        <div class="test-row">
+            <div class="test-label">License:</div>
+            <div class="test-value" data-i18n="header.license">-</div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>🔒 License Translations</h2>
+        <div class="test-row">
+            <div class="test-label">Title:</div>
+            <div class="test-value" data-i18n="license.title">-</div>
+        </div>
+        <div class="test-row">
+            <div class="test-label">Status:</div>
+            <div class="test-value" data-i18n="license.status">-</div>
+        </div>
+        <div class="test-row">
+            <div class="test-label">Status Active:</div>
+            <div class="test-value" data-i18n="license.statusActive">-</div>
+        </div>
+        <div class="test-row">
+            <div class="test-label">Devices Used:</div>
+            <div class="test-value" data-i18n="license.devicesUsed">-</div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>🎮 Modes Translations</h2>
+        <div class="test-row">
+            <div class="test-label">Superior:</div>
+            <div class="test-value" data-i18n="modes.superior">-</div>
+        </div>
+        <div class="test-row">
+            <div class="test-label">Prestige:</div>
+            <div class="test-value" data-i18n="modes.prestige">-</div>
+        </div>
+        <div class="test-row">
+            <div class="test-label">Lite:</div>
+            <div class="test-value" data-i18n="modes.lite">-</div>
+        </div>
+        <div class="test-row">
+            <div class="test-label">Current Mode:</div>
+            <div class="test-value" data-i18n="modes.currentMode">-</div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>📊 Activity Translations</h2>
+        <div class="test-row">
+            <div class="test-label">Title:</div>
+            <div class="test-value" data-i18n="activity.title">-</div>
+        </div>
+        <div class="test-row">
+            <div class="test-label">Projects Processed:</div>
+            <div class="test-value" data-i18n="activity.projectsProcessed">-</div>
+        </div>
+        <div class="test-row">
+            <div class="test-label">Check Updates:</div>
+            <div class="test-value" data-i18n="activity.checkUpdates">-</div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>🔔 Notifications Translations</h2>
+        <div class="test-row">
+            <div class="test-label">Mode Changed:</div>
+            <div class="test-value" data-i18n="notifications.modeChanged">-</div>
+        </div>
+        <div class="test-row">
+            <div class="test-label">Error Loading:</div>
+            <div class="test-value" data-i18n="notifications.errorLoadingData">-</div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentTranslations = {};
+
+        // Chargement des traductions
+        async function loadTranslations(lang) {
+            const status = document.getElementById('status');
+            status.className = 'status loading';
+            status.textContent = `⏳ Chargement ${lang}.json...`;
+
+            try {
+                const response = await fetch(`/translations/${lang}.json`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                currentTranslations = await response.json();
+                console.log(`✅ Traductions chargées:`, currentTranslations);
+
+                applyTranslations();
+                
+                status.className = 'status success';
+                status.textContent = `✅ Traductions ${lang} chargées avec succès!`;
+
+            } catch (error) {
+                console.error('❌ Erreur:', error);
+                status.className = 'status error';
+                status.textContent = `❌ Erreur chargement ${lang}.json: ${error.message}`;
+            }
+        }
+
+        // Application des traductions
+        function applyTranslations() {
+            const elements = document.querySelectorAll('[data-i18n]');
+            
+            elements.forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                const translation = getTranslation(key);
+                
+                if (translation) {
+                    element.textContent = translation;
+                    element.classList.add('success');
+                } else {
+                    element.textContent = `⚠️ [${key}]`;
+                    element.classList.add('error');
+                }
+            });
+        }
+
+        // Récupération d'une traduction
+        function getTranslation(key) {
+            const keys = key.split('.');
+            let value = currentTranslations;
+
+            for (const k of keys) {
+                if (value && typeof value === 'object' && k in value) {
+                    value = value[k];
+                } else {
+                    console.warn(`⚠️ Clé manquante: ${key}`);
+                    return null;
+                }
+            }
+
+            return value;
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            const langSelect = document.getElementById('langSelect');
+            
+            // Charger la langue par défaut
+            loadTranslations('fr');
+
+            // Écouter les changements
+            langSelect.addEventListener('change', (e) => {
+                loadTranslations(e.target.value);
+            });
+        });
+    </script>
+</body>
+</html>

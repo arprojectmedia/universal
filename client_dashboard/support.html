@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Pro - Aide & Support</title>
+    <link rel="stylesheet" href="/client/dashboard.css">
+    <style>
+        .support-section { margin-bottom: 2rem; }
+        .faq-item { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+        .faq-question { font-weight: 600; color: var(--primary); margin-bottom: 0.5rem; }
+        .contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .contact-card { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; padding: 1.5rem; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="logo-container">
+                    <img src="../images/arproject-logo.png" alt="AR-Project Logo" class="logo" onerror="this.style.display='none'">
+                    <div class="brand-info">
+                        <h1 data-i18n="app.title">UNIVERSAL PRO</h1>
+                        <p data-i18n="client.support.title">Aide & Support</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <a href="/client" class="btn btn-secondary" data-i18n="action.back_dashboard">← Retour au dashboard</a>
+            </div>
+        </header>
+
+        <main>
+            <div class="card support-section">
+                <h2 data-i18n="support.faq_title">❓ Questions fréquentes</h2>
+                
+                <div class="faq-item">
+                    <div class="faq-question" data-i18n="faq.activate_license">Comment activer ma licence Universal Pro ?</div>
+                    <p data-i18n="faq.activate_license_desc">Allez dans le menu "Activer une licence", entrez votre clé au format UNI-XXXX-XXXX-XXXX-XXXX, et validez. Votre licence sera activée instantanément.</p>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" data-i18n="faq.modes_difference">Quelle est la différence entre les modes Lite, Supérieur et Prestige ?</div>
+                    <p data-i18n="faq.modes_difference_desc"><strong data-i18n="faq.lite">Lite:</strong> <span data-i18n="faq.lite_desc">Traitement rapide pour les tests.</span><br>
+                    <strong data-i18n="faq.superior">Supérieur:</strong> <span data-i18n="faq.superior_desc">Qualité élevée avec temps optimisé (licence Pro requise).</span><br>
+                    <strong data-i18n="faq.prestige">Prestige:</strong> <span data-i18n="faq.prestige_desc">Qualité maximale avec traitements avancés (licence Premium requise).</span></p>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" data-i18n="faq.api_security">Mes clés API sont-elles sécurisées ?</div>
+                    <p data-i18n="faq.api_security_desc">Oui ! Toutes les clés API sont chiffrées avec AES-256 via AI Fortress et stockées localement. Elles ne sont jamais envoyées vers un serveur externe.</p>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" data-i18n="faq.devices">Combien d'appareils puis-je utiliser avec ma licence ?</div>
+                    <p data-i18n="faq.devices_desc">Cela dépend de votre type de licence. Consultez votre dashboard pour voir le nombre d'appareils autorisés.</p>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" data-i18n="faq.export_projects">Comment exporter mes projets ?</div>
+                    <p data-i18n="faq.export_projects_desc">Dans "Mes projets", sélectionnez un projet et cliquez sur "Traiter". Le fichier sera exporté selon le mode sélectionné.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 data-i18n="support.contact_title">📞 Contacter le support</h2>
+                <div class="contact-grid">
+                    <div class="contact-card">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;" data-i18n="support.contact_email_icon">📧</div>
+                        <h3 data-i18n="support.contact_email">Email</h3>
+                        <p data-i18n="support.contact_email_address">support@ar-project.fr</p>
+                        <a href="mailto:support@ar-project.fr" class="btn btn-primary" style="margin-top: 0.5rem;" data-i18n="support.contact_email_btn">Envoyer un email</a>
+                    </div>
+
+                    <div class="contact-card">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;" data-i18n="support.contact_chat_icon">💬</div>
+                        <h3 data-i18n="support.contact_chat">Chat en direct</h3>
+                        <p data-i18n="support.contact_chat_hours">Du lundi au vendredi<br>9h-18h CET</p>
+                        <button class="btn btn-primary" style="margin-top: 0.5rem;" onclick="alert('Chat en cours de développement')" data-i18n="support.contact_chat_btn">Ouvrir le chat</button>
+                    </div>
+
+                    <div class="contact-card">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;" data-i18n="support.contact_docs_icon">📚</div>
+                        <h3 data-i18n="support.contact_docs">Documentation</h3>
+                        <p data-i18n="support.contact_docs_desc">Guides complets</p>
+                        <a href="/docs" class="btn btn-primary" style="margin-top: 0.5rem;" data-i18n="support.contact_docs_btn">Voir la doc</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/client/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Pro - Tableau de bord</title>
+    <style>
+        /* ═══════════════════════════════════════════════════════════════
+           VARIABLES CSS - COULEURS ET THÈME
+           ═══════════════════════════════════════════════════════════════ */
+        :root {
+            --cyan-primary: #00CFE8;
+            --orange-accent: #FF9C20;
+            --bg-dark: #0D0F17;
+            --bg-card: #1A1D29;
+            --bg-card-hover: #22262F;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B8C5D6;
+            --text-muted: #6B7A8F;
+            --border-color: #2A2F3D;
+            --success-green: #00E676;
+            --warning-red: #FF5252;
+            
+            /* Ombres et glows */
+            --glow-cyan: 0 0 20px rgba(0, 207, 232, 0.3);
+            --glow-orange: 0 0 20px rgba(255, 156, 32, 0.3);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           RESET ET BASE
+           ═══════════════════════════════════════════════════════════════ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           LAYOUT PRINCIPAL
+           ═══════════════════════════════════════════════════════════════ */
+        .container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            grid-template-rows: auto 1fr auto;
+            min-height: 100vh;
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           HEADER
+           ═══════════════════════════════════════════════════════════════ */
+        header {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-dark) 100%);
+            border-bottom: 2px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-card);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo {
+            height: 48px;
+            width: auto;
+            filter: drop-shadow(var(--glow-cyan));
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .brand-info h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--cyan-primary), var(--orange-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .brand-info p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .version-badge {
+            background: linear-gradient(135deg, var(--cyan-primary), var(--orange-accent));
+            color: var(--bg-dark);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: var(--glow-cyan);
+        }
+
+        .license-status {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .license-status strong {
+            color: var(--success-green);
+            font-size: 1rem;
+        }
+
+        .license-status small {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           SIDEBAR
+           ═══════════════════════════════════════════════════════════════ */
+        aside {
+            background: var(--bg-card);
+            border-right: 2px solid var(--border-color);
+            padding: 2rem 0;
+        }
+
+        nav ul {
+            list-style: none;
+        }
+
+        nav ul li {
+            margin: 0;
+        }
+
+        nav ul li a {
+            display: block;
+            padding: 1rem 2rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            font-weight: 500;
+        }
+
+        nav ul li a:hover {
+            background: var(--bg-card-hover);
+            color: var(--cyan-primary);
+            border-left-color: var(--cyan-primary);
+            box-shadow: inset var(--glow-cyan);
+        }
+
+        nav ul li a.active {
+            background: var(--bg-card-hover);
+            color: var(--cyan-primary);
+            border-left-color: var(--cyan-primary);
+            box-shadow: inset var(--glow-cyan);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           MAIN CONTENT
+           ═══════════════════════════════════════════════════════════════ */
+        main {
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           CARTES
+           ═══════════════════════════════════════════════════════════════ */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow-card);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+            border-color: var(--cyan-primary);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .card-header h2 {
+            font-size: 1.4rem;
+            color: var(--cyan-primary);
+            font-weight: 600;
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+            color: var(--orange-accent);
+        }
+
+        .card-body {
+            color: var(--text-secondary);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           CARTE LICENCE
+           ═══════════════════════════════════════════════════════════════ */
+        .license-card .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-badge.active {
+            background: rgba(0, 230, 118, 0.2);
+            color: var(--success-green);
+            border: 1px solid var(--success-green);
+        }
+
+        .license-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+        }
+
+        .license-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            border-left: 3px solid var(--cyan-primary);
+        }
+
+        .license-info-row label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .license-info-row span {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           CARTE MODES UNIVERSAL
+           ═══════════════════════════════════════════════════════════════ */
+        .modes-container {
+            display: flex;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .mode-selector {
+            flex: 1;
+            padding: 1.5rem;
+            background: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .mode-selector:hover {
+            border-color: var(--cyan-primary);
+            transform: translateY(-2px);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .mode-selector.selected {
+            border-color: var(--orange-accent);
+            background: linear-gradient(135deg, rgba(255, 156, 32, 0.1) 0%, var(--bg-dark) 100%);
+            box-shadow: var(--glow-orange);
+        }
+
+        .mode-selector h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .mode-selector.selected h3 {
+            color: var(--orange-accent);
+        }
+
+        .mode-selector p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .mode-info {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(0, 207, 232, 0.1);
+            border-left: 3px solid var(--cyan-primary);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .current-mode {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            color: var(--orange-accent);
+            font-weight: 600;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           CARTE ACTIVITÉ
+           ═══════════════════════════════════════════════════════════════ */
+        .activity-card {
+            grid-column: 1 / -1;
+        }
+
+        .activity-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .activity-section h3 {
+            font-size: 1.1rem;
+            color: var(--cyan-primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            background: var(--bg-card-hover);
+            transform: translateX(4px);
+        }
+
+        .stat-item label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .stat-item span {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .update-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background: rgba(0, 230, 118, 0.1);
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .update-status-icon {
+            font-size: 1.5rem;
+            color: var(--success-green);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           BOUTONS
+           ═══════════════════════════════════════════════════════════════ */
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--cyan-primary), var(--orange-accent));
+            color: var(--bg-dark);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 207, 232, 0.5);
+        }
+
+        .btn-secondary {
+            background: var(--bg-dark);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--cyan-primary);
+            color: var(--cyan-primary);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary:disabled:hover {
+            border-color: var(--border-color);
+            color: var(--text-secondary);
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           FOOTER / BANDEAU AIDE
+           ═══════════════════════════════════════════════════════════════ */
+        footer {
+            grid-column: 1 / -1;
+            background: var(--bg-card);
+            border-top: 2px solid var(--border-color);
+            padding: 1.5rem 2rem;
+        }
+
+        .help-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .help-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .help-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--cyan-primary), var(--orange-accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--bg-dark);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .help-banner-left h3 {
+            font-size: 1.2rem;
+            color: var(--cyan-primary);
+        }
+
+        .help-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .help-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .help-links a:hover {
+            color: var(--cyan-primary);
+            text-shadow: var(--glow-cyan);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           RESPONSIVE
+           ═══════════════════════════════════════════════════════════════ */
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 220px 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .activity-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            aside {
+                display: none;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .header-right {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .help-banner {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .help-links {
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════
+           ANIMATIONS
+           ═══════════════════════════════════════════════════════════════ */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ═══════════════════════════════════════════════════════════════
+             HEADER
+             ═══════════════════════════════════════════════════════════════ -->
+        <header>
+            <div class="header-left">
+                <div class="logo-container">
+                    <img src="images/arproject-logo.png" alt="AR-Project Logo" class="logo">
+                    <div class="brand-info">
+                        <h1>UNIVERSAL PRO</h1>
+                        <p>La machine au pouvoir de l'humain</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="version-badge">Version 8.1.0</div>
+                <div class="license-status">
+                    <strong>Licence : ACTIVE</strong>
+                    <small>Valable jusqu'au 31/12/2026</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             SIDEBAR
+             ═══════════════════════════════════════════════════════════════ -->
+        <aside>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active">🏠 Accueil</a></li>
+                    <li><a href="#">➕ Nouveau projet</a></li>
+                    <li><a href="#">📁 Mes projets</a></li>
+                    <li><a href="#">📜 Historique</a></li>
+                    <li><a href="#">🎓 Formation & Tutoriels</a></li>
+                    <li><a href="#">❓ Aide & Support</a></li>
+                    <li><a href="#">⚙️ Paramètres</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             MAIN CONTENT
+             ═══════════════════════════════════════════════════════════════ -->
+        <main>
+            <div class="dashboard-grid">
+                <!-- ═══════════════════════════════════════════════════════════
+                     CARTE 1 : STATUT LICENCE
+                     ═══════════════════════════════════════════════════════════ -->
+                <div class="card license-card">
+                    <div class="card-header">
+                        <h2>Statut de votre licence</h2>
+                        <span class="card-icon">🔑</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="status-row">
+                            <span>État :</span>
+                            <span class="status-badge active">ACTIVE</span>
+                        </div>
+                        
+                        <div class="license-info">
+                            <div class="license-info-row">
+                                <label>Appareils utilisés :</label>
+                                <span>1 / 3</span>
+                            </div>
+                            <div class="license-info-row">
+                                <label>Renouvellement :</label>
+                                <span>31/12/2026</span>
+                            </div>
+                            <div class="license-info-row">
+                                <label>Type de licence :</label>
+                                <span>Professionnelle</span>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-secondary" disabled>Gérer mes appareils</button>
+                    </div>
+                </div>
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     CARTE 2 : MODES UNIVERSAL
+                     ═══════════════════════════════════════════════════════════ -->
+                <div class="card modes-card">
+                    <div class="card-header">
+                        <h2>Mode Universal</h2>
+                        <span class="card-icon">⚡</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="modes-container">
+                            <div class="mode-selector" onclick="selectMode('superieur', this)">
+                                <h3>Supérieur</h3>
+                                <p>Qualité élevée, temps de traitement optimisé</p>
+                            </div>
+                            <div class="mode-selector selected" onclick="selectMode('prestige', this)">
+                                <h3>Prestige</h3>
+                                <p>Qualité maximale, traitements avancés</p>
+                            </div>
+                            <div class="mode-selector" onclick="selectMode('lite', this)">
+                                <h3>Lite</h3>
+                                <p>Rapide et efficace pour tests</p>
+                            </div>
+                        </div>
+
+                        <div class="mode-info">
+                            💡 <strong>Astuce :</strong> Vous pouvez changer de mode à tout moment. 
+                            Certains modes peuvent être réservés à des licences spécifiques.
+                        </div>
+
+                        <div class="current-mode" id="currentMode">
+                            Mode actuel : Prestige
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     CARTE 3 : ACTIVITÉ & MISES À JOUR
+                     ═══════════════════════════════════════════════════════════ -->
+                <div class="card activity-card">
+                    <div class="card-header">
+                        <h2>Activité & Mises à jour</h2>
+                        <span class="card-icon">📊</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="activity-grid">
+                            <!-- Colonne gauche : Activité récente -->
+                            <div class="activity-section">
+                                <h3>Activité récente</h3>
+                                <div class="stat-item">
+                                    <label>Dernière utilisation :</label>
+                                    <span>Aujourd'hui, 14:32</span>
+                                </div>
+                                <div class="stat-item">
+                                    <label>Projets traités cette semaine :</label>
+                                    <span>7 projets</span>
+                                </div>
+                                <div class="stat-item">
+                                    <label>Temps moyen par projet :</label>
+                                    <span>33 secondes</span>
+                                </div>
+                                <div class="stat-item">
+                                    <label>Total exportations :</label>
+                                    <span>142 fichiers</span>
+                                </div>
+                            </div>
+
+                            <!-- Colonne droite : Mises à jour -->
+                            <div class="activity-section">
+                                <h3>Mises à jour</h3>
+                                <div class="stat-item">
+                                    <label>Version installée :</label>
+                                    <span>8.1.0</span>
+                                </div>
+                                <div class="update-status">
+                                    <span class="update-status-icon">✓</span>
+                                    <span><strong>Statut :</strong> Système à jour</span>
+                                </div>
+                                <button class="btn btn-primary" onclick="checkUpdates()">
+                                    Vérifier les mises à jour
+                                </button>
+                                <div id="updateMessage" style="margin-top: 1rem; color: var(--success-green); display: none;">
+                                    ✓ Votre système est déjà à jour !
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             FOOTER / BANDEAU AIDE
+             ═══════════════════════════════════════════════════════════════ -->
+        <footer>
+            <div class="help-banner">
+                <div class="help-banner-left">
+                    <div class="help-icon">?</div>
+                    <h3>Besoin d'aide ?</h3>
+                </div>
+                <div class="help-links">
+                    <a href="#" onclick="alert('Guide de démarrage rapide - Fonctionnalité à venir'); return false;">
+                        📖 Guide de démarrage rapide
+                    </a>
+                    <a href="#" onclick="alert('FAQ Universal - Fonctionnalité à venir'); return false;">
+                        💬 FAQ Universal
+                    </a>
+                    <a href="#" onclick="alert('Contacter le support - Fonctionnalité à venir'); return false;">
+                        📧 Contacter le support
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         JAVASCRIPT
+         ═══════════════════════════════════════════════════════════════ -->
+    <script>
+        // ═══════════════════════════════════════════════════════════════
+        // Sélection du mode Universal
+        // ═══════════════════════════════════════════════════════════════
+        function selectMode(modeName, element) {
+            // Retirer la classe 'selected' de tous les modes
+            document.querySelectorAll('.mode-selector').forEach(mode => {
+                mode.classList.remove('selected');
+            });
+            
+            // Ajouter la classe 'selected' au mode cliqué
+            element.classList.add('selected');
+            
+            // Mettre à jour le texte du mode actuel
+            const modeNames = {
+                'superieur': 'Supérieur',
+                'prestige': 'Prestige',
+                'lite': 'Lite'
+            };
+            
+            document.getElementById('currentMode').textContent = 
+                'Mode actuel : ' + modeNames[modeName];
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // Vérification des mises à jour (simulation)
+        // ═══════════════════════════════════════════════════════════════
+        function checkUpdates() {
+            const messageDiv = document.getElementById('updateMessage');
+            messageDiv.style.display = 'block';
+            
+            // Masquer le message après 3 secondes
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // Configuration initiale
+        // ═══════════════════════════════════════════════════════════════
+        
+        // PARAMÈTRES PERSONNALISABLES (modifier ces valeurs selon vos besoins)
+        const CONFIG = {
+            // Informations licence
+            licenseStatus: 'ACTIVE',           // ACTIVE, EXPIRED, SUSPENDED
+            devicesUsed: 1,
+            devicesMax: 3,
+            renewalDate: '31/12/2026',
+            licenseType: 'Professionnelle',
+            
+            // Informations version
+            version: '8.1.0',
+            updateAvailable: false,
+            
+            // Mode par défaut
+            defaultMode: 'prestige',           // superieur, prestige, lite
+            
+            // Statistiques d'activité
+            lastUsed: 'Aujourd\'hui, 14:32',
+            projectsThisWeek: 7,
+            avgProcessingTime: '33 secondes',
+            totalExports: 142
+        };
+
+        // Fonction pour charger la configuration au démarrage
+        function loadConfig() {
+            // Mettre à jour le statut de la licence
+            if (CONFIG.licenseStatus !== 'ACTIVE') {
+                document.querySelector('.status-badge').classList.remove('active');
+                document.querySelector('.status-badge').textContent = CONFIG.licenseStatus;
+            }
+            
+            // Mettre à jour les informations de licence
+            document.querySelectorAll('.license-info-row')[0].querySelector('span').textContent = 
+                `${CONFIG.devicesUsed} / ${CONFIG.devicesMax}`;
+            document.querySelectorAll('.license-info-row')[1].querySelector('span').textContent = 
+                CONFIG.renewalDate;
+            document.querySelectorAll('.license-info-row')[2].querySelector('span').textContent = 
+                CONFIG.licenseType;
+            
+            // Mettre à jour les statistiques
+            document.querySelectorAll('.stat-item')[0].querySelector('span').textContent = 
+                CONFIG.lastUsed;
+            document.querySelectorAll('.stat-item')[1].querySelector('span').textContent = 
+                `${CONFIG.projectsThisWeek} projets`;
+            document.querySelectorAll('.stat-item')[2].querySelector('span').textContent = 
+                CONFIG.avgProcessingTime;
+            document.querySelectorAll('.stat-item')[3].querySelector('span').textContent = 
+                `${CONFIG.totalExports} fichiers`;
+        }
+
+        // Charger la configuration au chargement de la page
+        window.addEventListener('DOMContentLoaded', loadConfig);
+    </script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin - Universal Pro{% endblock %}</title>
+    <link rel="stylesheet" href="/static/admin/admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+            <div class="admin-logo">
+                <h1>⚙️ ADMIN</h1>
+                <p>Universal Pro</p>
+            </div>
+            <nav class="admin-nav">
+                <ul>
+                    <li><a href="/admin" class="nav-item active" data-page="dashboard">📊 Dashboard</a></li>
+                    <li><a href="/admin/clients" class="nav-item" data-page="clients">👥 Clients</a></li>
+                    <li><a href="/admin/profiles" class="nav-item" data-page="profiles">👤 Profils Client</a></li>
+                    <li><a href="/admin/modes" class="nav-item" data-page="modes">🔧 Modes Universal</a></li>
+                    <li><a href="/admin/licenses" class="nav-item" data-page="licenses">🔑 Licences</a></li>
+                    <li><a href="/admin/migrations" class="nav-item" data-page="migrations">🔄 Migrations</a></li>
+                    <li><a href="/admin/projects" class="nav-item" data-page="projects">📁 Projets</a></li>
+                    <li><a href="/admin/history" class="nav-item" data-page="history">📜 Historique</a></li>
+                    <li><a href="/admin/engine" class="nav-item" data-page="engine">⚡ Universal Engine</a></li>
+                    <li><a href="/admin/modules" class="nav-item" data-page="modules">📦 Modules</a></li>
+                    <li><a href="/admin/api-keys" class="nav-item" data-page="api-keys">🔐 API Keys Admin</a></li>
+                    <li><a href="/admin/notifications" class="nav-item" data-page="notifications">🔔 Notifications</a></li>
+                    <li><a href="/admin/automations" class="nav-item" data-page="automations">🤖 Automations</a></li>
+                    <li><a href="/admin/exports" class="nav-item" data-page="exports">📥 Exports</a></li>
+                    <li><a href="/admin/update" class="nav-item" data-page="update">⬆️ Mises à jour</a></li>
+                </ul>
+            </nav>
+            <div class="admin-sidebar-footer">
+                <a href="/client" class="btn-back-client">👤 Espace Client</a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="admin-main">
+            <!-- HEADER -->
+            <header class="admin-header">
+                <div class="admin-header-left">
+                    <h2>{% block page_title %}Dashboard{% endblock %}</h2>
+                </div>
+                <div class="admin-header-right">
+                    <div class="admin-status">
+                        <span class="status-dot"></span>
+                        <span>Serveur en ligne</span>
+                    </div>
+                    <!-- Sélecteur de langue (PRIORITÉ 8) -->
+                    <div class="language-selector" style="margin: 0 15px;">
+                        <select id="languageSelect" onchange="changeLanguage()" style="padding: 8px 12px; border-radius: 6px; border: 1px solid #374151; background: #1f2937; color: #fff; cursor: pointer;">
+                            <option value="fr">🇫🇷 Français</option>
+                            <option value="en">🇬🇧 English</option>
+                            <option value="zh">🇨🇳 中文</option>
+                            <option value="ru">🇷🇺 Русский</option>
+                        </select>
+                    </div>
+                    <div class="admin-version">v8.1.0</div>
+                </div>
+            </header>
+
+            <!-- CONTENT AREA -->
+            <div class="admin-content">
+                {% block content %}
+                <p>Contenu par défaut</p>
+                {% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script defer src="/static/admin/admin.js"></script>
+    
+    <!-- i18n System (PRIORITÉ 8) -->
+    <script>
+        let currentTranslations = {};
+        
+        // Charger les traductions
+        async function loadTranslations(lang = 'fr') {
+            try {
+                const response = await fetch(`/i18n/${lang}.json`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                currentTranslations = await response.json();
+                return currentTranslations;
+            } catch (error) {
+                console.error(`Erreur chargement i18n (${lang}):`, error);
+                // Fallback vers français si erreur
+                if (lang !== 'fr') {
+                    return loadTranslations('fr');
+                }
+                return {};
+            }
+        }
+        
+        // Fonction de traduction (accessible globalement)
+        function t(key) {
+            const keys = key.split('.');
+            let value = currentTranslations;
+            for (const k of keys) {
+                if (value && typeof value === 'object' && k in value) {
+                    value = value[k];
+                } else {
+                    return key; // Clé non trouvée, retourne la clé elle-même
+                }
+            }
+            return value;
+        }
+        
+        // Changer de langue
+        async function changeLanguage() {
+            const lang = document.getElementById('languageSelect').value;
+            
+            try {
+                // Sauvegarder dans backend
+                const response = await fetch('/api/admin/lang/set', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({language: lang})
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Recharger les traductions
+                    await loadTranslations(lang);
+                    
+                    // Afficher notification
+                    console.log(`Langue changée: ${lang.toUpperCase()}`);
+                    
+                    // Recharger la page pour appliquer les traductions
+                    location.reload();
+                } else {
+                    console.error('Erreur changement langue:', result.message);
+                }
+            } catch (error) {
+                console.error('Erreur API changeLanguage:', error);
+            }
+        }
+        
+        // Charger langue au démarrage
+        async function initLanguage() {
+            try {
+                const response = await fetch('/api/admin/lang');
+                const result = await response.json();
+                const lang = result.language || 'fr';
+                
+                // Sélectionner dans dropdown
+                const select = document.getElementById('languageSelect');
+                if (select) {
+                    select.value = lang;
+                }
+                
+                // Charger traductions
+                await loadTranslations(lang);
+            } catch (error) {
+                console.error('Erreur init langue:', error);
+                await loadTranslations('fr');
+            }
+        }
+        
+        // Initialiser au chargement
+        document.addEventListener('DOMContentLoaded', initLanguage);
+    </script>
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Pro - Intégrations & API</title>
+    <link rel="stylesheet" href="/client_integrations/integrations.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <img src="../images/arproject-logo.png" alt="AR-Project Logo" class="logo" onerror="this.style.display='none'">
+                <div class="brand-info">
+                    <h1 data-i18n="app.title">UNIVERSAL PRO</h1>
+                    <p data-i18n="menu.integrations">Intégrations & API</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="language-selector">
+                    <select id="languageSelect" class="language-dropdown">
+                        <option value="fr">🇫🇷 Français</option>
+                        <option value="en">🇬🇧 English</option>
+                        <option value="ru">🇷🇺 Русский</option>
+                        <option value="zh">🇨🇳 中文</option>
+                    </select>
+                </div>
+                <div class="version-badge"><span data-i18n="header.version">Version</span> 8.1.0</div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="breadcrumb">
+            <a href="/client">🏠 <span data-i18n="menu.dashboard">Accueil</span></a>
+            <span>›</span>
+            <span class="current">⚙️ <span data-i18n="menu.integrations">Intégrations & API</span></span>
+        </nav>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Section: Clés API -->
+            <section class="section">
+                <div class="section-header">
+                    <h2>🔑 <span data-i18n="integrations.title">Clés API</span></h2>
+                    <p class="section-description" data-i18n="integrations.subtitle">Gérez vos clés API et modules complémentaires</p>
+                </div>
+
+                <div class="card">
+                    <form id="apiKeysForm">
+                        <!-- Clé OpenAI (obligatoire) -->
+                        <div class="form-group">
+                            <label for="openai_key">
+                                <span class="label-text" data-i18n="integrations.openai_key">Clé API OpenAI / ChatGPT</span>
+                                <span class="label-badge required" data-i18n="form.required">Obligatoire</span>
+                            </label>
+                            <div class="input-with-status">
+                                <input 
+                                    type="password" 
+                                    id="openai_key" 
+                                    name="openai_key"
+                                    data-i18n-placeholder="integrations.openai_key_placeholder"
+                                    placeholder="sk-proj-..." 
+                                    class="input-secure"
+                                >
+                                <button type="button" class="btn-toggle-visibility" data-target="openai_key">
+                                    👁️
+                                </button>
+                                <span id="openai_key_status" class="key-status"></span>
+                            </div>
+                            <p class="help-text" data-i18n="integrations.openai_key_required">Requis pour les fonctionnalités IA</p>
+                        </div>
+
+                        <!-- Clé API secondaire (optionnelle) -->
+                        <div class="form-group">
+                            <label for="secondary_key">
+                                <span class="label-text" data-i18n="integrations.secondary_key">Clé API secondaire</span>
+                                <span class="label-badge optional" data-i18n="form.optional">Optionnelle</span>
+                            </label>
+                            <div class="input-with-status">
+                                <input 
+                                    type="password" 
+                                    id="secondary_key" 
+                                    name="secondary_key"
+                                    data-i18n-placeholder="integrations.secondary_key_placeholder"
+                                    placeholder="Votre clé API secondaire..." 
+                                    class="input-secure"
+                                >
+                                <button type="button" class="btn-toggle-visibility" data-target="secondary_key">
+                                    👁️
+                                </button>
+                                <span id="secondary_key_status" class="key-status"></span>
+                            </div>
+                            <input 
+                                type="text" 
+                                id="secondary_key_name" 
+                                name="secondary_key_name"
+                                data-i18n-placeholder="integrations.provider_name_placeholder"
+                                placeholder="Nom du fournisseur (ex: Anthropic, Google AI...)"
+                                class="input-name"
+                            >
+                            <p class="help-text" data-i18n="integrations.secondary_key_optional">Optionnel (Anthropic, Google AI Studio, etc.)</p>
+                        </div>
+
+                        <!-- Bouton enregistrer -->
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <span class="btn-icon">💾</span>
+                                <span class="btn-text" data-i18n="action.save">Enregistrer mes clés API</span>
+                            </button>
+                        </div>
+
+                        <!-- Message de statut -->
+                        <div id="saveStatus" class="status-message" style="display: none;"></div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Section: Modules complémentaires -->
+            <section class="section">
+                <div class="section-header">
+                    <h2>🧩 <span data-i18n="modules.title">Modules complémentaires</span></h2>
+                    <p class="section-description" data-i18n="modules.subtitle">Intégrations API premium disponibles</p>
+                </div>
+
+                <div id="modulesContainer" class="modules-grid">
+                    <!-- Les modules seront chargés dynamiquement par JavaScript -->
+                    <div class="loading" data-i18n="status.loading_modules">Chargement des modules...</div>
+                </div>
+            </section>
+
+            <!-- Section: Aide -->
+            <section class="section">
+                <div class="card help-card">
+                    <h3 data-i18n="help.faq_title">❓ Questions fréquentes</h3>
+                    
+                    <div class="help-item">
+                        <strong data-i18n="help.api_security">Mes clés API sont-elles sécurisées ?</strong>
+                        <p data-i18n="help.api_security_desc">Oui. Toutes les clés API sont chiffrées avec AES-256 via AI Fortress et stockées localement sur votre machine. Elles ne sont jamais envoyées vers un serveur externe.</p>
+                    </div>
+
+                    <div class="help-item">
+                        <strong data-i18n="help.unlock_premium">Comment débloquer un module premium ?</strong>
+                        <p data-i18n="help.unlock_premium_desc">Les modules complémentaires sont des extensions premium. Contactez AR-Project à <a href="mailto:contact@ar-project.fr">contact@ar-project.fr</a> pour activer un module.</p>
+                    </div>
+
+                    <div class="help-item">
+                        <strong data-i18n="help.openai_key_issue">Pourquoi ma clé OpenAI ne fonctionne pas ?</strong>
+                        <p data-i18n="help.openai_key_issue_desc">Vérifiez que vous avez copié la clé complète (commence par "sk-proj-" ou "sk-"). Assurez-vous également que votre compte OpenAI a des crédits disponibles.</p>
+                    </div>
+
+                    <div class="help-item">
+                        <strong data-i18n="help.modify_keys">Puis-je modifier mes clés plus tard ?</strong>
+                        <p data-i18n="help.modify_keys_desc">Oui, vous pouvez revenir sur cette page à tout moment pour modifier ou supprimer vos clés API.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <p data-i18n="footer.copyright">© 2025 AR-Project | Universal Pro</p>
+                <div class="footer-links">
+                    <a href="#" data-i18n="footer.privacy">Confidentialité</a>
+                    <a href="#" data-i18n="footer.terms">Conditions</a>
+                    <a href="mailto:contact@ar-project.fr" data-i18n="footer.support">Support</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal pour modules verrouillés -->
+    <div id="moduleModal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <div class="modal-header">
+                <span class="modal-icon">🔒</span>
+                <h2 data-i18n="modules.unlock.modal_title">Module Premium Verrouillé</h2>
+            </div>
+            <div class="modal-body">
+                <p id="moduleModalMessage" data-i18n="modules.unlock.modal_message">Veuillez contacter AR-Project pour activer ce module.</p>
+                <div class="contact-info">
+                    <p data-i18n="modules.unlock.contact_info">📧 Email: contact@ar-project.fr</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModuleModal()" data-i18n="modules.unlock.close">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/client/i18n.js"></script>
+    <script src="/client_integrations/integrations.js"></script>
+</body>
+</html>

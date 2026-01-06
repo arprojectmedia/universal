@@ -1,0 +1,140 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Projets - Admin Universal Pro{% endblock %}
+{% block page_title %}Gestion des Projets{% endblock %}
+
+{% block content %}
+<!-- STATISTIQUES PROJETS -->
+<section class="admin-section">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📁</div>
+            <div class="stat-content">
+                <div class="stat-value" id="totalProjects">-</div>
+                <div class="stat-label">Total projets</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <div class="stat-value" id="completedProjects">-</div>
+                <div class="stat-label">Terminés</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-content">
+                <div class="stat-value" id="processingProjects">-</div>
+                <div class="stat-label">En cours</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📤</div>
+            <div class="stat-content">
+                <div class="stat-value" id="totalExports">-</div>
+                <div class="stat-label">Total exports</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TABLEAU PROJETS -->
+<section class="admin-section">
+    <div class="section-header">
+        <h3 class="section-title">📋 Liste des projets</h3>
+        <button class="btn-primary" onclick="refreshProjects()">🔄 Actualiser</button>
+    </div>
+    <div class="table-card">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom du projet</th>
+                    <th>Description</th>
+                    <th>Date création</th>
+                    <th>Dernier traitement</th>
+                    <th>Exports</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="projectsTableBody">
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem; color: #9ca3af;">
+                        Chargement des projets...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function loadProjects() {
+    try {
+        const response = await fetch('/api/admin/projects');
+        if (!response.ok) throw new Error('Erreur chargement projets');
+        
+        const data = await response.json();
+        updateProjectStats(data);
+        updateProjectsTable(data.projects || []);
+    } catch (error) {
+        console.error('[ADMIN] Erreur:', error);
+        document.getElementById('projectsTableBody').innerHTML = `
+            <tr><td colspan="8" style="text-align: center; color: #ef4444; padding: 2rem;">
+                Erreur de chargement des projets
+            </td></tr>
+        `;
+    }
+}
+
+function updateProjectStats(data) {
+    document.getElementById('totalProjects').textContent = data.total || 0;
+    document.getElementById('completedProjects').textContent = data.completed || 0;
+    document.getElementById('processingProjects').textContent = data.processing || 0;
+    document.getElementById('totalExports').textContent = data.total_exports || 0;
+}
+
+function updateProjectsTable(projects) {
+    const tbody = document.getElementById('projectsTableBody');
+    
+    if (projects.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: #9ca3af;">Aucun projet trouvé</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = projects.map(proj => `
+        <tr>
+            <td><code>${proj.id}</code></td>
+            <td><strong>${proj.name || 'Sans nom'}</strong></td>
+            <td>${proj.description || 'Aucune description'}</td>
+            <td>${formatDateTime(proj.created_at)}</td>
+            <td>${formatDateTime(proj.last_run_at)}</td>
+            <td><span class="badge">${proj.exports || 0}</span></td>
+            <td><span class="status-badge ${proj.status || 'unknown'}">${proj.status || 'N/A'}</span></td>
+            <td>
+                <button class="btn-sm btn-info" onclick="viewProject('${proj.id}')">👁️</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function formatDateTime(dateStr) {
+    if (!dateStr) return 'N/A';
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('fr-FR') + ' ' + date.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+}
+
+function refreshProjects() {
+    loadProjects();
+}
+
+function viewProject(id) {
+    alert('Détails du projet : ' + id + '\n(Fonctionnalité à implémenter)');
+}
+
+document.addEventListener('DOMContentLoaded', loadProjects);
+</script>
+{% endblock %}

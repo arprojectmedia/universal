@@ -1,0 +1,111 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Dashboard Admin - Universal Pro{% endblock %}
+{% block page_title %}Dashboard Administrateur{% endblock %}
+
+{% block content %}
+<!-- VUE D'ENSEMBLE -->
+<section class="admin-section">
+    <h3 class="section-title">📊 Vue d'ensemble</h3>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🔑</div>
+            <div class="stat-content">
+                <div class="stat-value" id="licensesTotal">-</div>
+                <div class="stat-label">Licences totales</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <div class="stat-value" id="licensesActive">-</div>
+                <div class="stat-label">Licences actives</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📁</div>
+            <div class="stat-content">
+                <div class="stat-value" id="projectsTotal">-</div>
+                <div class="stat-label">Projets traités</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📤</div>
+            <div class="stat-content">
+                <div class="stat-value" id="filesProcessed">-</div>
+                <div class="stat-label">Fichiers exportés</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- UNIVERSAL ENGINE STATUS -->
+<section class="admin-section">
+    <h3 class="section-title">⚡ Moteur Universal Engine</h3>
+    <div class="engine-card">
+        <div class="engine-status">
+            <div class="engine-indicator">
+                <div class="status-circle" id="engineStatusCircle"></div>
+                <span class="engine-status-text" id="engineStatusText">Vérification...</span>
+            </div>
+            <button class="btn-refresh" onclick="refreshDashboard()">🔄 Rafraîchir</button>
+        </div>
+        <div class="engine-info">
+            <div class="info-row">
+                <span class="info-label">Version actuelle :</span>
+                <span class="info-value" id="currentVersion">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Dernier export :</span>
+                <span class="info-value" id="lastExport">-</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ACTIVITÉ RÉCENTE -->
+<section class="admin-section">
+    <h3 class="section-title">📜 Activité récente</h3>
+    <div class="activity-card">
+        <table class="activity-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Action</th>
+                    <th>Détails</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody id="activityTableBody">
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #9ca3af; padding: 2rem;">
+                        Chargement des activités...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- LOGS SYSTÈME (PLACEHOLDER) -->
+<section class="admin-section">
+    <h3 class="section-title">🔍 Logs système</h3>
+    <div class="logs-card">
+        <div class="log-entry">
+            <span class="log-time">15:17:04</span>
+            <span class="log-level info">INFO</span>
+            <span class="log-message">Serveur démarré sur http://127.0.0.1:8002</span>
+        </div>
+        <div class="log-entry">
+            <span class="log-time">15:17:05</span>
+            <span class="log-level success">SUCCESS</span>
+            <span class="log-message">Modules chargés: Licences ✓, Auto-Update ✓</span>
+        </div>
+        <div class="log-entry">
+            <span class="log-time">15:17:06</span>
+            <span class="log-level info">INFO</span>
+            <span class="log-message">Dashboard Admin disponible à /admin</span>
+        </div>
+    </div>
+</section>
+{% endblock %}

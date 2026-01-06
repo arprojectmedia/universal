@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Pro - Activer une Licence</title>
+    <link rel="stylesheet" href="/client/dashboard.css">
+    <style>
+        .activation-form { max-width: 600px; margin: 2rem auto; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-group input { 
+            width: 100%; padding: 0.75rem; border: 1px solid #333;
+            background: #1a1a1a; color: white; border-radius: 4px; font-size: 1.1rem;
+            letter-spacing: 2px; text-align: center;
+        }
+        .license-format { color: #888; font-size: 0.875rem; margin-top: 0.5rem; }
+        .btn-activate { width: 100%; padding: 1rem; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="logo-container">
+                    <img src="../images/arproject-logo.png" alt="AR-Project Logo" class="logo" onerror="this.style.display='none'">
+                    <div class="brand-info">
+                        <h1 data-i18n="app.title">UNIVERSAL PRO</h1>
+                        <p data-i18n="activation.page_title">Activation de Licence</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <a href="/client" class="btn btn-secondary" data-i18n="action.back_dashboard">← Retour au dashboard</a>
+            </div>
+        </header>
+
+        <main>
+            <div class="activation-form card">
+                <h2 data-i18n="activation.title">🔑 Activer une licence</h2>
+                <p style="color: #888; margin-bottom: 2rem;" data-i18n="activation.subtitle">
+                    Entrez votre clé de licence pour activer Universal Pro
+                </p>
+
+                <form id="activationForm">
+                    <div class="form-group">
+                        <label for="licenseKey" data-i18n="activation.license_label">Clé de licence</label>
+                        <input 
+                            type="text" 
+                            id="licenseKey" 
+                            name="license_key" 
+                            required 
+                            placeholder="UNI-XXXX-XXXX-XXXX-XXXX" data-i18n-placeholder="activation.license_placeholder"
+                            pattern="UNI-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}"
+                        >
+                        <div class="license-format" data-i18n="activation.license_format">Format: UNI-XXXX-XXXX-XXXX-XXXX</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-activate" data-i18n="activation.button">✓ Activer ma licence</button>
+                </form>
+
+                <div id="statusMessage" style="margin-top: 2rem; display: none;"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/client/i18n.js"></script>
+    <script>
+        document.getElementById('activationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const licenseKey = document.getElementById('licenseKey').value.trim();
+            const statusDiv = document.getElementById('statusMessage');
+            
+            statusDiv.style.display = 'block';
+            statusDiv.innerHTML = '<p style="text-align: center; color: #888;" data-i18n="activation.status.loading">⏳ Activation en cours...</p>';
+
+            try {
+                const response = await fetch('/api/client/license/activate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({license_key: licenseKey})
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    statusDiv.innerHTML = `
+                        <div style="background: var(--success); color: white; padding: 1rem; border-radius: 8px; text-align: center;">
+                            <h3 data-i18n="activation.status.success">✅ Licence activée avec succès !</h3>
+                            <p data-i18n="activation.status.type">Type: <strong>${data.client_type}</strong></p>
+                            <p data-i18n="activation.status.mode">Mode: <strong>${data.current_mode}</strong></p>
+                            <p data-i18n="activation.status.valid_until">Valide jusqu'au: <strong>${data.valid_until}</strong></p>
+                            <p style="margin-top: 1rem;" data-i18n="activation.status.redirect">Redirection vers le dashboard...</p>
+                        </div>
+                    `;
+                    setTimeout(() => window.location.href = '/client', 2000);
+                } else {
+                    statusDiv.innerHTML = `
+                        <div style="background: var(--danger); color: white; padding: 1rem; border-radius: 8px; text-align: center;">
+                            <h3 data-i18n="activation.status.error">❌ Erreur d'activation</h3>
+                            <p data-i18n="activation.status.error_message">${data.message_key || 'Format de clé invalide'}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                statusDiv.innerHTML = `
+                    <div style="background: var(--danger); color: white; padding: 1rem; border-radius: 8px; text-align: center;">
+                        <h3 data-i18n="activation.status.network_error">❌ Erreur réseau</h3>
+                        <p data-i18n="activation.status.network_error_message">Impossible de contacter le serveur</p>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

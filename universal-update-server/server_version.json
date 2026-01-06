@@ -1,0 +1,10 @@
+{
+  "version": "8.1.0",
+  "min_supported_version": "8.0.0",
+  "mandatory": false,
+  "channel": "stable",
+  "release_notes": "release_notes_8_1_0.md",
+  "download_url": "updates/update_8_1_0.zip",
+  "signature_url": "signatures/update_8_1_0.sha256",
+  "created_at": "2025-11-21T00:00:00Z"
+}

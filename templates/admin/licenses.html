@@ -1,0 +1,207 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Licences - Admin Universal Pro{% endblock %}
+{% block page_title %}Gestion des Licences{% endblock %}
+
+{% block content %}
+<!-- STATISTIQUES LICENCES -->
+<section class="admin-section">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🔑</div>
+            <div class="stat-content">
+                <div class="stat-value" id="totalLicenses">-</div>
+                <div class="stat-label" data-i18n="licenses.stats.total">Total licences</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <div class="stat-value" id="activeLicenses">-</div>
+                <div class="stat-label" data-i18n="licenses.stats.active">Actives</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⏸️</div>
+            <div class="stat-content">
+                <div class="stat-value" id="suspendedLicenses">-</div>
+                <div class="stat-label" data-i18n="licenses.stats.suspended">Suspendues</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">❌</div>
+            <div class="stat-content">
+                <div class="stat-value" id="expiredLicenses">-</div>
+                <div class="stat-label" data-i18n="licenses.stats.expired">Expirées</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FILTRES -->
+<section class="admin-section">
+    <div class="filters-bar">
+        <input 
+            type="text" 
+            class="filter-input" 
+            placeholder="🔍 Rechercher par clé, client..." data-i18n-placeholder="licenses.filter.search"
+            id="searchInput"
+            oninput="filterTable()"
+        >
+        <select class="filter-select" id="statusFilter" onchange="filterTable()">
+            <option value="" data-i18n="licenses.filter.status.all">Tous les statuts</option>
+            <option value="ACTIVE" data-i18n="licenses.filter.status.active">Actif</option>
+            <option value="SUSPENDED" data-i18n="licenses.filter.status.suspended">Suspendu</option>
+            <option value="EXPIRED" data-i18n="licenses.filter.status.expired">Expiré</option>
+        </select>
+    </div>
+</section>
+
+<!-- TABLEAU LICENCES -->
+<section class="admin-section">
+    <div class="section-header">
+        <h3 class="section-title" data-i18n="licenses.list.title">📋 Liste des licences</h3>
+        <div style="display: flex; gap: 0.75rem;">
+            <button class="btn-secondary" onclick="exportLicensesCSV()" data-i18n="licenses.list.export_csv">📊 Exporter CSV</button>
+            <button class="btn-primary" onclick="refreshLicenses()" data-i18n="licenses.list.refresh">🔄 Actualiser</button>
+        </div>
+    </div>
+    <div class="table-card">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th data-i18n="licenses.table.key">Clé de licence</th>
+                    <th data-i18n="licenses.table.client">Client</th>
+                    <th data-i18n="licenses.table.type">Type</th>
+                    <th data-i18n="licenses.table.mode">Mode</th>
+                    <th data-i18n="licenses.table.devices">Appareils</th>
+                    <th data-i18n="licenses.table.status">Statut</th>
+                    <th data-i18n="licenses.table.expiration">Expiration</th>
+                    <th data-i18n="licenses.table.actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="licensesTableBody">
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem; color: #9ca3af;" data-i18n="licenses.table.loading">
+                        Chargement des licences...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Charger les licences
+async function loadLicenses() {
+    try {
+        const response = await fetch('/api/admin/licenses');
+        if (!response.ok) throw new Error('Erreur chargement licences');
+        
+        const data = await response.json();
+        updateLicenseStats(data);
+        updateLicensesTable(data.licenses || []);
+    } catch (error) {
+        console.error('[ADMIN] Erreur:', error);
+        document.getElementById('licensesTableBody').innerHTML = `
+            <tr><td colspan="8" style="text-align: center; color: #ef4444; padding: 2rem;" data-i18n="licenses.table.load_error">
+                Erreur de chargement des licences
+            </td></tr>
+        `;
+    }
+}
+
+function updateLicenseStats(data) {
+    document.getElementById('totalLicenses').textContent = data.total || 0;
+    document.getElementById('activeLicenses').textContent = data.active || 0;
+    document.getElementById('suspendedLicenses').textContent = data.suspended || 0;
+    document.getElementById('expiredLicenses').textContent = data.expired || 0;
+}
+
+function updateLicensesTable(licenses) {
+    const tbody = document.getElementById('licensesTableBody');
+    
+    if (licenses.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: #9ca3af;" data-i18n="licenses.table.no_results">Aucune licence trouvée</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = licenses.map(lic => `
+        <tr>
+            <td><code>${lic.license_key}</code></td>
+            <td>${lic.client_name || 'N/A'}</td>
+            <td><span class="badge ${lic.client_type?.toLowerCase() || 'standard'}">${lic.client_type || 'Standard'}</span></td>
+            <td>${lic.current_mode || 'N/A'}</td>
+            <td>${lic.devices_used || 0} / ${lic.devices_limit || 3}</td>
+            <td><span class="status-badge ${lic.status?.toLowerCase() || 'unknown'}">${lic.status || 'UNKNOWN'}</span></td>
+            <td>${formatDate(lic.valid_until)}</td>
+            <td>
+                <button class="btn-sm btn-info" onclick="viewLicense('${lic.license_key}')">👁️</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return 'N/A';
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('fr-FR');
+}
+
+function refreshLicenses() {
+    loadLicenses();
+}
+
+function viewLicense(key) {
+    alert('Détails de la licence : ' + key + '\n(Fonctionnalité à implémenter)');
+}
+
+function exportLicensesCSV() {
+    window.location.href = '/api/admin/licenses/export/csv';
+}
+
+function filterTable() {
+    const searchInput = document.getElementById('searchInput').value.toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value.toUpperCase();
+    const tbody = document.getElementById('licensesTableBody');
+    const rows = tbody.getElementsByTagName('tr');
+    
+    let visibleCount = 0;
+    
+    for (let row of rows) {
+        const cells = row.getElementsByTagName('td');
+        if (cells.length === 0) continue; // Skip placeholder rows
+        
+        const licenseKey = cells[0]?.textContent.toLowerCase() || '';
+        const clientName = cells[1]?.textContent.toLowerCase() || '';
+        const status = cells[5]?.textContent.toUpperCase() || '';
+        
+        const matchSearch = !searchInput || 
+            licenseKey.includes(searchInput) || 
+            clientName.includes(searchInput);
+        
+        const matchStatus = !statusFilter || status.includes(statusFilter);
+        
+        if (matchSearch && matchStatus) {
+            row.style.display = '';
+            visibleCount++;
+        } else {
+            row.style.display = 'none';
+        }
+    }
+    
+    // Afficher message si aucun résultat
+    if (visibleCount === 0 && rows.length > 0) {
+        const firstRow = rows[0];
+        if (firstRow.cells.length > 0) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: #9ca3af;" data-i18n="licenses.table.no_results_filter">Aucune licence trouvée avec ces filtres</td></tr>';
+        }
+    }
+}
+
+// Charger au démarrage
+document.addEventListener('DOMContentLoaded', loadLicenses);
+</script>
+{% endblock %}

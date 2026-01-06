@@ -1,0 +1,538 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Migrations - Universal Pro Admin{% endblock %}
+
+{% block content %}
+<div class="admin-content">
+    <div class="page-header">
+        <div>
+            <h1>🔄 Gestion des Migrations</h1>
+            <p>Codes de migration pour transfert d'appareil (validité 24h)</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn-secondary" onclick="cleanupExpired()">🧹 Nettoyer codes expirés</button>
+            <button class="btn-primary" onclick="refreshMigrations()">🔄 Actualiser</button>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Codes</h3>
+            <div class="stat-value" id="totalCodes">-</div>
+            <div class="stat-label">Codes actifs</div>
+        </div>
+        <div class="stat-card">
+            <h3>Codes Valides</h3>
+            <div class="stat-value" id="validCodes" style="color: var(--success-color);">-</div>
+            <div class="stat-label">Non expirés</div>
+        </div>
+        <div class="stat-card">
+            <h3>Codes Expirés</h3>
+            <div class="stat-value" id="expiredCodes" style="color: var(--warning-color);">-</div>
+            <div class="stat-label">&gt; 24 heures</div>
+        </div>
+        <div class="stat-card">
+            <h3>Licences Concernées</h3>
+            <div class="stat-value" id="affectedLicenses">-</div>
+            <div class="stat-label">Avec migration active</div>
+        </div>
+    </div>
+
+    <!-- Validation de Code -->
+    <div class="validation-card">
+        <h2>🔍 Valider un Code de Migration</h2>
+        <div class="validation-form">
+            <input 
+                type="text" 
+                id="migrationCodeInput" 
+                placeholder="MIG-XXXX-XXXX"
+                maxlength="13"
+                style="flex: 1;"
+            >
+            <button class="btn-primary" onclick="validateCode()">✓ Valider</button>
+        </div>
+        <div id="validationResult" class="validation-result"></div>
+    </div>
+
+    <!-- Liste des Migrations Actives -->
+    <div class="table-card">
+        <h2>📋 Codes de Migration Actifs</h2>
+        
+        <!-- Filtres -->
+        <div class="filters">
+            <input 
+                type="text" 
+                id="searchFilter" 
+                placeholder="🔍 Rechercher par licence, code ou client..."
+                onkeyup="applyFilters()"
+            >
+            <select id="statusFilter" onchange="applyFilters()">
+                <option value="">Tous les statuts</option>
+                <option value="valid">✅ Valides uniquement</option>
+                <option value="expired">⏰ Expirés uniquement</option>
+            </select>
+            <button class="btn-secondary" onclick="resetFilters()">Réinitialiser</button>
+        </div>
+
+        <!-- Tableau -->
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Code Migration</th>
+                        <th>Licence</th>
+                        <th>Client</th>
+                        <th>Ancien Appareil</th>
+                        <th>Créé le</th>
+                        <th>Expire le</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="migrationsTableBody">
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px;">
+                            <div class="loading-spinner"></div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-icon">🔄</div>
+            <h3>Aucun code de migration actif</h3>
+            <p>Les codes de migration apparaîtront ici une fois générés depuis la fiche client.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+.validation-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.validation-card h2 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    color: var(--text-primary);
+}
+
+.validation-form {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.validation-form input {
+    padding: 12px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    font-size: 16px;
+    font-family: 'Courier New', monospace;
+    text-transform: uppercase;
+}
+
+.validation-result {
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+}
+
+.validation-result.success {
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: var(--success-color);
+    display: block;
+}
+
+.validation-result.error {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: var(--error-color);
+    display: block;
+}
+
+.validation-result strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+
+.validation-result code {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+}
+
+.filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.filters input,
+.filters select {
+    padding: 10px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+.filters input {
+    flex: 1;
+}
+
+.filters select {
+    min-width: 200px;
+}
+
+.badge-valid {
+    background: rgba(34, 197, 94, 0.1);
+    color: var(--success-color);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-expired {
+    background: rgba(251, 146, 60, 0.1);
+    color: var(--warning-color);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.code-display {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    color: var(--primary-color);
+    cursor: pointer;
+}
+
+.code-display:hover {
+    text-decoration: underline;
+}
+
+.device-info {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.expire-time {
+    font-size: 13px;
+}
+
+.expire-time.warning {
+    color: var(--warning-color);
+    font-weight: 600;
+}
+
+@media (max-width: 1200px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .filters {
+        flex-direction: column;
+    }
+    
+    .validation-form {
+        flex-direction: column;
+    }
+}
+</style>
+
+<script>
+let allMigrations = [];
+let filteredMigrations = [];
+
+async function loadMigrations() {
+    try {
+        const response = await fetch('/api/admin/migration/list');
+        const data = await response.json();
+
+        if (!data.success) {
+            console.error('Erreur chargement migrations:', data.message);
+            showEmptyState();
+            return;
+        }
+
+        allMigrations = data.migrations || [];
+        filteredMigrations = [...allMigrations];
+        
+        updateStats(allMigrations);
+        renderMigrations(filteredMigrations);
+        
+        if (allMigrations.length === 0) {
+            showEmptyState();
+        }
+    } catch (error) {
+        console.error('Erreur chargement migrations:', error);
+        showEmptyState();
+    }
+}
+
+function updateStats(migrations) {
+    const total = migrations.length;
+    const valid = migrations.filter(m => !m.is_expired).length;
+    const expired = migrations.filter(m => m.is_expired).length;
+    const uniqueLicenses = new Set(migrations.map(m => m.license_key)).size;
+
+    document.getElementById('totalCodes').textContent = total;
+    document.getElementById('validCodes').textContent = valid;
+    document.getElementById('expiredCodes').textContent = expired;
+    document.getElementById('affectedLicenses').textContent = uniqueLicenses;
+}
+
+function renderMigrations(migrations) {
+    const tbody = document.getElementById('migrationsTableBody');
+    
+    if (migrations.length === 0) {
+        showEmptyState();
+        tbody.innerHTML = '';
+        return;
+    }
+
+    document.getElementById('emptyState').style.display = 'none';
+    
+    tbody.innerHTML = migrations.map(mig => {
+        const createdDate = new Date(mig.created_at);
+        const expiresDate = new Date(createdDate.getTime() + 24 * 60 * 60 * 1000);
+        const now = new Date();
+        const hoursLeft = Math.max(0, (expiresDate - now) / (1000 * 60 * 60));
+        
+        const statusBadge = mig.is_expired 
+            ? '<span class="badge-expired">⏰ Expiré</span>'
+            : `<span class="badge-valid">✅ Valide (${Math.floor(hoursLeft)}h restantes)</span>`;
+        
+        const expireClass = hoursLeft < 6 && !mig.is_expired ? 'warning' : '';
+        
+        return `
+            <tr>
+                <td>
+                    <span class="code-display" onclick="copyCode('${mig.code}')" title="Cliquer pour copier">
+                        ${mig.code}
+                    </span>
+                </td>
+                <td>
+                    <a href="/admin/client-detail?license=${encodeURIComponent(mig.license_key)}" 
+                       style="color: var(--primary-color); text-decoration: none;">
+                        ${mig.license_key.substring(0, 20)}...
+                    </a>
+                </td>
+                <td>${escapeHtml(mig.client_name || 'N/A')}</td>
+                <td>
+                    <div class="device-info">${mig.old_machine_id.substring(0, 16)}...</div>
+                </td>
+                <td>${formatDate(createdDate)}</td>
+                <td class="expire-time ${expireClass}">
+                    ${formatDate(expiresDate)}
+                    ${!mig.is_expired && hoursLeft < 6 ? '⚠️' : ''}
+                </td>
+                <td>${statusBadge}</td>
+                <td>
+                    <button class="btn-icon" onclick="invalidateCode('${mig.license_key}')" title="Invalider">
+                        ❌
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function showEmptyState() {
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('migrationsTableBody').innerHTML = '';
+}
+
+function applyFilters() {
+    const searchText = document.getElementById('searchFilter').value.toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value;
+
+    filteredMigrations = allMigrations.filter(mig => {
+        // Filtre texte
+        const matchesSearch = !searchText || 
+            mig.code.toLowerCase().includes(searchText) ||
+            mig.license_key.toLowerCase().includes(searchText) ||
+            (mig.client_name && mig.client_name.toLowerCase().includes(searchText)) ||
+            mig.old_machine_id.toLowerCase().includes(searchText);
+
+        // Filtre statut
+        const matchesStatus = !statusFilter ||
+            (statusFilter === 'valid' && !mig.is_expired) ||
+            (statusFilter === 'expired' && mig.is_expired);
+
+        return matchesSearch && matchesStatus;
+    });
+
+    renderMigrations(filteredMigrations);
+}
+
+function resetFilters() {
+    document.getElementById('searchFilter').value = '';
+    document.getElementById('statusFilter').value = '';
+    filteredMigrations = [...allMigrations];
+    renderMigrations(filteredMigrations);
+}
+
+async function validateCode() {
+    const codeInput = document.getElementById('migrationCodeInput');
+    const code = codeInput.value.trim().toUpperCase();
+    const resultDiv = document.getElementById('validationResult');
+
+    if (!code) {
+        showValidationResult(false, 'Veuillez saisir un code de migration');
+        return;
+    }
+
+    if (!/^MIG-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+        showValidationResult(false, 'Format de code invalide (attendu: MIG-XXXX-XXXX)');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/admin/migration/validate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ migration_code: code })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.valid) {
+            showValidationResult(true, 
+                `<strong>✅ Code valide</strong><br>` +
+                `Licence: <code>${data.license_key}</code><br>` +
+                `Ancien appareil: <code>${data.old_machine_id.substring(0, 20)}...</code><br>` +
+                `Ce code peut être utilisé pour transférer la licence vers un nouvel appareil.`
+            );
+        } else {
+            showValidationResult(false, data.message || 'Code invalide ou expiré (validité: 24h)');
+        }
+    } catch (error) {
+        showValidationResult(false, 'Erreur de validation: ' + error.message);
+    }
+}
+
+function showValidationResult(success, message) {
+    const resultDiv = document.getElementById('validationResult');
+    resultDiv.className = 'validation-result ' + (success ? 'success' : 'error');
+    resultDiv.innerHTML = message;
+}
+
+async function invalidateCode(licenseKey) {
+    if (!confirm('⚠️ Confirmer l\'invalidation du code de migration ?\n\nCette action est irréversible.')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/admin/migration/invalidate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ license_key: licenseKey })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            alert('✅ Code de migration invalidé');
+            loadMigrations();
+        } else {
+            alert('❌ Erreur: ' + data.message);
+        }
+    } catch (error) {
+        alert('❌ Erreur: ' + error.message);
+    }
+}
+
+async function cleanupExpired() {
+    if (!confirm('🧹 Nettoyer tous les codes de migration expirés (>24h) ?')) {
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/admin/migration/cleanup', {
+            method: 'POST'
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            alert(`✅ ${data.cleaned_count} code(s) expiré(s) nettoyé(s)`);
+            loadMigrations();
+        } else {
+            alert('❌ Erreur: ' + data.message);
+        }
+    } catch (error) {
+        alert('❌ Erreur: ' + error.message);
+    }
+}
+
+function refreshMigrations() {
+    loadMigrations();
+}
+
+function copyCode(code) {
+    navigator.clipboard.writeText(code).then(() => {
+        alert(`📋 Code copié: ${code}`);
+    }).catch(err => {
+        console.error('Erreur copie:', err);
+    });
+}
+
+function formatDate(date) {
+    return new Intl.DateTimeFormat('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    }).format(date);
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Auto-refresh toutes les 60 secondes
+setInterval(loadMigrations, 60000);
+
+// Chargement initial
+loadMigrations();
+
+// Format automatique du code
+document.getElementById('migrationCodeInput').addEventListener('input', function(e) {
+    let value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (value.length > 3 && value.length <= 7) {
+        value = 'MIG-' + value.substring(3, 7);
+    } else if (value.length > 7) {
+        value = 'MIG-' + value.substring(3, 7) + '-' + value.substring(7, 11);
+    }
+    e.target.value = value;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{
+  "profil": "loisirPro",
+  "categorie": "Loisirs et événements",
+  "sous_categories": [
+    "Club de sport",
+    "Salle de fitness",
+    "École de danse",
+    "École de musique",
+    "Théâtre",
+    "Festival",
+    "Atelier créatif",
+    "Centre culturel",
+    "Club associatif",
+    "Parc de loisirs",
+    "Cinéma indépendant",
+    "Escape game",
+    "Centre équestre",
+    "Musée",
+    "Club nautique",
+    "Événement sportif",
+    "Cours de yoga",
+    "Studio photo",
+    "Groupe musical",
+    "Organisation événementielle"
+  ],
+  "reseaux": ["instagram", "facebook", "tiktok"],
+  "langue": "fr",
+  "ton": "dynamique et inspirant",
+  "status": "actif",
+  "derniere_maj": "2025-10-05",
+  "liaison_source": "ism_profiles.json",
+  "commentaire": "Profil destiné aux acteurs du loisir, de la culture et de l’événementiel."
+}

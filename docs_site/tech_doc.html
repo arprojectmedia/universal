@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation Technique - UNIVERSAL</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚙️ Documentation Technique</h1>
+            <p class="tagline">Architecture & API Cinema Rig System</p>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="cinema_rig.html">Cinema Rig</a></li>
+                <li><a href="presets.html">Presets</a></li>
+                <li><a href="user_guide.html">Guide Utilisateur</a></li>
+                <li><a href="tech_doc.html" class="active">Documentation Technique</a></li>
+                <li><a href="changelog.html">Changelog</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <section id="vue-ensemble">
+                <h2>1. Vue d'Ensemble</h2>
+                <h3>Objectif du Système</h3>
+                <p>
+                    Le système <strong>Cinema Rig</strong> introduit 4 presets de qualité pour le Mode PRESTIGE, 
+                    permettant aux utilisateurs de choisir le niveau de rendu selon leurs besoins:
+                </p>
+                <ul>
+                    <li><strong>ECO</strong>: Preview rapide (tests, validation)</li>
+                    <li><strong>STANDARD</strong>: Production standard (comportement actuel, baseline)</li>
+                    <li><strong>CINEMA</strong>: Tournage professionnel (effets complets)</li>
+                    <li><strong>ULTRA</strong>: Qualité maximale (festival, calibrage fin)</li>
+                </ul>
+
+                <h3>Philosophie de Design</h3>
+                <ul>
+                    <li>✅ <strong>Zero Breaking Change</strong>: STANDARD = comportement legacy exact</li>
+                    <li>✅ <strong>Configuration centralisée</strong>: Tous paramètres dans <code>cinema_rig_config.py</code></li>
+                    <li>✅ <strong>Activation sélective</strong>: Chaque preset active seulement les modules nécessaires</li>
+                    <li>✅ <strong>Backward compatible</strong>: Tous les anciens paramètres fonctionnent toujours</li>
+                    <li>✅ <strong>i18n First</strong>: Support multilingue complet (FR/EN/ZH/RU)</li>
+                </ul>
+
+                <h3>Modules Implémentés</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Phase</th>
+                            <th>Fichier</th>
+                            <th>Lignes</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>P6.1</td>
+                            <td><code>cinema_rig_config.py</code></td>
+                            <td>480</td>
+                            <td><span class="badge success">Production</span></td>
+                        </tr>
+                        <tr>
+                            <td>P6.1</td>
+                            <td><code>languages/*.json</code> (i18n)</td>
+                            <td>+120 clés</td>
+                            <td><span class="badge success">Production</span></td>
+                        </tr>
+                        <tr>
+                            <td>P6.2</td>
+                            <td><code>prestige_auto_enable.py</code></td>
+                            <td>+150</td>
+                            <td><span class="badge success">Production</span></td>
+                        </tr>
+                        <tr>
+                            <td>P6.3</td>
+                            <td><code>script.py</code> (menu + flow)</td>
+                            <td>+130</td>
+                            <td><span class="badge success">Production</span></td>
+                        </tr>
+                        <tr>
+                            <td>P6.4</td>
+                            <td><code>video_export_4k.py</code> (presets)</td>
+                            <td>+100</td>
+                            <td><span class="badge success">Production</span></td>
+                        </tr>
+                        <tr>
+                            <td>P6.5</td>
+                            <td><code>test_phase_p6_prestige_regression.py</code></td>
+                            <td>629</td>
+                            <td><span class="badge success">5/5 tests pass</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p><strong>Total ajouté</strong>: ~1609 lignes de code + documentation</p>
+            </section>
+
+            <section id="architecture">
+                <h2>2. Architecture du Système</h2>
+                <h3>Diagramme Architectural</h3>
+                <pre><code>┌──────────────────────────────────────┐
+│       USER INTERACTION               │
+│  (script.py - Menu Principal)        │
+└──────────┬───────────────────────────┘
+           │
+           ▼
+┌──────────────────────────────────────┐
+│     PRESET SELECTION MENU            │
+│  menu_cinema_rig_preset()            │
+│  - Affiche 4 presets avec specs      │
+│  - Valide système (RAM/GPU)          │
+│  - Retourne preset choisi            │
+└──────────┬───────────────────────────┘
+           │
+           ▼
+┌──────────────────────────────────────┐
+│   CONFIGURATION CENTRALISÉE          │
+│  cinema_rig_config.py                │
+│  ┌────────────────────────────────┐  │
+│  │ CINEMA_RIG_PRESETS = {         │  │
+│  │   "ECO": {...},                │  │
+│  │   "STANDARD": {...},           │  │
+│  │   "CINEMA": {...},             │  │
+│  │   "ULTRA": {...}               │  │
+│  │ }                              │  │
+│  └────────────────────────────────┘  │
+│                                      │
+│  Fonctions:                          │
+│  - get_preset(name) → Dict           │
+│  - check_system_requirements(name)   │
+│  - get_active_effects(name)          │
+│  - print_preset_info(name)           │
+└──────────┬───────────────────────────┘
+           │
+           ▼
+┌──────────────────────────────────────┐
+│   ACTIVATION MODULES SÉLECTIVE       │
+│  prestige_auto_enable.py             │
+│  - Active effets selon preset        │
+│  - Configure env variables           │
+└──────────┬───────────────────────────┘
+           │
+           ▼
+┌──────────────────────────────────────┐
+│     PIPELINE EXPORT 4K/8K            │
+│  video_export_4k.py                  │
+│  - Applique bitrate preset           │
+│  - Configure FFmpeg preset           │
+│  - Export final MP4                  │
+└──────────┬───────────────────────────┘
+           │
+           ▼
+┌──────────────────────────────────────┐
+│       RENDU FINAL FFMPEG             │
+└──────────────────────────────────────┘</code></pre>
+
+                <h3>Flux de Données</h3>
+                <ol>
+                    <li><strong>Sélection Preset</strong>: Utilisateur choisit ECO/STANDARD/CINEMA/ULTRA</li>
+                    <li><strong>Validation Système</strong>: Vérification RAM/GPU disponibles</li>
+                    <li><strong>Configuration Modules</strong>: Activation effets selon preset</li>
+                    <li><strong>Export Vidéo</strong>: Pipeline adapté (bitrate, résolution, FFmpeg preset)</li>
+                    <li><strong>Rendu Final</strong>: Génération fichier MP4</li>
+                </ol>
+            </section>
+
+            <section id="presets-config">
+                <h2>3. Presets Cinema Rig - Configuration</h2>
+                
+                <h3>Preset ECO</h3>
+                <pre><code>{
+    "name": "ECO",
+    "resolution": (1920, 1080),      # Full HD
+    "fps": 30,
+    "ram_required_gb": 4,
+    "bitrate_4k_mbps": 25,
+    "ffmpeg_preset_4k": "ultrafast",
+    "enable_gyro_stabilization": True,
+    "enable_cinema_rig": False,
+    "enable_golden_hour": False
+    # ... autres effets désactivés
+}</code></pre>
+
+                <h3>Preset STANDARD ⭐ (Baseline)</h3>
+                <pre><code>{
+    "name": "STANDARD",
+    "resolution": (3840, 2160),      # 4K UHD
+    "fps": 24,
+    "ram_required_gb": 8,
+    "bitrate_4k_mbps": 55,           # Legacy value
+    "ffmpeg_preset_4k": "slow",      # Legacy value
+    "enable_gyro_stabilization": True,
+    "gyro_smoothness": 30.0,
+    # Color grading basique (legacy)
+    "color_preset": "cinema",
+    "contrast": 1.2,
+    "saturation": 1.1
+    # Effets avancés désactivés
+}</code></pre>
+                <div class="alert warning">
+                    <strong>⚠️ VALIDATION P6.5:</strong> TEST-3 pass - Export STANDARD = Export Legacy (pixel-perfect)
+                </div>
+
+                <h3>Preset CINEMA</h3>
+                <pre><code>{
+    "name": "CINEMA",
+    "resolution": (3840, 2160),      # 4K UHD
+    "fps": 24,
+    "ram_required_gb": 16,
+    "bitrate_4k_mbps": 80,
+    "ffmpeg_preset_4k": "slow",
+    "enable_gyro_stabilization": True,
+    "enable_cinema_rig": True,
+    "enable_golden_hour": True,
+    "enable_lut_cinema": True,
+    "enable_hdr_weather": True,
+    "enable_film_grain": True,
+    "gyro_smoothness": 40.0
+}</code></pre>
+
+                <h3>Preset ULTRA</h3>
+                <pre><code>{
+    "name": "ULTRA",
+    "resolution": (7680, 4320),      # 8K UHD
+    "fps": 24,
+    "ram_required_gb": 32,
+    "gpu_required": True,            # OBLIGATOIRE
+    "bitrate_4k_mbps": 120,
+    "bitrate_8k_mbps": 250,
+    "ffmpeg_preset_4k": "veryslow",
+    "enable_gyro_stabilization": True,
+    "enable_cinema_rig": True,
+    "enable_golden_hour": True,
+    "enable_lut_cinema": True,
+    "enable_motion_blur": True,
+    "enable_depth_of_field": True,
+    "enable_hdr_weather": True,
+    "enable_film_grain": True,
+    "enable_export_8k": True
+}</code></pre>
+            </section>
+
+            <section id="api-reference">
+                <h2>4. API Reference</h2>
+                
+                <h3>get_preset(name: str) → Dict</h3>
+                <p><strong>Description:</strong> Récupère la configuration complète d'un preset.</p>
+                <p><strong>Paramètres:</strong></p>
+                <ul>
+                    <li><code>name</code> (str): Nom du preset ("ECO", "STANDARD", "CINEMA", "ULTRA")</li>
+                </ul>
+                <p><strong>Retour:</strong> Dict contenant tous les paramètres du preset</p>
+                <p><strong>Exemple:</strong></p>
+                <pre><code>from cinema_rig_config import get_preset
+
+preset = get_preset("CINEMA")
+print(preset["resolution"])  # (3840, 2160)
+print(preset["bitrate_4k_mbps"])  # 80</code></pre>
+
+                <h3>check_system_requirements(name: str) → List[str]</h3>
+                <p><strong>Description:</strong> Vérifie si le système répond aux exigences du preset.</p>
+                <p><strong>Paramètres:</strong></p>
+                <ul>
+                    <li><code>name</code> (str): Nom du preset</li>
+                </ul>
+                <p><strong>Retour:</strong> Liste des avertissements (vide si OK)</p>
+                <p><strong>Exemple:</strong></p>
+                <pre><code>warnings = check_system_requirements("ULTRA")
+if warnings:
+    for w in warnings:
+        print(f"⚠️ {w}")
+    # ⚠️ RAM insuffisante: 16 GB vs 32 GB requis
+    # ⚠️ GPU non détecté</code></pre>
+
+                <h3>get_active_effects(name: str) → List[str]</h3>
+                <p><strong>Description:</strong> Retourne la liste des effets activés pour un preset.</p>
+                <p><strong>Paramètres:</strong></p>
+                <ul>
+                    <li><code>name</code> (str): Nom du preset</li>
+                </ul>
+                <p><strong>Retour:</strong> Liste des noms d'effets (ex: ["gyro_stabilization", "cinema_rig"])</p>
+                <p><strong>Exemple:</strong></p>
+                <pre><code>effects = get_active_effects("CINEMA")
+print(effects)
+# ['gyro_stabilization', 'cinema_rig', 'golden_hour', 
+#  'lut_cinema', 'hdr_weather', 'film_grain']</code></pre>
+
+                <h3>print_preset_info(name: str) → void</h3>
+                <p><strong>Description:</strong> Affiche les informations détaillées d'un preset (console).</p>
+                <p><strong>Paramètres:</strong></p>
+                <ul>
+                    <li><code>name</code> (str): Nom du preset</li>
+                </ul>
+                <p><strong>Exemple:</strong></p>
+                <pre><code>print_preset_info("STANDARD")
+# 🔵 Preset: STANDARD
+# Résolution: 3840×2160 (4K UHD)
+# FPS: 24
+# Bitrate: 55 Mbps
+# ...</code></pre>
+            </section>
+
+            <section id="pipeline-export">
+                <h2>5. Pipeline d'Export</h2>
+                <h3>Fonction export_prestige_4k()</h3>
+                <p><strong>Signature:</strong></p>
+                <pre><code>def export_prestige_4k(
+    frames_dir: str,
+    output_path: str,
+    preset_name: str = "STANDARD",
+    client_profile_name: str = None
+) → bool</code></pre>
+                <p><strong>Paramètres:</strong></p>
+                <ul>
+                    <li><code>frames_dir</code>: Chemin dossier frames PNG</li>
+                    <li><code>output_path</code>: Chemin sortie MP4</li>
+                    <li><code>preset_name</code>: Preset Cinema Rig (défaut: "STANDARD")</li>
+                    <li><code>client_profile_name</code>: Profil client optionnel</li>
+                </ul>
+                <p><strong>Comportement:</strong></p>
+                <ol>
+                    <li>Récupère configuration preset via <code>get_preset(preset_name)</code></li>
+                    <li>Applique paramètres: bitrate, FFmpeg preset, résolution</li>
+                    <li>Active effets selon preset</li>
+                    <li>Lance export FFmpeg avec paramètres optimisés</li>
+                    <li>Retourne True si succès, False sinon</li>
+                </ol>
+
+                <h3>Call Chain</h3>
+                <pre><code>script.py (Mode PRESTIGE)
+  → menu_cinema_rig_preset()
+  → export_prestige_4k(preset_name="CINEMA")
+    → get_preset("CINEMA")
+    → export_video_4k(bitrate=80, ffmpeg_preset="slow")
+      → FFmpeg CLI execution</code></pre>
+            </section>
+
+            <section id="i18n">
+                <h2>6. Intégration i18n</h2>
+                <p>
+                    Le système Cinema Rig intègre <strong>120 traductions</strong> (30 clés × 4 langues):
+                </p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Langue</th>
+                            <th>Code</th>
+                            <th>Fichier</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>🇫🇷 Français</td>
+                            <td>FR</td>
+                            <td><code>languages/fr.json</code></td>
+                        </tr>
+                        <tr>
+                            <td>🇬🇧 Anglais</td>
+                            <td>EN</td>
+                            <td><code>languages/en.json</code></td>
+                        </tr>
+                        <tr>
+                            <td>🇨🇳 Chinois</td>
+                            <td>ZH</td>
+                            <td><code>languages/zh.json</code></td>
+                        </tr>
+                        <tr>
+                            <td>🇷🇺 Russe</td>
+                            <td>RU</td>
+                            <td><code>languages/ru.json</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Clés Traduites</h3>
+                <ul>
+                    <li>Noms presets: <code>preset_eco_name</code>, <code>preset_standard_name</code>, etc.</li>
+                    <li>Descriptions: <code>preset_eco_desc</code>, etc.</li>
+                    <li>Effets: <code>effect_gyro</code>, <code>effect_cinema_rig</code>, etc.</li>
+                    <li>Avertissements: <code>warning_cinema</code>, <code>warning_ultra</code></li>
+                    <li>Messages UI: <code>menu_title</code>, <code>menu_cancel</code>, etc.</li>
+                </ul>
+            </section>
+
+            <section id="tests">
+                <h2>7. Tests et Validation</h2>
+                <h3>Phase P6.5 - Tests de Régression</h3>
+                <p><strong>Fichier:</strong> <code>test_phase_p6_prestige_regression.py</code> (629 lignes)</p>
+                <p><strong>Résultats:</strong> <span class="badge success">5/5 tests PASS (100%)</span></p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Test</th>
+                            <th>Description</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>TEST-1</td>
+                            <td>Configuration presets valide</td>
+                            <td><span class="badge success">PASS</span></td>
+                        </tr>
+                        <tr>
+                            <td>TEST-2</td>
+                            <td>Activation effets correcte</td>
+                            <td><span class="badge success">PASS</span></td>
+                        </tr>
+                        <tr>
+                            <td>TEST-3</td>
+                            <td>STANDARD = Legacy (pixel-perfect)</td>
+                            <td><span class="badge success">PASS ⭐</span></td>
+                        </tr>
+                        <tr>
+                            <td>TEST-4</td>
+                            <td>Modules non-régression intacts</td>
+                            <td><span class="badge success">PASS</span></td>
+                        </tr>
+                        <tr>
+                            <td>TEST-5</td>
+                            <td>Traductions i18n complètes</td>
+                            <td><span class="badge success">PASS</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Contraintes Validées</h3>
+                <ul>
+                    <li>✅ STANDARD preset = Exact legacy behavior</li>
+                    <li>✅ Zero breaking change</li>
+                    <li>✅ Mode Supérieur non impacté</li>
+                    <li>✅ AI Fortress non impacté</li>
+                    <li>✅ Phase P5 (Social) non impactée</li>
+                    <li>✅ Privacy Manager intact</li>
+                    <li>✅ Backward compatibility 100%</li>
+                    <li>✅ i18n complet 4 langues</li>
+                    <li>✅ Export 4K/8K fonctionnel</li>
+                </ul>
+            </section>
+
+            <section id="migration">
+                <h2>8. Migration et Compatibilité</h2>
+                <div class="alert success">
+                    <h3>✅ Aucune Migration Requise</h3>
+                    <p>
+                        Le système Cinema Rig est <strong>100% backward compatible</strong>. 
+                        Si vous ne faites rien, le comportement reste identique à avant Phase P6.
+                    </p>
+                </div>
+
+                <h3>Comportement par Défaut</h3>
+                <ul>
+                    <li>Si aucun preset choisi → Utilise automatiquement <strong>STANDARD</strong></li>
+                    <li>STANDARD = Comportement legacy exact (validation pixel-perfect)</li>
+                    <li>Tous les anciens paramètres fonctionnent toujours</li>
+                    <li>Aucun code client à modifier</li>
+                </ul>
+
+                <h3>Fallback Mechanisms</h3>
+                <ul>
+                    <li>Si <code>cinema_rig_config.py</code> absent → Fallback legacy parameters</li>
+                    <li>Si preset invalide → Fallback STANDARD</li>
+                    <li>Si RAM insuffisante → Avertissement mais continue avec preset demandé</li>
+                    <li>Si GPU manquant (ULTRA) → Avertissement + recommandation downgrade</li>
+                </ul>
+            </section>
+
+            <section id="certification">
+                <h2>9. Certification Production</h2>
+                <div class="alert success">
+                    <h3>✅ PHASE P6 CERTIFIÉE PRODUCTION READY</h3>
+                    <ul>
+                        <li>✅ Implémentation complète (P6.1-P6.4)</li>
+                        <li>✅ Tests validation complets (P6.5 - 5/5 pass)</li>
+                        <li>✅ Documentation exhaustive (P6.6 - 6 fichiers)</li>
+                        <li>✅ Zéro breaking change</li>
+                        <li>✅ Zéro régression</li>
+                        <li>✅ 100% backward compatible</li>
+                    </ul>
+                </div>
+
+                <h3>Métriques Phase P6</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Métrique</th>
+                            <th>Valeur</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Code ajouté</td>
+                            <td>~1609 lignes</td>
+                        </tr>
+                        <tr>
+                            <td>Documentation</td>
+                            <td>~2500 lignes</td>
+                        </tr>
+                        <tr>
+                            <td>Tests</td>
+                            <td>11 tests (5 régression + 6 docs)</td>
+                        </tr>
+                        <tr>
+                            <td>Traductions i18n</td>
+                            <td>120 (30 clés × 4 langues)</td>
+                        </tr>
+                        <tr>
+                            <td>Fichiers créés</td>
+                            <td>11</td>
+                        </tr>
+                        <tr>
+                            <td>Fichiers modifiés</td>
+                            <td>7</td>
+                        </tr>
+                        <tr>
+                            <td>Breaking changes</td>
+                            <td><strong>0</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Régressions</td>
+                            <td><strong>0</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+
+        <footer>
+            <p><strong>UNIVERSAL - DroneXtreme AI Engine</strong></p>
+            <p>Phase P6.7 - Documentation HTML Statique</p>
+            <p>Version 2.0.0 • Date: 2025-11-19 • Statut: Production Ready ✅</p>
+        </footer>
+    </div>
+</body>
+</html>

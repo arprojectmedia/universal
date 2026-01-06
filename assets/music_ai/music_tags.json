@@ -1,0 +1,100 @@
+{
+  "palace": {
+    "tags": ["luxury", "piano", "strings", "ambient", "soft_chill", "classical"],
+    "mood": "hyper_luxe",
+    "tone": "calme",
+    "description": "Musique élégante et raffinée pour établissements de luxe",
+    "avoid": ["rap", "hip_hop", "trap", "hard_rock", "metal", "techno_hard", "dubstep", "aggressive", "explicit", "rnb"]
+  },
+  "spa": {
+    "tags": ["zen", "water", "relax", "ambient_soft", "nature", "meditation"],
+    "mood": "relaxation",
+    "tone": "calme",
+    "description": "Ambiance zen et apaisante pour espaces bien-être",
+    "avoid": ["rap", "hip_hop", "trap", "hard_rock", "metal", "techno_hard", "dubstep", "aggressive", "explicit", "energetic"]
+  },
+  "resto_gastro": {
+    "tags": ["soft_jazz", "acoustic", "calm_piano", "bossa_nova", "classical_light"],
+    "mood": "dining",
+    "tone": "calme",
+    "description": "Musique d'ambiance raffinée pour gastronomie",
+    "avoid": ["rap", "hip_hop", "trap", "hard_rock", "metal", "techno_hard", "dubstep", "aggressive", "explicit"]
+  },
+  "fast_food": {
+    "tags": ["pop_upbeat", "commercial_friendly", "radio_hits", "energetic_soft"],
+    "mood": "commercial",
+    "tone": "dynamique_soft",
+    "description": "Musique dynamique et commerciale pour restauration rapide",
+    "avoid": ["explicit", "aggressive", "dark"]
+  },
+  "salon_coiffure": {
+    "tags": ["modern_soft", "chill_pop_instrumental", "indie_pop", "electro_soft"],
+    "mood": "contemporary",
+    "tone": "dynamique_soft",
+    "description": "Ambiance moderne et tendance pour salons de coiffure",
+    "avoid": ["hard_rock", "metal", "aggressive", "explicit"]
+  },
+  "salle_sport": {
+    "tags": ["energetic", "workout", "edm_soft", "rock_motivational", "hip_hop_instrumental"],
+    "mood": "motivation",
+    "tone": "energique",
+    "description": "Musique énergisante pour salle de sport et fitness",
+    "avoid": ["calm", "zen", "meditation", "ambient", "explicit"]
+  },
+  "garage_auto": {
+    "tags": ["rock_soft", "indie", "alternative", "blues_modern"],
+    "mood": "workshop",
+    "tone": "dynamique_soft",
+    "description": "Ambiance rock et dynamique pour garages automobiles",
+    "avoid": ["classical", "zen", "meditation", "explicit"]
+  },
+  "tattoo": {
+    "tags": ["rock_alternative", "indie", "punk_soft", "metal_soft", "urban_instrumental"],
+    "mood": "edgy",
+    "tone": "dynamique",
+    "description": "Musique alternative et urbaine pour studios de tatouage",
+    "avoid": ["classical", "zen", "meditation", "children", "explicit_heavy"]
+  },
+  "streetwear": {
+    "tags": ["hip_hop_instrumental", "trap_soft", "urban", "electronic_modern", "rnb_instrumental"],
+    "mood": "urban",
+    "tone": "urban",
+    "description": "Musique urbaine et moderne pour boutiques streetwear",
+    "avoid": ["classical", "jazz_traditional", "country", "explicit"]
+  },
+  "hotel": {
+    "tags": ["lounge", "soft_piano", "ambient", "jazz_soft"],
+    "mood": "hospitality",
+    "tone": "calme",
+    "description": "Ambiance accueillante pour hôtellerie",
+    "avoid": ["rap", "hip_hop", "trap", "hard_rock", "metal", "aggressive", "explicit"]
+  },
+  "boutique": {
+    "tags": ["soft_pop_instrumental", "acoustic_light", "indie_soft"],
+    "mood": "shopping",
+    "tone": "dynamique_soft",
+    "description": "Musique légère pour boutiques haut de gamme",
+    "avoid": ["hard_rock", "metal", "aggressive", "explicit"]
+  },
+  "luxe": {
+    "tags": ["cinematic_soft", "deep_ambient", "classical_modern", "piano_luxury"],
+    "mood": "premium",
+    "tone": "hyper_luxe",
+    "description": "Musique cinématographique pour marques de luxe",
+    "avoid": ["rap", "hip_hop", "trap", "hard_rock", "metal", "aggressive", "explicit"]
+  },
+  "coiffeur": {
+    "tags": ["modern_soft", "chill_pop_instrumental", "indie_pop", "electro_soft"],
+    "mood": "contemporary",
+    "tone": "dynamique_soft",
+    "description": "Ambiance moderne et tendance pour salons de coiffure",
+    "avoid": ["hard_rock", "metal", "aggressive", "explicit"]
+  },
+  "default": {
+    "tags": ["ambient", "soft_instrumental", "calm", "acoustic"],
+    "mood": "neutral",
+    "tone": "calme",
+    "description": "Ambiance neutre et professionnelle",
+    "avoid": ["explicit", "aggressive", "extreme"]
+  }
+}

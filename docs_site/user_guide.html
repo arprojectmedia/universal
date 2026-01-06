@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide Utilisateur - UNIVERSAL Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📖 Guide Utilisateur Cinema Rig</h1>
+            <p class="tagline">Choisir et Utiliser les Presets - Mode PRESTIGE</p>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="cinema_rig.html">Cinema Rig</a></li>
+                <li><a href="presets.html">Presets</a></li>
+                <li><a href="user_guide.html" class="active">Guide Utilisateur</a></li>
+                <li><a href="tech_doc.html">Documentation Technique</a></li>
+                <li><a href="changelog.html">Changelog</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <section id="introduction">
+                <h2>Bienvenue dans le Cinema Rig</h2>
+                <p>
+                    Ce guide vous explique <strong>comment choisir et utiliser les presets</strong> du système Cinema Rig 
+                    pour obtenir la meilleure qualité vidéo selon vos besoins.
+                </p>
+                <div class="alert info">
+                    <strong>💡 Principe Simple :</strong> Plus le preset est élevé, plus la qualité est grande... 
+                    mais plus le rendu est long !
+                </div>
+            </section>
+
+            <section id="choisir-preset">
+                <h2>🎯 Quel Preset Choisir ?</h2>
+                
+                <h3>Par Type de Projet</h3>
+                <div class="preset-card eco">
+                    <h4>🟢 ECO - Pour Tests et Preview</h4>
+                    <ul>
+                        <li><strong>Story Instagram/TikTok</strong> (visionnage mobile)</li>
+                        <li><strong>Test composition</strong> avant rendu final</li>
+                        <li><strong>Validation rapide</strong> d'une idée</li>
+                        <li><strong>Machines limitées</strong> (4 GB RAM)</li>
+                    </ul>
+                    <p><strong>Rendu :</strong> ~1-2 minutes pour 2 min de vidéo</p>
+                </div>
+
+                <div class="preset-card standard">
+                    <h4>🔵 STANDARD - Production Quotidienne ⭐</h4>
+                    <ul>
+                        <li><strong>Vidéos réseaux sociaux</strong> (YouTube, Facebook)</li>
+                        <li><strong>Portfolio personnel</strong></li>
+                        <li><strong>Vidéos 4K standard</strong></li>
+                        <li><strong>Mode actuel</strong> (comportement avant Phase P6)</li>
+                    </ul>
+                    <p><strong>Rendu :</strong> ~4-6 minutes pour 2 min de vidéo</p>
+                    <div class="alert warning">
+                        <strong>⚠️ BASELINE :</strong> C'est le preset par défaut. Si vous ne choisissez rien, 
+                        c'est celui-ci qui sera utilisé.
+                    </div>
+                </div>
+
+                <div class="preset-card cinema">
+                    <h4>🟡 CINEMA - Production Professionnelle</h4>
+                    <ul>
+                        <li><strong>Publicité TV/Web</strong></li>
+                        <li><strong>YouTube Premium</strong> (contenu haute qualité)</li>
+                        <li><strong>Documentaire</strong></li>
+                        <li><strong>Projets clients payants</strong></li>
+                    </ul>
+                    <p><strong>Rendu :</strong> ~8-15 minutes pour 2 min de vidéo</p>
+                    <p><strong>Effets complets :</strong> Cinema Rig, Golden Hour, LUT, HDR, Film Grain</p>
+                </div>
+
+                <div class="preset-card ultra">
+                    <h4>🔴 ULTRA - Qualité Maximale</h4>
+                    <ul>
+                        <li><strong>Festival de cinéma</strong></li>
+                        <li><strong>Projection grand écran</strong></li>
+                        <li><strong>Archivage master professionnel</strong></li>
+                        <li><strong>Calibrage ultra-fin</strong></li>
+                    </ul>
+                    <p><strong>Rendu :</strong> ~20-30 minutes pour 2 min de vidéo</p>
+                    <p><strong>Tous effets :</strong> CINEMA + Motion Blur + DOF + Export 8K</p>
+                    <div class="alert danger">
+                        <strong>🚨 ATTENTION :</strong> GPU obligatoire + 32 GB RAM minimum !
+                    </div>
+                </div>
+
+                <h3>Par Configuration Matérielle</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Votre Machine</th>
+                            <th>Presets Recommandés</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>4 GB RAM, CPU standard</strong></td>
+                            <td><span class="badge success">ECO</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>8 GB RAM, CPU correct</strong></td>
+                            <td><span class="badge success">ECO</span> <span class="badge info">STANDARD</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>16 GB RAM, CPU puissant</strong></td>
+                            <td><span class="badge success">ECO</span> <span class="badge info">STANDARD</span> <span class="badge warning">CINEMA</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>32 GB RAM + GPU</strong></td>
+                            <td>Tous presets (incluant <span class="badge danger">ULTRA</span>)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="utilisation">
+                <h2>🎮 Comment Utiliser les Presets</h2>
+                
+                <h3>Méthode 1 : Menu Interactif (Recommandé)</h3>
+                <ol>
+                    <li>Lancez UNIVERSAL et sélectionnez <strong>Mode PRESTIGE</strong></li>
+                    <li>Le menu Cinema Rig s'affiche automatiquement</li>
+                    <li>Choisissez votre preset (1-4) :
+                        <ul>
+                            <li><code>1</code> : ECO</li>
+                            <li><code>2</code> : STANDARD ⭐</li>
+                            <li><code>3</code> : CINEMA</li>
+                            <li><code>4</code> : ULTRA</li>
+                        </ul>
+                    </li>
+                    <li>Le système vérifie votre configuration (RAM/GPU)</li>
+                    <li>Si compatible, le preset est appliqué</li>
+                    <li>Continuez normalement avec le Mode PRESTIGE</li>
+                </ol>
+
+                <div class="alert info">
+                    <strong>Exemple d'écran :</strong>
+                    <pre><code>╔════════════════════════════════════════╗
+║   CINEMA RIG - CHOIX PRESET            ║
+╠════════════════════════════════════════╣
+║ 1. 🟢 ECO       (FHD, rapide)          ║
+║ 2. 🔵 STANDARD  (4K, baseline) ⭐      ║
+║ 3. 🟡 CINEMA    (4K, pro)              ║
+║ 4. 🔴 ULTRA     (8K, festival)         ║
+║ 0. Annuler                             ║
+╚════════════════════════════════════════╝
+Votre choix: _</code></pre>
+                </div>
+
+                <h3>Méthode 2 : Par Défaut (Sans Menu)</h3>
+                <p>
+                    Si vous <strong>ne faites rien</strong>, le système utilise automatiquement 
+                    le preset <strong>STANDARD</strong> (comportement actuel Mode PRESTIGE).
+                </p>
+                <div class="alert success">
+                    <strong>✅ Zero Breaking Change :</strong> Si vous ignorez le menu Cinema Rig, 
+                    tout fonctionne comme avant Phase P6.
+                </div>
+            </section>
+
+            <section id="estimations">
+                <h2>⏱️ Temps de Rendu Estimés</h2>
+                <p><strong>Base :</strong> Vidéo 2 minutes, machine 16 GB RAM, CPU moderne</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Preset</th>
+                            <th>Machine Moyenne</th>
+                            <th>Machine Puissante</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>🟢 ECO</strong></td>
+                            <td>~1 min</td>
+                            <td>~30 sec</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🔵 STANDARD</strong></td>
+                            <td>~2 min</td>
+                            <td>~1 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🟡 CINEMA</strong></td>
+                            <td>~8 min</td>
+                            <td>~4 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🔴 ULTRA</strong></td>
+                            <td>~20-30 min</td>
+                            <td>~10-15 min</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p><strong>Facteurs d'influence :</strong> CPU, RAM, GPU, disque SSD/HDD, complexité scène</p>
+            </section>
+
+            <section id="tailles">
+                <h2>💾 Tailles Fichiers Estimées</h2>
+                <p><strong>Pour une vidéo de 2 minutes :</strong></p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Preset</th>
+                            <th>Taille Approx.</th>
+                            <th>Détail</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>🟢 ECO</strong></td>
+                            <td>~50 MB</td>
+                            <td>1920×1080, 25 Mbps</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🔵 STANDARD</strong></td>
+                            <td>~110 MB</td>
+                            <td>3840×2160, 55 Mbps</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🟡 CINEMA</strong></td>
+                            <td>~160 MB</td>
+                            <td>3840×2160, 80 Mbps</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🔴 ULTRA</strong></td>
+                            <td>~500 MB</td>
+                            <td>7680×4320, 250 Mbps</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="effets">
+                <h2>🎨 Effets Visuels Expliqués</h2>
+                <h3>Stabilisation Gyro</h3>
+                <p>Compense les tremblements de caméra. Plus le preset est élevé, plus la stabilisation est agressive.</p>
+
+                <h3>Cinema Rig</h3>
+                <p>Ajoute de subtils micro-mouvements organiques pour un rendu moins "numérique", plus "film".</p>
+
+                <h3>Golden Hour</h3>
+                <p>Simule l'éclairage doré du lever/coucher de soleil. Tons chauds, ambiance cinéma.</p>
+
+                <h3>LUT Cinéma</h3>
+                <p>Applique une table de correspondance des couleurs (Look-Up Table) pour un look cinématographique.</p>
+
+                <h3>Motion Blur</h3>
+                <p>Flou de mouvement réaliste (comme une vraie caméra). Très gourmand en calcul.</p>
+
+                <h3>Depth of Field (DOF)</h3>
+                <p>Flou d'arrière-plan (effet bokeh) pour mettre en valeur le sujet.</p>
+
+                <h3>HDR Weather</h3>
+                <p>Ajuste dynamiquement l'exposition selon la météo détectée (nuages, soleil).</p>
+
+                <h3>Film Grain</h3>
+                <p>Grain organique type pellicule Kodak. Donne un aspect "film argentique".</p>
+            </section>
+
+            <section id="faq">
+                <h2>❓ Questions Fréquentes (FAQ)</h2>
+                
+                <h3>Q1: Puis-je changer de preset entre deux vidéos ?</h3>
+                <p><strong>R:</strong> Oui ! À chaque activation du Mode PRESTIGE, vous choisissez le preset.</p>
+
+                <h3>Q2: Le preset STANDARD est-il vraiment identique à avant ?</h3>
+                <p><strong>R:</strong> Oui, garanti à 100%. Il a été testé pixel-par-pixel (voir Phase P6.5).</p>
+
+                <h3>Q3: Puis-je utiliser CINEMA sans Golden Hour ?</h3>
+                <p><strong>R:</strong> Les presets sont prédéfinis. Pour des configurations personnalisées, contactez le support technique.</p>
+
+                <h3>Q4: ULTRA plante mon PC, que faire ?</h3>
+                <p><strong>R:</strong> ULTRA nécessite GPU + 32 GB RAM. Si vous n'avez pas cette configuration, utilisez CINEMA ou STANDARD.</p>
+
+                <h3>Q5: Est-ce que ECO fait gagner beaucoup de temps ?</h3>
+                <p><strong>R:</strong> Oui ! ECO est environ 2× plus rapide que STANDARD. Parfait pour valider une idée rapidement.</p>
+
+                <h3>Q6: Puis-je faire de l'export 8K avec CINEMA ?</h3>
+                <p><strong>R:</strong> Non, l'export 8K est réservé à ULTRA (nécessite GPU). CINEMA exporte en 4K.</p>
+
+                <h3>Q7: Les presets fonctionnent-ils avec Mode Supérieur ?</h3>
+                <p><strong>R:</strong> Non, les presets Cinema Rig sont <strong>exclusifs au Mode PRESTIGE</strong> (drone, vidéos 4K/8K).</p>
+
+                <h3>Q8: Comment savoir quel preset a été utilisé ?</h3>
+                <p><strong>R:</strong> Dans les logs de rendu, vous verrez "Preset: CINEMA" (par exemple).</p>
+
+                <h3>Q9: Que se passe-t-il si j'annule le menu preset ?</h3>
+                <p><strong>R:</strong> Le système utilise automatiquement STANDARD (comportement par défaut).</p>
+            </section>
+
+            <section id="avertissements">
+                <h2>⚠️ Avertissements Importants</h2>
+                
+                <div class="alert warning">
+                    <h3>Preset CINEMA (🟡)</h3>
+                    <ul>
+                        <li>⏱️ Rendu ~4× plus lent que STANDARD</li>
+                        <li>💾 Fichiers plus lourds (~80 MB/min vs ~55 MB/min)</li>
+                        <li>🖥️ Recommandé: 16 GB RAM minimum</li>
+                    </ul>
+                </div>
+
+                <div class="alert danger">
+                    <h3>Preset ULTRA (🔴)</h3>
+                    <ul>
+                        <li>🚨 GPU <strong>OBLIGATOIRE</strong> (NVIDIA RTX ou AMD Radeon)</li>
+                        <li>🚨 32 GB RAM <strong>MINIMUM</strong></li>
+                        <li>⏱️ Rendu ~10× plus lent (patience !)</li>
+                        <li>💾 Fichiers <strong>très lourds</strong> (~250 MB/min)</li>
+                        <li>🔥 Ventilation PC importante (calculs intensifs)</li>
+                    </ul>
+                    <p><strong>Si vous n'êtes pas sûr, commencez par STANDARD ou CINEMA.</strong></p>
+                </div>
+            </section>
+
+            <section id="conseils">
+                <h2>🎓 Conseils d'Expert</h2>
+                
+                <h3>Pour Débutants</h3>
+                <ol>
+                    <li>Commencez par <strong>STANDARD</strong> (ce que vous connaissez déjà)</li>
+                    <li>Faites des tests avec <strong>ECO</strong> pour valider vos compositions rapidement</li>
+                    <li>Passez à <strong>CINEMA</strong> quand vous êtes à l'aise</li>
+                </ol>
+
+                <h3>Pour Intermédiaires</h3>
+                <ol>
+                    <li>Utilisez <strong>ECO</strong> pour tests, <strong>CINEMA</strong> pour rendus finaux</li>
+                    <li>Comparez STANDARD vs CINEMA sur une même scène pour voir la différence</li>
+                    <li>N'utilisez ULTRA que si vraiment nécessaire (festivals, archivage)</li>
+                </ol>
+
+                <h3>Pour Experts</h3>
+                <ol>
+                    <li>Créez des workflows optimisés (ECO → validation → CINEMA → livraison)</li>
+                    <li>Combinez presets avec post-traitement DaVinci Resolve / Premiere Pro</li>
+                    <li>Exportez en ULTRA pour archivage, puis transcodez en versions allégées</li>
+                </ol>
+            </section>
+
+            <section id="resume">
+                <h2>🎉 Résumé Rapide</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Si vous voulez...</th>
+                            <th>Utilisez...</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Tester rapidement</td>
+                            <td><span class="badge success">ECO</span></td>
+                        </tr>
+                        <tr>
+                            <td>Continuer comme avant</td>
+                            <td><span class="badge info">STANDARD</span></td>
+                        </tr>
+                        <tr>
+                            <td>Faire une vidéo pro YouTube</td>
+                            <td><span class="badge warning">CINEMA</span></td>
+                        </tr>
+                        <tr>
+                            <td>Participer à un festival</td>
+                            <td><span class="badge danger">ULTRA</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="alert success">
+                    <strong>Par défaut, ne faites rien = STANDARD (mode actuel).</strong>
+                </div>
+            </section>
+
+            <section id="support">
+                <h2>📞 Support</h2>
+                <p><strong>Besoin d'aide ?</strong></p>
+                <ul>
+                    <li>📧 Email: support@dronextreme.ai</li>
+                    <li>💬 Discord: https://discord.gg/dronextreme</li>
+                    <li>📚 Documentation technique: <a href="tech_doc.html">Voir ici</a></li>
+                </ul>
+                <p><strong>Signaler un bug :</strong></p>
+                <ul>
+                    <li>GitHub Issues: https://github.com/dronextreme/universal/issues</li>
+                    <li>Incluez: preset utilisé, logs, configuration machine</li>
+                </ul>
+            </section>
+        </main>
+
+        <footer>
+            <p><strong>UNIVERSAL - DroneXtreme AI Engine</strong></p>
+            <p>Phase P6.7 - Documentation HTML Statique</p>
+            <p>Version 2.0.0 • Date: 2025-11-19 • Statut: Production Ready ✅</p>
+        </footer>
+    </div>
+</body>
+</html>

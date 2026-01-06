@@ -1,0 +1,270 @@
+{
+  "app": {
+    "title": "UNIVERSAL PRO",
+    "tagline": "人类赋能的机器"
+  },
+  "menu": {
+    "dashboard": "仪表板",
+    "new_project": "新建项目",
+    "my_projects": "我的项目",
+    "history": "历史记录",
+    "training": "培训与教程",
+    "support": "帮助与支持",
+    "settings": "设置",
+    "integrations": "集成与API",
+    "activation": "激活许可证"
+  },
+  "header": {
+    "version": "版本",
+    "license": "许可证",
+    "valid_until": "有效期至"
+  },
+  "client": {
+    "license": {
+      "status": "您的许可证状态",
+      "type": "许可证类型",
+      "renewal": "续订",
+      "devices": "已使用设备",
+      "client_name": "客户",
+      "manage_devices": "管理我的设备",
+      "status_active": "激活",
+      "status_expired": "已过期",
+      "status_suspended": "已暂停"
+    },
+    "modes": {
+      "title": "Universal模式",
+      "superior": "卓越",
+      "superior_desc": "高质量，优化处理时间",
+      "prestige": "尊享",
+      "prestige_desc": "最高质量，高级处理",
+      "lite": "轻量",
+      "lite_desc": "快速高效，适合测试",
+      "tip": "提示",
+      "tip_text": "您可以随时更改模式。某些模式可能仅限特定许可证使用。",
+      "current_mode": "当前模式"
+    },
+    "activity": {
+      "title": "活动与更新",
+      "recent_activity": "最近活动",
+      "projects_processed": "已处理项目",
+      "total_exports": "总导出数",
+      "avg_time": "平均时间/项目",
+      "last_export": "最后导出",
+      "updates": "更新",
+      "installed_version": "已安装版本",
+      "status": "状态",
+      "check_updates": "检查更新",
+      "system_up_to_date": "系统是最新的",
+      "update_available": "有可用更新",
+      "checking": "检查中..."
+    },
+    "modules": {
+      "name": "模块",
+      "status": "状态",
+      "loading": "加载中..."
+    }
+  },
+  "integrations": {
+    "title": "集成与API",
+    "subtitle": "管理您的API密钥和附加模块",
+    "openai_key": "OpenAI / ChatGPT API密钥",
+    "openai_key_placeholder": "sk-...",
+    "openai_key_required": "AI功能所需",
+    "secondary_key": "辅助API密钥",
+    "secondary_key_placeholder": "可选密钥",
+    "secondary_key_optional": "可选（Anthropic、Google AI Studio等）",
+    "provider_name": "提供商名称",
+    "provider_name_placeholder": "例如：Anthropic、Google AI Studio",
+    "save_keys": "保存我的API密钥",
+    "keys_saved": "API密钥保存成功（AES-256加密）",
+    "keys_error": "保存API密钥时出错",
+    "openai_key_invalid": "OpenAI密钥必须以'sk-'开头",
+    "encryption_notice": "🔒 所有密钥均使用AES-256加密并本地存储",
+    "no_cloud": "密钥永远不会发送到外部云"
+  },
+  "modules": {
+    "title": "附加模块",
+    "subtitle": "可用的高级API集成",
+    "status": {
+      "locked": "已锁定",
+      "active": "激活",
+      "available": "可用"
+    },
+    "button": {
+      "unlock": "解锁",
+      "configure": "配置",
+      "active": "激活"
+    },
+    "unlock": {
+      "modal_title": "高级模块",
+      "modal_message": "请联系AR-Project以激活此模块。",
+      "contact_info": "📧 电子邮件：contact@ar-project.fr",
+      "close": "关闭"
+    },
+    "list": {
+      "anthropic": "Anthropic Claude API",
+      "anthropic_desc": "访问Claude模型（3.5 Sonnet、Opus）",
+      "google_ai": "Google AI（Gemini）",
+      "google_ai_desc": "Gemini Pro和Ultra API",
+      "azure_openai": "Azure OpenAI",
+      "azure_openai_desc": "通过Azure基础设施使用OpenAI",
+      "elevenlabs": "ElevenLabs Voice AI",
+      "elevenlabs_desc": "超逼真语音合成",
+      "huggingface": "HuggingFace Inference API",
+      "huggingface_desc": "访问数千个开源模型",
+      "stability_ai": "Stability AI（Stable Diffusion）",
+      "stability_ai_desc": "AI图像生成",
+      "aws_bedrock": "AWS Bedrock",
+      "aws_bedrock_desc": "通过AWS使用AI模型",
+      "ibm_watson": "IBM Watson X",
+      "ibm_watson_desc": "IBM企业AI套件"
+    }
+  },
+  "footer": {
+    "need_help": "需要帮助？",
+    "quick_start": "快速入门指南",
+    "faq": "Universal常见问题",
+    "contact_support": "联系支持"
+  },
+  "modal": {
+    "coming_soon": "功能开发中",
+    "coming_soon_message": "此功能即将推出。",
+    "close": "关闭"
+  },
+  "notifications": {
+    "mode_changed": "模式更改成功",
+    "error_changing_mode": "更改模式时出错",
+    "error_loading_data": "加载数据时出错",
+    "update_check_error": "无法检查更新"
+  },
+  "language": {
+    "select": "语言"
+  },
+  "premium_modules": {
+    "music_ai": {
+      "name": "Music AI",
+      "description": "AI音乐生成和应用，适应情绪"
+    },
+    "warm_glow_luxe": {
+      "name": "Warm Glow Luxe",
+      "description": "专业温暖光晕效果，营造温馨氛围"
+    },
+    "hotel_atmosphere_ai": {
+      "name": "Hotel Atmosphere AI",
+      "description": "智能酒店氛围检测和自动调整"
+    },
+    "cinematone_depth_plus": {
+      "name": "CinemaTone Depth Plus",
+      "description": "电影级调色，具有高级深度管理"
+    },
+    "premium_sharpness_3d": {
+      "name": "Premium Sharpness 3D",
+      "description": "专业3D锐化，具有深度分析"
+    },
+    "slow_motion_reconstruct_ai": {
+      "name": "Slow Motion Reconstruct AI",
+      "description": "AI智能重建超流畅慢动作"
+    }
+  },
+  "history": {
+    "table": {
+      "project": "项目",
+      "last_run": "上次执行",
+      "status": "状态",
+      "exports": "导出",
+      "never": "从未",
+      "done": "已完成",
+      "pending": "进行中"
+    }
+  },
+  "status": {
+    "error": "加载错误"
+  },
+  "projects": {
+    "empty": "暂无项目",
+    "create": "创建项目",
+    "no_description": "无描述",
+    "created": "创建:",
+    "status": "状态:",
+    "done": "已完成",
+    "pending": "进行中",
+    "exports": "导出:",
+    "view": "查看",
+    "process": "处理"
+  },
+  "new_project": {
+    "name_label": "项目名称 *",
+    "name_placeholder": "例如：无人机视频 巴黎2025",
+    "description_label": "描述",
+    "description_placeholder": "项目描述（可选）",
+    "type_label": "项目类型",
+    "type_video": "视频",
+    "type_image": "图片",
+    "type_drone": "无人机",
+    "type_candlelight": "烛光",
+    "cancel": "取消",
+    "create": "创建项目",
+    "success": "项目创建成功！",
+    "unknown_error": "未知错误",
+    "create_error": "创建项目时出错"
+  },
+  "project_detail": {
+    "title": "项目",
+    "back": "← 返回项目",
+    "status": "状态",
+    "exports": "导出",
+    "created": "创建",
+    "process_file": "📤 处理文件",
+    "drop_here": "拖拽文件到此",
+    "or_click": "或点击选择",
+    "selected_file": "已选文件",
+    "done": "✅ 处理完成",
+    "process_another": "处理另一个文件",
+    "process_image": "🖼️ 处理图片",
+    "process_video": "🎬 处理视频",
+    "process_candlelight": "🕯️ 烛光",
+    "process_drone": "🚁 无人机视觉AI",
+    "no_description": "无描述",
+    "status_done": "已完成",
+    "status_pending": "进行中",
+    "select_file": "请选择文件",
+    "unknown_error": "未知错误",
+    "process_error": "处理错误"
+  },
+  "training": {
+    "welcome": "欢迎来到 Universal Pro 培训中心",
+    "intro": "通过我们的分步培训，发现如何充分利用 Universal Pro。每个模块都旨在让您快速自主，无论您是初学者还是高级用户。",
+    "tip": "💡 提示：首次使用请从“快速入门”开始，然后根据需要探索 Superior 和 Prestige 模式。",
+    "modules_title": "可用培训模块",
+    "quickstart_title": "快速入门",
+    "quickstart_duration": "10分钟",
+    "level_beginner": "初学者",
+    "superior_title": "高级模式",
+    "superior_duration": "15分钟",
+    "level_intermediate": "中级",
+    "prestige_title": "尊享模式",
+    "prestige_duration": "20分钟",
+    "level_advanced": "高级",
+    "api_title": "API 集成",
+    "api_duration": "12分钟",
+    "drone_title": "无人机视觉AI",
+    "drone_duration": "18分钟",
+    "candlelight_title": "烛光模式",
+    "candlelight_duration": "15分钟",
+    "coming_soon": "即将推出",
+    "coming_color": "高级调色",
+    "coming_color_desc": "专业调色大师课",
+    "coming_music": "Music AI 工作坊",
+    "coming_music_desc": "生成并同步AI音乐",
+    "coming_golden": "黄金时刻大师课",
+    "coming_golden_desc": "打造完美黄金时刻效果",
+    "modal_learn": "您将学到什么",
+    "modal_prereq": "先决条件",
+    "modal_next": "即将推出",
+    "modal_start": "开始本次培训"
+  },
+  "action": {
+    "start": "开始",
+    "close": "关闭"
+  }
+}

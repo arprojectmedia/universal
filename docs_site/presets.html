@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presets Détaillés - UNIVERSAL Documentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Presets Détaillés</h1>
+            <p class="tagline">Comparaison Complète des 4 Presets Cinema Rig</p>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="index.html">Accueil</a></li>
+                <li><a href="cinema_rig.html">Cinema Rig</a></li>
+                <li><a href="presets.html" class="active">Presets</a></li>
+                <li><a href="user_guide.html">Guide Utilisateur</a></li>
+                <li><a href="tech_doc.html">Documentation Technique</a></li>
+                <li><a href="changelog.html">Changelog</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <section id="tableau-comparatif">
+                <h2>Tableau Comparatif Complet</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Paramètre</th>
+                            <th>🟢 ECO</th>
+                            <th>🔵 STANDARD ⭐</th>
+                            <th>🟡 CINEMA</th>
+                            <th>🔴 ULTRA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Résolution</strong></td>
+                            <td>1920×1080<br>(Full HD)</td>
+                            <td>3840×2160<br>(4K UHD)</td>
+                            <td>3840×2160<br>(4K UHD)</td>
+                            <td>7680×4320<br>(8K UHD)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>FPS</strong></td>
+                            <td>30</td>
+                            <td>24</td>
+                            <td>24</td>
+                            <td>24</td>
+                        </tr>
+                        <tr>
+                            <td><strong>RAM Requise</strong></td>
+                            <td>4 GB</td>
+                            <td>8 GB</td>
+                            <td>16 GB</td>
+                            <td>32 GB</td>
+                        </tr>
+                        <tr>
+                            <td><strong>GPU</strong></td>
+                            <td>Non requis</td>
+                            <td>Non requis</td>
+                            <td>Recommandé</td>
+                            <td><strong>OBLIGATOIRE</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bitrate 4K</strong></td>
+                            <td>25 Mbps</td>
+                            <td>55 Mbps</td>
+                            <td>80 Mbps</td>
+                            <td>120-250 Mbps</td>
+                        </tr>
+                        <tr>
+                            <td><strong>FFmpeg Preset</strong></td>
+                            <td>ultrafast / veryfast</td>
+                            <td>slow</td>
+                            <td>slow / slower</td>
+                            <td>veryslow</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Temps Rendu<br>(relatif)</strong></td>
+                            <td>×1<br>(référence)</td>
+                            <td>×2<br>(baseline)</td>
+                            <td>×4<br>(lent)</td>
+                            <td>×10<br>(très lent)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Taille Fichier<br>(2 min vidéo)</strong></td>
+                            <td>~50 MB</td>
+                            <td>~110 MB</td>
+                            <td>~160 MB</td>
+                            <td>~500 MB</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Stabilisation Gyro</strong></td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cinema Rig</strong></td>
+                            <td>❌</td>
+                            <td>❌</td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Golden Hour</strong></td>
+                            <td>❌</td>
+                            <td>❌</td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>LUT Cinéma</strong></td>
+                            <td>❌</td>
+                            <td>❌</td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>HDR Weather</strong></td>
+                            <td>❌</td>
+                            <td>❌</td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Film Grain</strong></td>
+                            <td>❌</td>
+                            <td>❌</td>
+                            <td><span class="badge success">✅</span></td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Motion Blur</strong></td>
+                            <td>❌</td>
+                            <td>❌</td>
+                            <td>❌</td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Depth of Field</strong></td>
+                            <td>❌</td>
+                            <td>❌</td>
+                            <td>❌</td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Export 8K</strong></td>
+                            <td>❌</td>
+                            <td>❌</td>
+                            <td>❌</td>
+                            <td><span class="badge success">✅</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="cas-usage">
+                <h2>Cas d'Usage Recommandés</h2>
+
+                <h3>Par Type de Projet</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Type de Projet</th>
+                            <th>Preset Recommandé</th>
+                            <th>Justification</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Story Instagram/TikTok</strong></td>
+                            <td><span class="badge success">ECO</span> ou <span class="badge info">STANDARD</span></td>
+                            <td>Visionnage mobile, compression réseau</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Reel / Short YouTube</strong></td>
+                            <td><span class="badge info">STANDARD</span></td>
+                            <td>4K standard, qualité/vitesse équilibrée</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Vidéo YouTube Premium</strong></td>
+                            <td><span class="badge warning">CINEMA</span></td>
+                            <td>Qualité professionnelle attendue</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Publicité TV/Web</strong></td>
+                            <td><span class="badge warning">CINEMA</span></td>
+                            <td>Rendu professionnel, effets complets</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Documentaire</strong></td>
+                            <td><span class="badge warning">CINEMA</span> ou <span class="badge danger">ULTRA</span></td>
+                            <td>Selon budget/calendrier</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Festival Cinéma</strong></td>
+                            <td><span class="badge danger">ULTRA</span></td>
+                            <td>Projection grand écran, qualité maximale</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Archivage Master</strong></td>
+                            <td><span class="badge danger">ULTRA</span></td>
+                            <td>Conservation qualité originale</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Test Composition</strong></td>
+                            <td><span class="badge success">ECO</span></td>
+                            <td>Preview rapide avant rendu final</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Par Configuration Matérielle</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Configuration</th>
+                            <th>Presets Compatibles</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Laptop Standard<br>(4-8 GB RAM)</strong></td>
+                            <td><span class="badge success">ECO</span> <span class="badge info">STANDARD</span></td>
+                            <td>Usage quotidien, rendu raisonnable</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Workstation<br>(16 GB RAM)</strong></td>
+                            <td><span class="badge success">ECO</span> <span class="badge info">STANDARD</span> <span class="badge warning">CINEMA</span></td>
+                            <td>Production professionnelle possible</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Workstation Pro<br>(32 GB RAM + GPU)</strong></td>
+                            <td>Tous presets</td>
+                            <td>Configuration optimale, ULTRA accessible</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sans GPU dédié</strong></td>
+                            <td><span class="badge success">ECO</span> <span class="badge info">STANDARD</span> <span class="badge warning">CINEMA</span></td>
+                            <td>ULTRA non recommandé (trop lent)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="temps-rendu">
+                <h2>Estimations Temps de Rendu</h2>
+                <p><strong>Base de calcul :</strong> Vidéo 2 minutes, workstation 16 GB RAM, CPU moderne</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Preset</th>
+                            <th>Multiplicateur</th>
+                            <th>Temps Estimé (2 min vidéo)</th>
+                            <th>Temps Estimé (10 min vidéo)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>🟢 ECO</strong></td>
+                            <td>×1</td>
+                            <td>~1-2 minutes</td>
+                            <td>~5-10 minutes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🔵 STANDARD</strong></td>
+                            <td>×2</td>
+                            <td>~4-6 minutes</td>
+                            <td>~20-30 minutes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🟡 CINEMA</strong></td>
+                            <td>×4</td>
+                            <td>~8-15 minutes</td>
+                            <td>~40-75 minutes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🔴 ULTRA</strong></td>
+                            <td>×10</td>
+                            <td>~20-30 minutes</td>
+                            <td>~100-150 minutes</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="alert info">
+                    <strong>Note :</strong> Ces estimations varient selon le CPU, la RAM, et la présence d'un GPU. 
+                    Les temps réels peuvent différer de ±30%.
+                </div>
+            </section>
+
+            <section id="tailles-fichiers">
+                <h2>Tailles Fichiers Estimées</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Preset</th>
+                            <th>Bitrate</th>
+                            <th>Taille (1 min)</th>
+                            <th>Taille (2 min)</th>
+                            <th>Taille (10 min)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>🟢 ECO</strong></td>
+                            <td>25 Mbps</td>
+                            <td>~25 MB</td>
+                            <td>~50 MB</td>
+                            <td>~250 MB</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🔵 STANDARD</strong></td>
+                            <td>55 Mbps</td>
+                            <td>~55 MB</td>
+                            <td>~110 MB</td>
+                            <td>~550 MB</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🟡 CINEMA</strong></td>
+                            <td>80 Mbps</td>
+                            <td>~80 MB</td>
+                            <td>~160 MB</td>
+                            <td>~800 MB</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🔴 ULTRA</strong></td>
+                            <td>120-250 Mbps</td>
+                            <td>~180 MB</td>
+                            <td>~360-500 MB</td>
+                            <td>~1.8-2.5 GB</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="standard-baseline">
+                <h2>⭐ STANDARD : Votre Baseline</h2>
+                <div class="alert warning">
+                    <strong>IMPORTANT - ZERO BREAKING CHANGE :</strong>
+                    <p>
+                        Le preset <strong>STANDARD</strong> reproduit <strong>EXACTEMENT</strong> le comportement 
+                        du Mode PRESTIGE avant la Phase P6.
+                    </p>
+                    <ul>
+                        <li>✅ Validation pixel par pixel (Phase P6.5, TEST-3)</li>
+                        <li>✅ Mêmes paramètres : 4K UHD, 24 fps, 55 Mbps, FFmpeg slow</li>
+                        <li>✅ Mêmes effets : Gyro + Color Grading basique</li>
+                        <li>✅ Même qualité finale garantie</li>
+                    </ul>
+                    <p>
+                        <strong>Si vous ne choisissez aucun preset</strong>, le système utilise automatiquement 
+                        <strong>STANDARD</strong> (comportement par défaut).
+                    </p>
+                </div>
+            </section>
+
+            <section id="aide-choix">
+                <h2>🎯 Aide au Choix</h2>
+                <h3>Questions Rapides</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Question</th>
+                            <th>Réponse</th>
+                            <th>Preset Recommandé</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Besoin rapide de preview ?</td>
+                            <td>Oui</td>
+                            <td><span class="badge success">ECO</span></td>
+                        </tr>
+                        <tr>
+                            <td>Production standard, pas de changement ?</td>
+                            <td>Oui</td>
+                            <td><span class="badge info">STANDARD</span></td>
+                        </tr>
+                        <tr>
+                            <td>Projet professionnel payant ?</td>
+                            <td>Oui</td>
+                            <td><span class="badge warning">CINEMA</span></td>
+                        </tr>
+                        <tr>
+                            <td>Festival ou projection grand écran ?</td>
+                            <td>Oui</td>
+                            <td><span class="badge danger">ULTRA</span></td>
+                        </tr>
+                        <tr>
+                            <td>Moins de 8 GB RAM ?</td>
+                            <td>Oui</td>
+                            <td><span class="badge success">ECO</span></td>
+                        </tr>
+                        <tr>
+                            <td>Pas de GPU dédié ?</td>
+                            <td>Oui</td>
+                            <td><span class="badge success">ECO</span> ou <span class="badge info">STANDARD</span></td>
+                        </tr>
+                        <tr>
+                            <td>Besoin export 8K ?</td>
+                            <td>Oui</td>
+                            <td><span class="badge danger">ULTRA</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+
+        <footer>
+            <p><strong>UNIVERSAL - DroneXtreme AI Engine</strong></p>
+            <p>Phase P6.7 - Documentation HTML Statique</p>
+            <p>Version 2.0.0 • Date: 2025-11-19 • Statut: Production Ready ✅</p>
+        </footer>
+    </div>
+</body>
+</html>

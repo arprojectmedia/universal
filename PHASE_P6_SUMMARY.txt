@@ -1,0 +1,230 @@
+PHASE P6 – DIAGNOSTIC ET PROPOSITION CINEMA RIG
+==============================================
+
+Date: 2025-11-18
+Statut: ✅ DIAGNOSTIC TERMINÉ – 📋 PROPOSITION PRÊTE
+
+─────────────────────────────────────────────────────────────
+OBJECTIF
+─────────────────────────────────────────────────────────────
+
+Transformer Mode PRESTIGE en Cinema Rig professionnel avec:
+- 4 presets: ECO / STANDARD / CINEMA / ULTRA
+- Configuration centralisée (cinema_rig_config.py)
+- Zéro breaking change (STANDARD = comportement actuel)
+- Warnings performance (RAM/GPU/temps)
+
+─────────────────────────────────────────────────────────────
+DIAGNOSTIC : ARCHITECTURE ACTUELLE
+─────────────────────────────────────────────────────────────
+
+INVENTAIRE FICHIERS (30+ modules):
+
+1. ORCHESTRATION CINÉMA (2 fichiers)
+   - cinema_rig.py (742 lignes) : Micro-shakes Perlin noise
+   - cinematic_engine.py (862 lignes) : Production vidéo 4K
+
+2. EFFETS CINÉMATOGRAPHIQUES (6 fichiers)
+   - golden_hour.py (493 lignes) : Éclairage golden hour
+   - lut_cinema.py (448 lignes) : LUT color grading
+   - motion_blur.py (492 lignes) : Flou de mouvement
+   - depth_of_field.py (495 lignes) : DOF/bokeh
+   - hdr_weather.py (589 lignes) : Météo HDR
+   - stabilization_gyro.py (345 lignes) : Stabilisation
+
+3. EXPORTS VIDÉO (2 fichiers)
+   - video_export_4k.py (885 lignes) : Export 4K 55 Mbps
+   - export_8k_ai.py (659 lignes) : Upscaling 8K AI
+
+4. MOTEURS DRONE (6 fichiers)
+   - drone_virtual_engine.py (708 lignes) : Génération mission
+   - drone_world_engine.py, drone_vision_ai.py, etc.
+
+5. GESTION PRESTIGE (12 fichiers)
+   - prestige_auto_enable.py (525 lignes) : Activation 17 modules
+
+FORCES:
+✅ Architecture modulaire exceptionnelle
+✅ Pipeline cinématographique complet
+✅ Effets réalistes (Perlin, optical flow, bokeh)
+✅ Hub central (video_export_4k.py)
+✅ Accessibilité (colorblind, i18n)
+
+FAIBLESSES:
+❌ Paramètres dispersés (5+ fichiers)
+❌ Presets non uniformes
+❌ Export codé en dur (bitrate, FFmpeg preset)
+❌ Activation "tout ou rien" (17 modules)
+❌ Pas de warnings performance
+
+─────────────────────────────────────────────────────────────
+PROPOSITION : 4 PRESETS CINEMA RIG
+─────────────────────────────────────────────────────────────
+
+PRESET  | RES         | EFFETS              | BITRATE | TEMPS | RAM
+─────────────────────────────────────────────────────────────────
+ECO     | 1920×1080   | Gyro (light)        | 25 Mbps | ×1    | 4 GB
+STANDARD| 3840×2160   | Gyro + Color        | 55 Mbps | ×2    | 8 GB
+CINEMA  | 3840×2160   | + Rig + GH + LUT    | 80 Mbps | ×4    | 16 GB
+ULTRA   | 7680×4320   | + Blur + DOF + 8K   | 120Mbps | ×10   | 32 GB
+
+STANDARD (DÉFAUT) = COMPORTEMENT ACTUEL EXACT:
+- Résolution 4K (3840×2160), FPS 24
+- Gyro stabilization (smoothness=30)
+- Color grading "cinema" (contrast=1.2, sat=1.1)
+- Export 55 Mbps, preset FFmpeg 'slow'
+- ✅ Zéro breaking change
+
+─────────────────────────────────────────────────────────────
+FICHIER DE CONFIGURATION CENTRALISÉ
+─────────────────────────────────────────────────────────────
+
+NOUVEAU: cinema_rig_config.py (~250 lignes)
+
+CINEMA_RIG_PRESETS = {
+    "ECO": {
+        "resolution": (1920, 1080),
+        "fps": 30,
+        "enable_gyro_stabilization": True,
+        "enable_cinema_rig": False,
+        "bitrate_4k_mbps": 25,
+        "ram_gb_required": 4,
+        "time_multiplier": 1.0
+    },
+    "STANDARD": {  # ✅ Comportement actuel
+        "resolution": (3840, 2160),
+        "fps": 24,
+        "gyro_smoothness": 30.0,
+        "color_preset": "cinema",
+        "bitrate_4k_mbps": 55,
+        "ram_gb_required": 8,
+        "time_multiplier": 2.0
+    },
+    "CINEMA": {
+        "enable_cinema_rig": True,
+        "enable_golden_hour": True,
+        "enable_lut_cinema": True,
+        "bitrate_4k_mbps": 80,
+        "ram_gb_required": 16,
+        "time_multiplier": 4.0
+    },
+    "ULTRA": {
+        "resolution": (7680, 4320),
+        "enable_motion_blur": True,
+        "enable_depth_of_field": True,
+        "enable_8k_export": True,
+        "ram_gb_required": 32,
+        "gpu_required": True,
+        "time_multiplier": 10.0
+    }
+}
+
+FONCTIONS:
+- get_preset(name="STANDARD") -> dict
+- check_system_requirements(preset_name) -> dict
+- print_preset_info(preset_name)
+
+─────────────────────────────────────────────────────────────
+MODIFICATIONS NÉCESSAIRES
+─────────────────────────────────────────────────────────────
+
+FICHIERS MODIFIÉS (7):
+
+1. video_export_4k.py (ligne ~150)
+   - Remplacer constantes par preset["bitrate_4k_mbps"]
+
+2. export_8k_ai.py (ligne ~75)
+   - CRF et upscale method depuis preset
+
+3. cinema_rig.py
+   - Ajouter apply_cinema_rig_from_preset()
+
+4. golden_hour.py
+   - Ajouter helper depuis preset
+
+5. motion_blur.py
+   - Ajouter helper depuis preset
+
+6. prestige_auto_enable.py (ligne ~200)
+   - activate_prestige_mode(preset_name="STANDARD")
+   - Activation sélective modules selon preset
+
+7. script.py (ligne ~442)
+   - Menu sélection preset Cinema Rig
+
+TOTAL: 1 nouveau + 7 modifiés (~385 lignes ajoutées)
+
+─────────────────────────────────────────────────────────────
+TESTS DE VALIDATION
+─────────────────────────────────────────────────────────────
+
+1. test_phase_p6_standard_regression.py
+   - Vérifie STANDARD = comportement legacy (frame par frame)
+
+2. test_phase_p6_presets_activation.py
+   - Vérifie activation correcte modules selon preset
+
+3. test_phase_p6_performance.py
+   - Vérifie warnings RAM/GPU si insuffisant
+
+─────────────────────────────────────────────────────────────
+PLAN D'IMPLÉMENTATION (14h estimées)
+─────────────────────────────────────────────────────────────
+
+P6.1 : Configuration centralisée (~2h)
+       - Créer cinema_rig_config.py (250 lignes)
+
+P6.2 : Intégration modules (~4h)
+       - Modifier 7 fichiers (video_export_4k, prestige_auto_enable, etc.)
+
+P6.3 : Interface utilisateur (~2h)
+       - Menu script.py avec sélection preset
+
+P6.4 : Tests (~3h)
+       - Régression, activation, performance
+
+P6.5 : i18n (~1h)
+       - 120 traductions (30 clés × 4 langues)
+
+P6.6 : Documentation (~2h)
+       - Rapport complet + résumé
+
+─────────────────────────────────────────────────────────────
+GARANTIES ZÉRO BREAKING CHANGE
+─────────────────────────────────────────────────────────────
+
+✅ Preset par défaut = STANDARD (comportement actuel exact)
+✅ Backward compatibility totale
+✅ Tests de régression frame par frame
+✅ Activation opt-in pour CINEMA/ULTRA
+✅ Fonction legacy conservée (export_prestige_4k_legacy)
+
+─────────────────────────────────────────────────────────────
+DOCUMENTS LIVRÉS
+─────────────────────────────────────────────────────────────
+
+1. PHASE_P6_PRESTIGE_DIAGNOSTIC.md (~1200 lignes)
+   - Inventaire complet 30+ fichiers
+   - Analyse paramètres actuels
+   - Forces / Faiblesses / Recommandations
+
+2. PHASE_P6_ARCHITECTURE_PROPOSAL.md (~600 lignes)
+   - 4 presets détaillés
+   - Code complet cinema_rig_config.py
+   - Modifications modules
+   - Tests de validation
+
+3. PHASE_P6_RESUME.md (~150 lignes)
+   - Synthèse diagnostic + proposition
+
+4. PHASE_P6_SUMMARY.txt (ce fichier)
+   - Référence rapide
+
+─────────────────────────────────────────────────────────────
+STATUT : PRÊT POUR VALIDATION ET IMPLÉMENTATION
+─────────────────────────────────────────────────────────────
+
+Prochaine étape: Validation utilisateur, puis implémentation P6.1-P6.6
+
+Proposé par: Assistant AI
+Date: 2025-11-18

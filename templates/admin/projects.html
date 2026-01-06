@@ -1,0 +1,201 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Projets - Admin Universal Pro{% endblock %}
+{% block page_title %}Gestion des Projets{% endblock %}
+
+{% block content %}
+<!-- STATISTIQUES PROJETS -->
+<section class="admin-section">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📁</div>
+            <div class="stat-content">
+                <div class="stat-value" id="totalProjects">-</div>
+                <div class="stat-label">Total projets</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+                <div class="stat-value" id="completedProjects">-</div>
+                <div class="stat-label">Complétés</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⚙️</div>
+            <div class="stat-content">
+                <div class="stat-value" id="processingProjects">-</div>
+                <div class="stat-label">En cours</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📤</div>
+            <div class="stat-content">
+                <div class="stat-value" id="totalExports">-</div>
+                <div class="stat-label">Exports totaux</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FILTRES -->
+<section class="admin-section">
+    <div class="section-header">
+        <h3 class="section-title">🔍 Filtres</h3>
+        <div style="display: flex; gap: 1rem;">
+            <select id="statusFilter" class="filter-select" onchange="filterProjects()">
+                <option value="all">Tous les statuts</option>
+                <option value="done">Complétés</option>
+                <option value="processing">En cours</option>
+                <option value="error">Erreur</option>
+            </select>
+            <button class="btn-primary" onclick="refreshProjects()">🔄 Actualiser</button>
+        </div>
+    </div>
+</section>
+
+<!-- TABLEAU PROJETS -->
+<section class="admin-section">
+    <div class="section-header">
+        <h3 class="section-title">📋 Liste des projets</h3>
+    </div>
+    <div class="table-card">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom du projet</th>
+                    <th>Description</th>
+                    <th>Date création</th>
+                    <th>Dernier traitement</th>
+                    <th>Exports</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="projectsTableBody">
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem; color: #9ca3af;">
+                        Chargement des projets...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// État global
+let allProjects = [];
+
+async function loadProjects() {
+    try {
+        const response = await fetch('/api/admin/projects');
+        if (!response.ok) throw new Error('Erreur chargement projets');
+        
+        const data = await response.json();
+        allProjects = data.projects || [];
+        
+        updateProjectStats(data);
+        updateProjectsTable(allProjects);
+    } catch (error) {
+        console.error('[ADMIN] Erreur:', error);
+        document.getElementById('projectsTableBody').innerHTML = `
+            <tr><td colspan="8" style="text-align: center; color: #ef4444; padding: 2rem;">
+                ❌ Erreur de chargement des projets
+            </td></tr>
+        `;
+    }
+}
+
+function updateProjectStats(data) {
+    document.getElementById('totalProjects').textContent = data.total || 0;
+    document.getElementById('completedProjects').textContent = data.completed || 0;
+    document.getElementById('processingProjects').textContent = data.processing || 0;
+    document.getElementById('totalExports').textContent = data.total_exports || 0;
+}
+
+function updateProjectsTable(projects) {
+    const tbody = document.getElementById('projectsTableBody');
+    
+    if (projects.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: #9ca3af;">Aucun projet trouvé</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = projects.map(proj => `
+        <tr>
+            <td><code>${proj.id}</code></td>
+            <td><strong>${proj.name || 'Sans nom'}</strong></td>
+            <td>${proj.description || 'Aucune description'}</td>
+            <td>${formatDate(proj.created_at)}</td>
+            <td>${formatDate(proj.last_run_at)}</td>
+            <td><span class="badge">${proj.exports || 0}</span></td>
+            <td><span class="status-badge ${proj.status?.toLowerCase() || 'unknown'}">${getStatusLabel(proj.status)}</span></td>
+            <td>
+                <button class="btn-sm btn-info" onclick="viewProject('${proj.id}')">👁️ Voir</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function filterProjects() {
+    const filter = document.getElementById('statusFilter').value;
+    
+    if (filter === 'all') {
+        updateProjectsTable(allProjects);
+    } else {
+        const filtered = allProjects.filter(p => p.status === filter);
+        updateProjectsTable(filtered);
+    }
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return 'N/A';
+    try {
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('fr-FR', { 
+            year: 'numeric', 
+            month: '2-digit', 
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    } catch {
+        return dateStr;
+    }
+}
+
+function getStatusLabel(status) {
+    const labels = {
+        'done': 'Complété',
+        'processing': 'En cours',
+        'error': 'Erreur',
+        'pending': 'En attente'
+    };
+    return labels[status] || status || 'Inconnu';
+}
+
+function refreshProjects() {
+    loadProjects();
+}
+
+function viewProject(id) {
+    const project = allProjects.find(p => p.id === id);
+    if (project) {
+        alert(`📁 Projet : ${project.name}\n\n` +
+              `ID : ${project.id}\n` +
+              `Statut : ${getStatusLabel(project.status)}\n` +
+              `Exports : ${project.exports || 0}\n` +
+              `Créé : ${formatDate(project.created_at)}\n` +
+              `Dernier traitement : ${formatDate(project.last_run_at)}\n\n` +
+              `(Détails complets à implémenter)`);
+    }
+}
+
+// Charger au démarrage
+document.addEventListener('DOMContentLoaded', loadProjects);
+</script>
+{% endblock %}

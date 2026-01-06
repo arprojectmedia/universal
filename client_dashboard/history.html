@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Pro - Historique</title>
+    <link rel="stylesheet" href="/client/dashboard.css">
+    <style>
+        .history-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .history-table th, .history-table td { padding: 1rem; text-align: left; border-bottom: 1px solid #333; }
+        .history-table th { background: #1a1a1a; font-weight: 600; }
+        .history-table tr:hover { background: #1a1a1a; }
+        .status-badge { padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.875rem; }
+        .status-done { background: var(--success); color: white; }
+        .status-pending { background: var(--warning); color: black; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="logo-container">
+                    <img src="../images/arproject-logo.png" alt="AR-Project Logo" class="logo" onerror="this.style.display='none'">
+                    <div class="brand-info">
+                        <h1 data-i18n="app.title">UNIVERSAL PRO</h1>
+                        <p data-i18n="app.tagline">Historique</p>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <a href="/client" class="btn btn-secondary" data-i18n="action.back_dashboard">← Retour au dashboard</a>
+            </div>
+        </header>
+
+        <main>
+            <div class="card">
+                <h2 data-i18n="history.title">📜 Historique d'activité</h2>
+                <div id="historyContainer">
+                    <p style="text-align: center; padding: 2rem; color: #666;" data-i18n="status.loading">Chargement...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/client/i18n.js"></script>
+    <script>
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/client/history');
+                const data = await response.json();
+
+                const container = document.getElementById('historyContainer');
+                
+                if (!data.history || data.history.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; padding: 2rem; color: #666;" data-i18n="status.empty">📂 Aucune activité pour le moment</p>';
+                    return;
+                }
+
+                container.innerHTML = `
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="history.table.project">Projet</th>
+                                <th data-i18n="history.table.last_run">Dernière exécution</th>
+                                <th data-i18n="history.table.status">Status</th>
+                                <th data-i18n="history.table.exports">Exports</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.history.map(item => `
+                                <tr>
+                                    <td><strong>${item.name}</strong></td>
+                                    <td>${item.last_run_at ? new Date(item.last_run_at).toLocaleString() : '<span data-i18n="history.table.never">Jamais</span>'}</td>
+                                    <td><span class="status-badge status-${item.status}">${item.status === 'done' ? '<span data-i18n="history.table.done">Terminé</span>' : '<span data-i18n="history.table.pending">En cours</span>'}</span></td>
+                                    <td>${item.exports || 0}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('historyContainer').innerHTML = '<p style="text-align: center; padding: 2rem; color: red;" data-i18n="status.error">❌ Erreur de chargement</p>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadHistory);
+    </script>
+    <script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof window.initI18n === "function") {
+        window.initI18n();
+    }
+});
+</script>
+</body>
+</html>
